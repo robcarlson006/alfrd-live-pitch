@@ -272,13 +272,13 @@
 
 - id: live-deck
   question: Wait, is this presentation actually building itself live?
-  ask: [building itself, presentation building, slides building, deck building, this presentation, clicking the slides, who is clicking]
+  ask: [building itself, presentation building, slides building, deck building, this presentation, clicking the slides, who is clicking, clicking the app, app clicking itself, driving the app]
   slide:
     layout: statement
     icons: [sound, idea]
     title: "Yes. It listens, and builds each point as we say it."
     bullets:
-      - Speech-to-text listens; cue phrases in our script build each point
+      - Speech-to-text listens; cue phrases in our script build each point and click the live CloseOS app
       - Questions like this one are matched to a prepared answer, or built live
       - "The AI picks data by name. Every number is looked up, never written by it."
     sources: ["alfrd-live-pitch (this app): Deepgram speech-to-text, cue engine, data/clean lookups"]
