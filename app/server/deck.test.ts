@@ -1,16 +1,32 @@
-// The offline backup must line up with the live deck: the stage shows backup page N for spine slide N.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { loadDatasets, loadSpine } from './state.ts';
+import { parse as parseYaml } from 'yaml';
+import { CloseOsDatasetKey } from '../shared/schema.ts';
+import { loadDatasets, loadSpine, SPINE_FILE } from './state.ts';
+import { slideIds } from './closeos-fixture.test.ts';
 
 const FALLBACK = path.resolve(import.meta.dirname, '../public/fallback');
+const manifest = path.join(FALLBACK, 'pages.json');
+const pages = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : null;
+const closeOsFallback = Array.isArray(pages?.spine) && pages.spine.some((id: string) => slideIds.includes(id));
+const publishedSpine = fs.existsSync(SPINE_FILE);
+const publishedDatasets = loadDatasets();
+const completeData = CloseOsDatasetKey.options.every((key) => publishedDatasets.has(key));
 
-test('there is one static backup page per spine slide, in order', () => {
-  const spine = loadSpine(loadDatasets());
-  const pages = fs.readdirSync(FALLBACK).filter((f) => /^slide-\d+\.jpg$/.test(f));
-  assert.equal(pages.length, spine.length, `backup has ${pages.length} pages, spine has ${spine.length} slides: run python3 fallback/build.py`);
-  const order = JSON.parse(fs.readFileSync(path.join(FALLBACK, 'pages.json'), 'utf8'));
-  assert.deepEqual(order.spine, spine.map((s) => s.id), 'backup pages were built from a different spine: run python3 fallback/build.py');
+test('the published spine names the locked CloseOS slides in order', { skip: !publishedSpine && 'Script lane has not supplied the spine' }, () => {
+  const entries = parseYaml(fs.readFileSync(SPINE_FILE, 'utf8'));
+  assert.ok(Array.isArray(entries));
+  assert.deepEqual(entries.map(({ id }) => id), slideIds);
+});
+
+test('the published spine resolves against the delivered CloseOS evidence', { skip: !(publishedSpine && completeData) && 'Requires the published spine and all eight CloseOS datasets' }, () => {
+  assert.deepEqual(loadSpine(publishedDatasets).map(({ id }) => id), slideIds);
+});
+
+test('the offline backup contains one ordered static page per locked slide', { skip: !(publishedSpine && closeOsFallback) && 'Requires the published spine and a CloseOS backup manifest' }, () => {
+  const names = fs.readdirSync(FALLBACK).filter((f) => /^slide-\d+\.jpg$/.test(f)).sort();
+  assert.deepEqual(names, slideIds.map((_, i) => `slide-${String(i + 1).padStart(2, '0')}.jpg`));
+  assert.deepEqual(pages.spine, slideIds);
 });

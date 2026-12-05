@@ -25,3 +25,49 @@
 .op-jump img { width: 64px; height: 36px; object-fit: cover; border-radius: 4px; background: #000; }
 .op-slide-card { display: flex; align-items: center; gap: 14px; }
 .op-slide-card img { width: 192px; height: 108px; object-fit: cover; border-radius: 6px; border: 1px solid #333840; background: #000; }
+
+.finops-chart, .data-table.finops-chart-table, .operator .op-live {
+  background: #0B1017;
+  border: 1px solid #273140;
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: #F1F5F9;
+  font-variant-numeric: tabular-nums;
+}
+
+.finops-chart { display: flex; flex-direction: column; height: 100%; padding: 0 0.85em; }
+.finops-chart .chart-clip { flex: 1 1 auto; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; }
+.finops-chart .chart-ring .finops-chart-highlight { stroke: #D4A853; filter: none; }
+
+.data-table.finops-chart-table { justify-content: flex-start; overflow-y: auto; }
+.finops-chart-table th, .finops-chart-table td { border-color: #273140; }
+.finops-chart-table thead th, .finops-chart-table .data-table-ref { color: #94A3B8; }
+.finops-chart-table tbody tr.hi { background: #182127; }
+.finops-chart-table tbody tr.hi td:first-of-type { color: #D4A853; }
+.finops-chart-table tbody tr td.finops-chart-anomaly { color: #EF4444; }
+.finops-chart-table .data-table-ref { margin-block: 0.65em; margin-inline: 0.85em; }
+
+.finops-chart-citation {
+  flex: none;
+  margin: 0;
+  padding: 0.55em 0;
+  border-top: 1px solid #273140;
+  color: #94A3B8;
+  font-size: clamp(0.75rem, calc(1.75 * var(--u, 1vmin)), 1.1rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.finops-chart-table .finops-chart-citation { margin-top: auto; padding-inline: 0.85em; }
+.op-live .op-chart-evidence { margin-top: 10px; padding: 10px 12px; border: 1px solid #273140; border-left: 3px solid #D4A853; border-radius: 4px; }
+.op-live .op-chart-evidence .op-meta { margin: 4px 0 6px; }
+.operator .op-live.asking { outline-color: #10B981; }
+.operator .op-live .op-answer-sources a { color: #10B981; }
+.op-live .op-answer-figure { font-variant-numeric: tabular-nums; }
+.operator .op-library li { background: #0B1017; border: 1px solid #273140; padding: 8px 10px; }
+.operator .op-library li .op-meta { color: #94A3B8; overflow-wrap: anywhere; }
+.operator .op-library summary { cursor: pointer; }
+.operator .op-library button:focus-visible, .operator .op-live button:focus-visible { outline: 2px solid #D4A853; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .data-table.finops-chart-table tbody tr { animation: none; }
+}

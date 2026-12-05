@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { resolveText, slideSources, type AiInfo, type ClientMsg, type Dataset, type Draft, type ServerMsg, type ShowState, type SpineSlide } from '../shared/schema.ts';
+import { chartCitation } from './Chart.tsx';
 import { findSlide } from '../shared/router.ts';
 import './live-panel.css';
 
@@ -15,6 +16,7 @@ type Props = {
   send: (m: ClientMsg) => void;
   spine: SpineSlide[];
   thumb: (id: string) => string | null;
+  judgeControls?: ReactNode;
 };
 
 const route = { prepared: 'Prepared answer', web: 'Scoped web research', claude: 'Local evidence check', slide: 'One of our slides' };
@@ -24,6 +26,7 @@ const threadId = (draft: Draft) => draft.threadId ?? draft.id;
 function AnswerBody({ draft, ai, datasets }: { draft: Draft; ai: AiInfo | null; datasets: Props['datasets'] }) {
   const { slide, links } = draft;
   const { stat, chart, diagram } = slide;
+  const chartData = chart ? datasets[chart.datasetKey] : undefined;
   const text = (value: string) => resolveText(value, datasets);
   const sources = slideSources(slide, datasets);
   const building = ai?.activeDraftId === draft.id && ai.busy === 'visual';
@@ -39,11 +42,15 @@ function AnswerBody({ draft, ai, datasets }: { draft: Draft; ai: AiInfo | null; 
         </ul>
       )}
       {chart && (
-        <p className="op-meta">
-          {chart.display === 'table' ? 'Table' : 'Chart'} ready · {datasets[chart.datasetKey]?.title ?? chart.datasetKey} · {chart.series.join(', ')}
-          {chart.range && <> · {chart.range.join(' – ')}</>}
-          {chart.highlight && <> · Highlight {chart.highlight}</>}
-        </p>
+        <div className="op-chart-evidence">
+          <strong>{chartData?.title ?? 'Chart dataset unavailable'}</strong>
+          <p className="op-meta">
+            {chart.display === 'table' ? 'Table' : 'Chart'} · {chart.series.join(', ')}
+            {chart.range && <> · {chart.range.join(' – ')}</>}
+            {chart.highlight && <> · Highlight {chart.highlight}</>}
+          </p>
+          {chartData && <p className="finops-chart-citation">{chartCitation(chartData, chart)}</p>}
+        </div>
       )}
       {diagram && <p className="op-meta">Diagram ready · {diagram.kind} · {diagram.nodes.map(text).join(', ')}</p>}
       {stat && !chart && <p className="op-meta">Headline figure ready</p>}
@@ -112,8 +119,8 @@ function PreparedBank({ bank, connected, send }: Pick<Props, 'bank' | 'connected
   );
 }
 
-/** Board questions, operator-only conversation and slides awaiting stage approval. */
-export function LivePanel({ state, ai, connected, bank, answers, datasets, send, spine, thumb }: Props) {
+/** Judge questions, operator-only conversation and slides awaiting stage approval. */
+export function LivePanel({ state, ai, connected, bank, answers, datasets, send, spine, thumb, judgeControls }: Props) {
   const [typed, setTyped] = useState('');
   const [followupId, setFollowupId] = useState<string>();
   const composer = useRef<HTMLInputElement>(null);
@@ -128,7 +135,7 @@ export function LivePanel({ state, ai, connected, bank, answers, datasets, send,
   const past = answers.filter((answer) => !pendingIds.has(answer.id)).reverse();
   const covered = Boolean(state?.live && (state.live.answer || /^(gen|qa)-/.test(state.live.id)));
   // As the operator types, our own slides that fit: one click shows that slide, fully built. Enter on a clear
-  // request ("show the DCF again", "slide 20") jumps there too, with no AI.
+  // request ("show the VAT breakdown", "slide 20") jumps there too, with no AI.
   const jump = typed.trim() && !followupId ? findSlide(typed, spine) : null;
   const jumpTo = jump ? [jump.index, ...jump.alternatives] : [];
 
@@ -140,18 +147,19 @@ export function LivePanel({ state, ai, connected, bank, answers, datasets, send,
   return (
     <section className={`op-live ${asking ? 'asking' : ''}`} aria-labelledby="op-live-title">
       <h3 id="op-live-title" className="op-live-title">Live Q&amp;A</h3>
+      {judgeControls}
       {state && (
         <div className="op-mic">
           {asking ? (
             <>
               <button className="primary" disabled={!connected} onClick={() => send({ type: 'question', action: 'answer' })}>
-                Answer it (Q)
+                Answer question
               </button>
               <button disabled={!connected} onClick={() => send({ type: 'question', action: 'cancel' })}>Cancel capture</button>
             </>
           ) : (
             <button className="primary" disabled={!connected} onClick={() => send({ type: 'question', action: 'start' })}>
-              Board question (Q)
+              Start question capture
             </button>
           )}
           {covered && <button disabled={!connected} onClick={() => send({ type: 'resume' })}>Back to script (R)</button>}
@@ -221,7 +229,7 @@ export function LivePanel({ state, ai, connected, bank, answers, datasets, send,
           setFollowupId(undefined);
         }}
       >
-        <label htmlFor="op-question" className="label">{followupId ? 'Follow-up question' : 'Type a board question'}</label>
+        <label htmlFor="op-question" className="label">{followupId ? 'Follow-up question' : 'Type a judge question'}</label>
         {followupId && (
           <div className="op-followup">
             <span>{followup ? `Replying to “${followup.heard}”` : 'The previous answer is no longer available'}</span>

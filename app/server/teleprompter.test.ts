@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { Teleprompter } from '../src/Teleprompter.tsx';
+import { SpineSlide } from '../shared/schema.ts';
+
+const speakers = ['Panshul', 'Gabriel', 'Clinton', 'Rob'];
+const spine = speakers.map((speaker) => SpineSlide.parse({
+  id: speaker === 'Clinton' ? 'live-demo' : speaker.toLowerCase(),
+  title: `${speaker}'s section`,
+  speaker,
+  layout: 'statement',
+  say: 'Trace the ledger. Open the source. Check the evidence.',
+  cues: ['trace the ledger', 'open the source'],
+  bullets: ['Check the evidence'],
+  elementCues: [['check the evidence']],
+}));
+
+const render = (index: number, demoMode = false, readOnly = false) => renderToStaticMarkup(createElement(Teleprompter, {
+  spine, index, demoMode, readOnly, reveal: 1, onScript: true, skipped: [], paused: false,
+  cueActive: true, startedAt: null, connected: true, standalone: true,
+  resolve: (text) => text, send: () => {},
+}));
+
+test('the teleprompter renders four presenter accents, speaker filters, handoff and pacing', () => {
+  const html = render(0);
+  for (const speaker of speakers) {
+    assert.match(html, new RegExp(`data-speaker="${speaker.toLowerCase()}"`));
+    assert.match(html, new RegExp(`aria-pressed="false">${speaker}</button>`));
+  }
+  assert.match(html, /aria-label="Highlight My Lines"/);
+  assert.match(html, /UP NEXT:<\/span><span[^>]+>Gabriel</);
+  assert.match(html, /<time dateTime="PT120S">2:00<\/time>/i);
+  assert.match(html, /<progress[^>]+max="120"/);
+  assert.match(html, /<mark[^>]*><span>Trace the ledger<\/span><\/mark>/);
+  assert.match(html, /<mark[^>]*><span>Open the source<\/span><\/mark>/);
+  assert.match(html, /<mark[^>]*><span>Check the evidence<\/span><\/mark>/);
+});
+
+test('demo mode pins the current notes and omits handoff and write controls for remote presenters', () => {
+  const html = render(2, true, true);
+  assert.match(html, /LIVE DEMO IN PROGRESS/);
+  assert.match(html, /Clinton&#x27;s section/);
+  assert.match(html, /Voice cues paused/);
+  assert.doesNotMatch(html, /UP NEXT:|Start pitch clock|>Next<|>Back<|Rob&#x27;s section/);
+});
