@@ -1,0 +1,45 @@
+{
+  "key": "q3_vat_breakdown",
+  "title": "Q3 (Sep–Nov 2026) VAT return by box, before and after this week's evidence",
+  "unit": "GBP",
+  "source": "CloseOS close engine, GET /api/close/summary?period=Q3 (include_this_week=false / true)",
+  "asOf": "5 December 2026",
+  "placeholder": false,
+  "curated": true,
+  "verified": false,
+  "x": [
+    "Box 1",
+    "Box 2",
+    "Box 3",
+    "Box 4",
+    "Box 5",
+    "Box 6",
+    "Box 7",
+    "Box 8",
+    "Box 9"
+  ],
+  "series": {
+    "Before this week": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "After this week": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  }
+}

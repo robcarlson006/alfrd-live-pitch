@@ -1,0 +1,284 @@
+# Pre-approved judge answers for the ALFRD Hackathon live Q&A (loaded by app/server/bank.ts).
+# Instant, free, and they work with no internet. Each `slide` passes the same checks as the spine:
+# every figure is {{dataset | series | x}} from data/clean (see docs/script/DATA-CONTRACT.md), no hand-typed digits on screen.
+#
+# Matching (app/server/bank.ts findAnswer): a question matches when ALL key words of one `ask` phrase are heard
+# close together, and only ONE entry matches. So `ask` phrases are distinctive per entry; a lone word only matches
+# very short questions ("Architecture?"). Codes with digits (FIPS 204, VFOOD7720, sort codes) live in `sources`.
+#
+# Spoken versions, owners and follow-ups for every answer: docs/qa-bank/QA_PREP.md.
+#
+# Judge lenses (sources/alfrd-hackathon/docs/JUDGES-AND-STRATEGY.md):
+#   ALFRD (Sammi Teki) · McKinsey · Wise · Kickstart · Meta · plus the meta-question about this deck.
+
+# ---------------- ALFRD: deterministic accuracy, human accountability, auditability ----------------
+
+- id: llm-maths
+  question: How do you stop the LLM hallucinating numbers?
+  ask: [hallucinating, hallucinate, hallucination, ai hallucinating, hallucinating numbers, hallucinating figures, llm maths, llm math, ai do the maths, ai do the math, model do the arithmetic]
+  slide:
+    layout: number
+    title: "The model never does arithmetic. Decimal code does."
+    stat:
+      datasetKey: q2_calibration
+      series: Difference
+      x: Net VAT due
+      label: "Difference between CloseOS and the Q2 return filed with HMRC"
+    bullets:
+      - Every sum runs in Python Decimal, rounded half-up, with a source row behind it.
+      - The AI reads, triages and drafts. Rule code computes. A named human signs.
+    sources: [CloseOS SPEC.md engineering invariant 1 (zero float for money); HMRC VAT return period 26A2]
+
+- id: accountability
+  question: Who is accountable when the agent gets something wrong?
+  ask: [accountable, accountability, who is accountable, who takes responsibility, who signs off, who is responsible, liability, liable, human in the loop]
+  slide:
+    layout: statement
+    icons: [person, handshake]
+    title: "A named human owns every decision. Nothing is a bare 'auto'."
+    bullets:
+      - "Each audit event names its actor: rule engine, AI triage or human"
+      - "Fiona Keane, ACA, signs off as engagement partner; the ledger re-seals"
+      - "Tom Harlow, AAT, owns the bookkeeping exceptions"
+    sources: [CloseOS PROGRESS.md, Live Reviewer Feedback (actor_type, actor_label, accountable_owner; POST /api/audit/sign-off)]
+
+- id: voice-guardrail
+  question: Could someone use the voice agent to change the books?
+  ask: [voice agent, change the books, phone agent, assure voice, voice guardrail, read only, social engineer]
+  slide:
+    layout: statement
+    icons: [phone, lock]
+    title: "ASSURE Voice is read-only by design: it explains, it never changes"
+    bullets:
+      - Callers are authenticated, and answers come from the engine's own figures
+      - Approvals happen only in the console, by a named human
+      - Every approval is an audit event in the sealed log
+    sources: ["CloseOS backend/voice (ASSURE Voice: authenticated, read-only voice Q&A over the CloseOS engine)"]
+
+- id: injection-coverage
+  question: Does Trust Shield only catch the attacks you planted?
+  ask: [planted, attacks planted, attacks you planted, only catch, generalise, generalize, new attacks, other attacks, unseen attacks]
+  slide:
+    layout: statement
+    icons: [shield, search]
+    title: "Text in a document can never approve a payment. Only a named human can."
+    bullets:
+      - "Both critical threats in this pack were contained: {{trust_shield_threats | Contained | Prompt injection}} injection, {{trust_shield_threats | Contained | BEC phishing}} bank-detail swap"
+      - Bank-detail changes are checked against the verified Peppol e-invoice
+      - We have tested the threats in this pack. Wider red-teaming is next.
+    sources: [THREAT-INJ-001 brewline_equipment_BE-4289.pdf; THREAT-BEC-001 bluebell_bank_update.eml vs BCI-5549.xml]
+
+# ---------------- McKinsey: measurable ROI, buyer, scale ----------------
+
+- id: roi-hours
+  question: How many hours does this save a practice?
+  ask: [hours saved, hours does this save, save time, how much time, roi, return on investment, time saved]
+  slide:
+    layout: split
+    title: "We haven't timed it yet. Here is what we can already count."
+    bullets:
+      - "This week alone, missing card receipts fell from {{this_week_delta | Missing card receipts | Before ingest}} to {{this_week_delta | Missing card receipts | After ingest}} without a chase"
+      - "One Monday queue across {{practice_queue | Clients | Practice}} clients replaces client-by-client review"
+      - A timed pilot with a real practice is how we would measure hours saved
+    chart:
+      type: bar
+      datasetKey: this_week_delta
+      series: [Missing card receipts]
+      range: [Before ingest, After ingest]
+    sources: [CloseOS POST /api/ingest/this-week; GET /api/practice/queue]
+
+- id: scale
+  question: Does this scale beyond one practice?
+  ask: [scale, scalable, scales, other practices, many practices, beyond one practice, roll out]
+  slide:
+    layout: statement
+    icons: [network, people]
+    title: "It already runs across every client in the practice pack"
+    bullets:
+      - "Fiona's queue ranks all {{practice_queue | Clients | Practice}} Keane & Keith clients by deadline and risk"
+      - "Inputs are standard UK formats: bank CSVs, Stripe, Peppol UBL, HMRC VAT boxes"
+      - "Every new client starts with the same gate: match a filed return to the penny"
+    sources: [CloseOS GET /api/practice/queue; Q2 calibration gate]
+
+- id: buyer
+  question: Who buys this, and who is the user?
+  ask: [who buys, buyer persona, who is the customer, who pays, who is the user, target customer]
+  slide:
+    layout: statement
+    icons: [briefcase, person]
+    title: "UK accounting practices: the partner who signs off the close"
+    bullets:
+      - "User: the senior bookkeeper closing the quarter, like Tom Harlow"
+      - "Buyer: the practice partner who carries the risk, like Fiona Keane"
+      - "Their clients' founders get the answer: why cash is down"
+    sources: [CloseOS SPEC.md, target persona]
+
+# ---------------- Wise: multi-currency precision, zero float, payment-detail fraud ----------------
+
+- id: multi-currency
+  question: How do you handle the USD export invoices?
+  ask: [usd, dollar, dollars, dollar invoices, usd invoices, multi currency, multicurrency, foreign currency, exchange rate, fx rate, currency conversion]
+  slide:
+    layout: statement
+    icons: [globe, money]
+    title: "USD exports convert at HMRC's monthly rates, in Decimal, never float"
+    bullets:
+      - Exports outside the UK are zero-rated under HMRC's export notice
+      - Each converted line keeps its rate, its source row and its rule
+      - The converted figure is computed by rule code, never estimated by the model
+    sources: [HMRC VAT Notice 703 (goods exported from the UK); HMRC monthly exchange rates for VAT]
+  links:
+    - title: "VAT on goods exported from the UK (VAT Notice 703)"
+      url: https://www.gov.uk/guidance/vat-on-goods-exported-from-the-uk-notice-703
+      publisher: HM Revenue & Customs
+    - title: Exchange rates for customs and VAT
+      url: https://www.gov.uk/government/collections/exchange-rates-for-customs-and-vat
+      publisher: HM Revenue & Customs
+
+- id: zero-float
+  question: How do you avoid floating point rounding errors?
+  ask: [floating point, float, floats, rounding, rounding error, precision, decimal]
+  slide:
+    layout: number
+    title: "Zero floats for money, end to end"
+    stat:
+      datasetKey: q2_calibration
+      series: Difference
+      x: Net VAT due
+      label: "Q2 net VAT: CloseOS minus the return filed with HMRC"
+    bullets:
+      - Python Decimal with ROUND_HALF_UP; money crosses the API as decimal strings
+      - Zero-float API contract tests guard every money field
+    sources: [CloseOS SPEC.md invariant 1 and section 4 (monetary fields are decimal strings); zero-float API contract tests]
+
+- id: bank-detail-fraud
+  question: How do you verify a supplier's bank details aren't fraudulent?
+  ask: [bank details, bec, business email compromise, phishing, payee, sort code, account number]
+  slide:
+    layout: statement
+    icons: [bank, warning]
+    title: "A bank-detail change by email is checked against the verified e-invoice"
+    bullets:
+      - Bluebell's email came from a look-alike domain with a different sort code
+      - "The supplier's Peppol UBL invoice disagreed, so the change was blocked"
+      - Payment details change only after a named human approves
+    sources: [THREAT-BEC-001 2026-11-20_1018_bluebell_bank_update.eml (12-39-99 / 99887766) vs Peppol BCI-5549.xml (12-35-10 / 81002345)]
+
+# ---------------- Kickstart: speed, real pain, live end to end ----------------
+
+- id: build-speed
+  question: How much of this did you build today?
+  ask: [build today, built today, during the hackathon, how fast, how long did, how long did it take]
+  slide:
+    layout: statement
+    icons: [rocket, clock]
+    title: "Built today, in logged waves, by agents working in parallel"
+    bullets:
+      - "{{engineering_proof | Build agents | CloseOS}} AI coding agents, each in its own lane, against one locked contract"
+      - Every wave and merge is in our build ledger, with its commit
+      - "{{engineering_proof | Tests passed | CloseOS}} of {{engineering_proof | Tests run | CloseOS}} tests passing at the end"
+    sources: [CloseOS PROGRESS.md (wave tracker and commit log)]
+
+- id: real-pain
+  question: Is this a real problem founders have?
+  ask: [real problem, real pain, founders care, anyone need this, why would a founder]
+  slide:
+    layout: statement
+    icons: [person, money]
+    title: "Sales are up, so why is cash down? Every founder asks it."
+    bullets:
+      - Pocket FD answers with a profit-to-cash bridge, not a spreadsheet
+      - "And tests a real decision: Steamline's {{pocket_fd_bridge | Payment terms (days) | Steamline ask}}-day terms"
+      - "The practice gets the evidence; the founder gets the answer"
+    sources: [CloseOS SPEC.md section 1 (pain point) and 2.4 (Pocket FD)]
+
+- id: live-or-mocked
+  question: Is the demo real, or is it mocked?
+  ask: [mocked, mock, mock up, all mocked, demo mocked, demo fake, demo real, fake, canned, prerecorded, pre recorded, real data]
+  slide:
+    layout: statement
+    icons: [laptop, eye]
+    title: "Real files, real engine, a real filed return"
+    bullets:
+      - Every figure comes from the raw files in the Keane & Keith pack
+      - "The Q2 return matches the one filed with HMRC: {{q2_calibration | Difference | Net VAT due}} difference"
+      - Voice and webhook integrations have dry-run modes, so the demo works offline
+    sources: [Keane & Keith dataset pack; CloseOS SPEC.md (ElevenLabs and n8n dry-run adapters)]
+
+# ---------------- Meta: architecture, orchestration, engineering discipline ----------------
+
+- id: architecture
+  question: Walk us through the architecture.
+  ask: [architecture, system design, how is it built, tech stack, the stack]
+  slide:
+    layout: statement
+    title: "Parsers, a Decimal engine, a shield, and a sealed log"
+    bullets:
+      - Parsers turn raw files into typed records with source row and hash
+      - A Decimal engine computes; agents only triage, chase and explain
+      - Every step emits an immutable audit event, sealed post-quantum
+    diagram:
+      kind: flow
+      nodes: [Raw files, Parsers, Decimal engine, Trust Shield, Sealed audit log]
+    sources: [CloseOS SPEC.md sections 3–5 (FastAPI, Pydantic contracts, AuditEvent)]
+
+- id: agent-orchestration
+  question: How did four agents build it without conflicts?
+  ask: [four agents, quad agent, multiple agents, parallel agents, merge conflicts, conflicts, agent orchestration]
+  slide:
+    layout: statement
+    icons: [robot, puzzle]
+    title: "One locked contract, disjoint files, merges behind a test gate"
+    bullets:
+      - "The data shapes and endpoints were locked before any code"
+      - "Each of the {{engineering_proof | Build agents | CloseOS}} agents owned its own files, on its own branch"
+      - Merges were serial, and only behind a passing test gate
+    sources: [CloseOS SPEC.md section 3 (quad-agent ownership matrix); PROGRESS.md]
+
+- id: tests
+  question: What do the tests actually cover?
+  ask: [tests cover, test coverage, what do the tests, test suite, how many tests]
+  slide:
+    layout: number
+    title: "Every suite green: engine, ingest, API contract, post-quantum, voice"
+    stat:
+      datasetKey: engineering_proof
+      series: Tests passed
+      x: CloseOS
+      label: "tests passing, of {{engineering_proof | Tests run | CloseOS}} run"
+    bullets:
+      - The Q2 penny match is itself a test, against the filed HMRC return
+      - Seeded synthetic stress tests run on top of the Larkhall pack
+    sources: [CloseOS PROGRESS.md, Wave 6 (pytest)]
+
+- id: post-quantum
+  question: Why post-quantum, and how can an auditor verify the seal?
+  ask: [post quantum, quantum, ml dsa, fips, tamper, verify the seal, cryptography, signature]
+  slide:
+    layout: statement
+    icons: [lock, search]
+    title: "Audit trails outlive today's signatures. NIST's post-quantum standard won't break."
+    bullets:
+      - Each audit event joins a hash chain; the chain is signed with ML-DSA
+      - The bundle downloads as JSON and verifies offline, without us
+      - Change one penny and verification returns invalid signature
+    sources: [NIST FIPS 204 ML-DSA-65 + SHA3-256 (CloseOS backend/security/pqc_mldsa.py); GET /api/audit/pqc-bundle.json; POST /api/audit/tamper-test]
+  links:
+    - title: "FIPS 204: Module-Lattice-Based Digital Signature Standard"
+      url: https://csrc.nist.gov/pubs/fips/204/final
+      publisher: NIST
+
+# ---------------- The meta-question ----------------
+
+- id: live-deck
+  question: Wait, is this presentation actually building itself live?
+  ask: [building itself, presentation building, slides building, deck building, this presentation, clicking the slides, who is clicking]
+  slide:
+    layout: statement
+    icons: [sound, idea]
+    title: "Yes. It listens, and builds each point as we say it."
+    bullets:
+      - Speech-to-text listens; cue phrases in our script build each point
+      - Questions like this one are matched to a prepared answer, or built live
+      - "The AI picks data by name. Every number is looked up, never written by it."
+    sources: ["alfrd-live-pitch (this app): Deepgram speech-to-text, cue engine, data/clean lookups"]

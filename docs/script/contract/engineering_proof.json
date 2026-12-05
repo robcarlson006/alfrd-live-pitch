@@ -1,0 +1,30 @@
+{
+  "key": "engineering_proof",
+  "title": "Engineering proof: tests and build agents",
+  "unit": "",
+  "source": "CloseOS PROGRESS.md, Wave 6 (pytest across engine, ingest, API contract, PQC and stress suites)",
+  "asOf": "5 December 2026",
+  "placeholder": false,
+  "curated": true,
+  "verified": true,
+  "x": [
+    "CloseOS"
+  ],
+  "series": {
+    "Tests passed": [
+      582
+    ],
+    "Tests run": [
+      582
+    ],
+    "Tests failed": [
+      0
+    ],
+    "Build agents": [
+      4
+    ],
+    "Practice clients": [
+      5
+    ]
+  }
+}

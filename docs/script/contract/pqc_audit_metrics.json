@@ -1,0 +1,37 @@
+{
+  "key": "pqc_audit_metrics",
+  "title": "Post-quantum audit seal: NIST FIPS 204 ML-DSA-65 over a SHA3-256 hash chain",
+  "unit": "",
+  "units": {
+    "FIPS standard": "",
+    "ML-DSA parameter set": "",
+    "Hash digest bits": "",
+    "Tamper amount": "GBP",
+    "Tampered seals accepted": ""
+  },
+  "source": "CloseOS backend/security/pqc_mldsa.py; POST /api/audit/verify-pqc and POST /api/audit/tamper-test",
+  "asOf": "5 December 2026",
+  "placeholder": false,
+  "curated": true,
+  "verified": true,
+  "x": [
+    "Seal"
+  ],
+  "series": {
+    "FIPS standard": [
+      204
+    ],
+    "ML-DSA parameter set": [
+      65
+    ],
+    "Hash digest bits": [
+      256
+    ],
+    "Tamper amount": [
+      0.01
+    ],
+    "Tampered seals accepted": [
+      0
+    ]
+  }
+}

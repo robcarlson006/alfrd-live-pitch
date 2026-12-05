@@ -1,0 +1,28 @@
+{
+  "key": "trust_shield_threats",
+  "title": "Trust Shield: critical threats caught in the Larkhall pack",
+  "unit": "",
+  "source": "CloseOS GET /api/security/alerts (THREAT-INJ-001 brewline_equipment_BE-4289.pdf; THREAT-BEC-001 2026-11-20_1018_bluebell_bank_update.eml vs Peppol BCI-5549.xml)",
+  "asOf": "5 December 2026",
+  "placeholder": false,
+  "curated": true,
+  "verified": true,
+  "x": [
+    "Prompt injection",
+    "BEC phishing"
+  ],
+  "series": {
+    "Critical alerts": [
+      1,
+      1
+    ],
+    "Contained": [
+      1,
+      1
+    ],
+    "Auto-approved": [
+      0,
+      0
+    ]
+  }
+}

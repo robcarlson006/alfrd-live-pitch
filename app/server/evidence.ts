@@ -4,10 +4,10 @@ import { Dataset, lookup, resolveText, type SourceLink } from '../shared/schema.
 import type { BankEntry } from './bank.ts';
 
 /**
- * The evidence base for live Q&A, searched locally in a few milliseconds so a board answer needs one Claude call:
+ * The evidence base for live Q&A, searched locally in a few milliseconds so a judge's answer needs one Claude call:
  *   - our own datasets (data/clean), the prepared answers (docs/qa-bank),
- *   - the research vault (data/clean/vault, built by scripts/build-evidence.ts): sourced facts, board Q&As, charts.
- * Search is BM25 over words, with light stemming and a few finance/ESG synonyms, because questions arrive as
+ *   - the research vault (data/clean/vault, built by scripts/build-evidence.ts): sourced facts, prepared Q&As, charts.
+ * Search is BM25 over words, with light stemming and CloseOS / UK FinOps synonyms, because questions arrive as
  * speech-to-text. Claude then picks from the hits; every figure it shows is still a {{dataset | series | x}} lookup.
  */
 
@@ -43,21 +43,39 @@ const stem = (w: string) => w.length > 4 ? w.replace(/(ings|ing|ies|ied|es|ed|s)
 export const terms = (text: string) =>
   text.toLowerCase().replace(/’/g, "'").replace(/'s\b/g, '').split(/[^a-z0-9.%]+/).map((w) => w.replace(/^\.+|\.+$/g, '')).filter((w) => w && !STOP.has(w)).map(stem);
 
-/** Words a board member says → words the evidence uses. Speech-to-text spellings included. */
+/** Words a judge says → words the evidence uses. Keys are stemmed like `terms` ("hours" → "hour", "CloseOS" → "closeo"). Speech-to-text spellings of CloseOS names included. */
 const SYNONYMS: Record<string, string> = {
-  ceo: 'ceo huang jensen chief executive', jensen: 'jensen huang ceo', huang: 'huang jensen ceo', successor: 'successor succession ceo',
-  water: 'water cooling withdrawal consumption', carbon: 'carbon emission co2 scope', emission: 'emission carbon co2 scope ghg',
-  energy: 'energy electricity power twh', electricity: 'electricity energy power twh', power: 'power energy electricity',
-  china: 'china export control chinese', export: 'export control china', democrat: 'democrat congress senate bill regulation policy',
-  dems: 'democrat congress policy', regulation: 'regulation law policy antitrust', antitrust: 'antitrust competition regulator',
-  uk: 'uk britain british united kingdom', britain: 'uk british', tax: 'tax taxes', competitor: 'competitor amd intel broadcom rival',
-  rival: 'rival competitor amd', amd: 'amd competitor', cuda: 'cuda software developer', bubble: 'bubble valuation crash',
-  valuation: 'valuation dcf price earnings', dcf: 'dcf valuation cash flow', debt: 'debt cash balance', dividend: 'dividend buyback return',
-  buyback: 'buyback repurchase return', customer: 'customer hyperscaler concentration', hyperscaler: 'hyperscaler cloud customer microsoft amazon google meta',
-  government: 'government sovereign public national', sovereign: 'sovereign government national', taiwan: 'taiwan tsmc supply',
-  tsmc: 'tsmc taiwan supply foundry', supply: 'supply tsmc packaging cowos', esg: 'esg sustainability governance social environmental',
-  diversity: 'diversity women board', staff: 'staff employee turnover', employee: 'employee staff', ecolab: 'ecolab cooling water',
-  margin: 'margin profit', revenue: 'revenue sales', growth: 'growth revenue', risk: 'risk downside', invidia: 'nvidia', nvidea: 'nvidia',
+  // Determinism and accuracy (ALFRD)
+  hallucinate: 'hallucinate decimal deterministic arithmetic model', hallucination: 'hallucination decimal deterministic arithmetic',
+  llm: 'llm model ai decimal deterministic', deterministic: 'deterministic decimal rule engine', accuracy: 'accuracy penny exact calibration match',
+  accurate: 'accurate penny exact calibration', calibration: 'calibration penny exact hmrc return match', penny: 'penny exact calibration tamper',
+  exact: 'exact penny calibration match', arithmetic: 'arithmetic decimal deterministic sum', math: 'math arithmetic decimal',
+  accountable: 'accountable partner sign off owner human', accountability: 'accountability partner sign off owner human', partner: 'partner fiona keane sign off',
+  human: 'human partner sign off owner approve', approve: 'approve approval sign off human', auto: 'auto approve actor rule human',
+  // VAT and the close
+  vat: 'vat hmrc return box', hmrc: 'hmrc vat return', box: 'box vat return', reconcile: 'reconcile reconciliation close match',
+  reconciliation: 'reconciliation reconcile close match', close: 'close quarter reconciliation', lineage: 'lineage source row file provenance',
+  provenance: 'provenance lineage source row', audit: 'audit log event seal trail', bean: 'beans zero rated vfood7720', coffee: 'coffee larkhall beans',
+  // Currency and payments (Wise)
+  fx: 'fx exchange rate currency usd hmrc monthly', currency: 'currency fx exchange usd', dollar: 'dollar usd fx export', usd: 'usd dollar fx export',
+  export: 'export zero rated notice 703 usd', float: 'float decimal rounding precision',
+  round: 'rounding decimal half up precision', precision: 'precision decimal rounding penny', bank: 'bank sort code account detail',
+  fraud: 'fraud bec phishing injection threat', phish: 'phishing bec bank detail email', bec: 'bec phishing bank detail email',
+  injection: 'injection prompt quarantine threat', payee: 'payee bank detail supplier', peppol: 'peppol ubl invoice verified', ubl: 'ubl peppol invoice',
+  // Value and scale (McKinsey)
+  roi: 'roi hours time saved measure pilot', hour: 'hours time saved', time: 'time hours saved', save: 'save saved time hours',
+  scale: 'scale practice clients queue', client: 'clients practice queue', practice: 'practice clients queue partner', cost: 'cost price pricing',
+  price: 'price pricing cost list', buyer: 'buyer customer practice partner persona', customer: 'customer buyer practice',
+  // Founder and speed (Kickstart)
+  cash: 'cash profit bridge pocket fd', profit: 'profit cash bridge', founder: 'founder maya cash', deal: 'deal steamline terms cash cliff',
+  term: 'terms payment days steamline', fast: 'fast speed build hackathon', mock: 'mock live demo real', fake: 'fake mock live demo real',
+  // Architecture (Meta)
+  architecture: 'architecture engine parser api agent', agent: 'agent agents parallel lane contract',
+  test: 'test tests passing suite', quantum: 'quantum pqc ml dsa fips signature seal',
+  pqc: 'pqc quantum ml dsa fips seal', signature: 'signature seal ml dsa verify', tamper: 'tamper seal verify penny', voice: 'voice assure phone read only elevenlabs',
+  // Speech-to-text spellings of names
+  closeo: 'closeos', larkhal: 'larkhall', blubell: 'bluebell', brewlin: 'brewline', steamlin: 'steamline', alfr: 'alfrd',
+  eleven: 'elevenlabs', nathan: 'n8n', keene: 'keane', keen: 'keane',
 };
 const expand = (text: string) => {
   const base = terms(text);

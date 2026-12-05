@@ -1,0 +1,52 @@
+{
+  "key": "practice_queue",
+  "title": "Fiona's Monday queue across the Keane & Keith practice",
+  "unit": "",
+  "units": {
+    "Clients": "",
+    "Disputed amount": "GBP",
+    "Open items": ""
+  },
+  "source": "CloseOS GET /api/practice/queue (backend/ingest/practice_triage.py)",
+  "asOf": "5 December 2026",
+  "placeholder": false,
+  "curated": true,
+  "verified": true,
+  "seriesVerified": {
+    "Open items": false
+  },
+  "x": [
+    "Practice",
+    "jordan-lee",
+    "hughes",
+    "marram-moth",
+    "larkhall",
+    "carter"
+  ],
+  "series": {
+    "Clients": [
+      5,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "Disputed amount": [
+      null,
+      3000,
+      null,
+      null,
+      null,
+      null
+    ],
+    "Open items": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  }
+}

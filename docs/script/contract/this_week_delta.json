@@ -1,0 +1,61 @@
+{
+  "key": "this_week_delta",
+  "title": "This week (1–4 Dec): what Maya's voice note and receipt photos cleared",
+  "unit": "GBP",
+  "units": {
+    "Amount": "GBP",
+    "Missing card receipts": "",
+    "WhatsApp chases drafted": "",
+    "Box 4 input VAT": "GBP"
+  },
+  "source": "CloseOS POST /api/ingest/this-week over this-week/larkhall (voice note, WhatsApp, two receipt photos)",
+  "asOf": "5 December 2026",
+  "placeholder": false,
+  "curated": true,
+  "verified": true,
+  "seriesVerified": {
+    "Box 4 input VAT": false
+  },
+  "x": [
+    "Before ingest",
+    "After ingest",
+    "Q1 ATM withdrawal",
+    "Vauxhall Packaging Co",
+    "London Barista Supply",
+    "Q2 London Direct Online"
+  ],
+  "series": {
+    "Missing card receipts": [
+      5,
+      3,
+      null,
+      null,
+      null,
+      null
+    ],
+    "WhatsApp chases drafted": [
+      0,
+      1,
+      null,
+      null,
+      null,
+      null
+    ],
+    "Box 4 input VAT": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "Amount": [
+      null,
+      null,
+      300,
+      68.4,
+      126.0,
+      84
+    ]
+  }
+}

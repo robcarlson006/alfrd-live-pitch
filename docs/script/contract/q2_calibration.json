@@ -1,0 +1,48 @@
+{
+  "key": "q2_calibration",
+  "title": "Q2 VAT return: CloseOS recomputed vs filed with HMRC",
+  "unit": "GBP",
+  "source": "HMRC VAT return, period 26A2 (firm/hmrc-api/vat-return-26A2-larkhall.json), vs the CloseOS Decimal engine",
+  "asOf": "5 December 2026",
+  "placeholder": false,
+  "curated": true,
+  "verified": true,
+  "x": [
+    "VAT due on sales",
+    "VAT due on acquisitions",
+    "Total VAT due",
+    "VAT reclaimed",
+    "Net VAT due",
+    "Sales ex VAT",
+    "Purchases ex VAT"
+  ],
+  "series": {
+    "Filed with HMRC": [
+      3436.27,
+      0,
+      3436.27,
+      1904.1,
+      1532.17,
+      104679,
+      63187
+    ],
+    "CloseOS computed": [
+      3436.27,
+      0,
+      3436.27,
+      1904.1,
+      1532.17,
+      104679,
+      63187
+    ],
+    "Difference": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

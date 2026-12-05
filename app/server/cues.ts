@@ -1,10 +1,75 @@
 /**
  * Fuzzy cue matching. A cue fires when (nearly) all of its meaningful words appear close together in what was just said.
- * Speech-to-text slips by a letter are tolerated on longer words ("Blackwel" still matches "Blackwell").
+ * Speech-to-text slips by a letter are tolerated on longer words ("Larkhal" still matches "Larkhall"), and each cue is
+ * also tried in the ways speech-to-text tends to write CloseOS vocabulary: brand names split in two ("close os",
+ * "blue bell", "pocket f d"), spelled-out acronyms ("h m r c") and numbers as digits or words ("q three", "box 1").
  */
 import { STOP, words } from '../shared/words.ts';
 
 export { words };
+
+/**
+ * Keyterm boosting for cues: how speech-to-text (Deepgram Flux / nova-3, Chrome) writes the ALFRD / UK FinOps words a
+ * cue may contain. Keys are single cue words (as `words` writes them); values are the other ways they are heard.
+ * Deepgram's own keyterm list (deepgram.ts KEYTERMS) makes the canonical spelling likelier; this catches the rest.
+ */
+export const SPOKEN: Record<string, string[]> = {
+  closeos: ['close os', 'close o s', 'closed os', 'clothes os'],
+  alfrd: ['alfred', 'al fred', 'a l f r d'],
+  larkhall: ['lark hall', 'larkhill'],
+  keane: ['keen', 'keene'],
+  bluebell: ['blue bell'],
+  brewline: ['brew line', 'brewlin'],
+  steamline: ['steam line', 'steamlined'],
+  tillpoint: ['till point'],
+  fd: ['f d', 'fde'],
+  hmrc: ['h m r c', 'hmr c', 'hm rc'],
+  vat: ['v a t'],
+  csvs: ['csv', 'csv s', 'c s vs'],
+  whatsapp: ['whats app', 'what s app'],
+  peppol: ['pepple', 'peppel'],
+  ubl: ['u b l'],
+  bec: ['b e c'],
+  ml: ['m l'],
+  dsa: ['d s a'],
+  fips: ['fibs', 'phipps', 'f i p s'],
+  sha3: ['sha 3', 'sha three', 'shah three'],
+  swiftui: ['swift ui', 'swift u i'],
+  ios: ['i o s', 'i os'],
+  n8n: ['n eight n', 'n 8 n', 'nathan'],
+  elevenlabs: ['eleven labs', '11 labs'],
+  pqc: ['p q c'],
+  fx: ['f x', 'effects'],
+  atm: ['a t m'],
+  q1: ['q one', 'queue one', 'q 1'],
+  q2: ['q two', 'queue two', 'q 2'],
+  q3: ['q three', 'queue three', 'q 3'],
+  q4: ['q four', 'queue four', 'q 4'],
+};
+const NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+NUMBERS.forEach((w, n) => {
+  (SPOKEN[w] ??= []).push(String(n));
+  (SPOKEN[String(n)] ??= []).push(w);
+});
+
+const MAX_VARIANTS = 8;
+const variantCache = new Map<string, string[]>();
+
+/** The cue as written, then the ways it may be heard (at most MAX_VARIANTS in all). */
+export function cueVariants(cue: string): string[] {
+  const hit = variantCache.get(cue);
+  if (hit) return hit;
+  let out: string[][] = [[]];
+  for (const w of words(cue)) {
+    const options = [w, ...(SPOKEN[w] ?? [])];
+    out = out.flatMap((prefix) => options.map((o) => [...prefix, o])).slice(0, MAX_VARIANTS);
+  }
+  const list = [...new Set(out.map((ws) => ws.join(' ')).filter(Boolean))];
+  const result = list.length ? list : [cue];
+  if (variantCache.size > 2000) variantCache.clear();
+  variantCache.set(cue, result);
+  return result;
+}
 
 function lev(a: string, b: string): number {
   const d = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -27,6 +92,17 @@ const SLACK = 3; // extra words (ums, fillers) allowed in among a cue's words
  * Close together matters: spoken numbers are full of common words, so "two … thousand … six" scattered over a paragraph isn't a cue.
  */
 function match(cue: string, heard: string[], newFrom = 0): { score: number; end: number } {
+  let best = { score: 0, end: -1 };
+  for (const v of cueVariants(cue)) {
+    const m = matchOne(v, heard, newFrom);
+    // Higher share wins; on a tie, the match that ends earlier (the cue said first).
+    if (m.score > best.score || (m.score === best.score && m.score > 0 && m.end < best.end)) best = m;
+    if (best.score === 1 && v === cue) break;
+  }
+  return best;
+}
+
+function matchOne(cue: string, heard: string[], newFrom = 0): { score: number; end: number } {
   const need = needed(cue);
   const span = words(cue).length + SLACK;
   let best = { score: 0, end: -1 };
@@ -98,18 +174,26 @@ export function findInterimCue<T>(heard: string[], candidates: Candidate<T>[], n
 }
 
 function interimHit<T>(heard: string[], candidate: Candidate<T>, newFrom: number): Hit<T> | null {
+  let best: Hit<T> | null = null;
+  for (const v of cueVariants(candidate.cue)) {
+    const hit = interimOne(heard, v, newFrom);
+    if (hit != null && (!best || hit < best.end)) best = { ...candidate, end: hit };
+  }
+  return best;
+}
+
+/** Where an exact, ordered match of `cue` ends in new speech, or null. */
+function interimOne(heard: string[], cue: string, newFrom: number): number | null {
   const start = Math.max(0, newFrom - WINDOW);
-  {
-    const phrase = words(candidate.cue);
-    if (!phrase.length || (phrase.length === 1 && phrase[0].length < 4)) return null;
-    for (let i = Math.max(start, newFrom - phrase.length + 1); i <= heard.length - phrase.length; i++) {
-      if (phrase.every((word, j) => heard[i + j] === word)) return { ...candidate, end: i + phrase.length - 1 };
-    }
-    // Not word for word: every key word present, close together and ending in new speech ("we've beaten our expectations").
-    if (needed(candidate.cue).length >= 2) {
-      const m = match(candidate.cue, heard.slice(start), newFrom - start);
-      if (m.score === 1) return { ...candidate, end: start + m.end };
-    }
+  const phrase = words(cue);
+  if (!phrase.length || (phrase.length === 1 && phrase[0].length < 4)) return null;
+  for (let i = Math.max(start, newFrom - phrase.length + 1); i <= heard.length - phrase.length; i++) {
+    if (phrase.every((word, j) => heard[i + j] === word)) return i + phrase.length - 1;
+  }
+  // Not word for word: every key word present, close together and ending in new speech ("we've beaten our expectations").
+  if (needed(cue).length >= 2) {
+    const m = matchOne(cue, heard.slice(start), newFrom - start);
+    if (m.score === 1) return start + m.end;
   }
   return null;
 }
