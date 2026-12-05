@@ -1,0 +1,48 @@
+/* ---------- q3-reconciliation: lines routed to the UK VAT rule that decides them ---------- */
+.q3-routes { display: grid; gap: calc(1.6 * var(--u)); }
+.q3-route { display: grid; grid-template-columns: 30% 12% 1fr; align-items: center; min-height: calc(13 * var(--u)); transition: opacity 0.6s ease; }
+.q3-route.past { opacity: 0.55; }
+.q3-src { padding: calc(1.4 * var(--u)) calc(1.6 * var(--u)); border: 1px solid var(--hairline-strong); border-radius: calc(0.8 * var(--u)); background: #101928; display: grid; gap: calc(0.5 * var(--u)); }
+.q3-from { font-size: calc(2.2 * var(--u)); font-weight: 650; }
+.q3-src .co-label { font-size: calc(1.25 * var(--u)); }
+.q3-wire { position: relative; height: 2px; }
+.q3-line { position: absolute; inset: 0; background: var(--emerald); }
+.t-std .q3-line { background: var(--gold); }
+.t-tpl .q3-line { background: #8B98AB; }
+.q3-line.dashed { background: repeating-linear-gradient(90deg, #1E293B 0 6px, transparent 6px 12px); }
+/* A packet runs down the wire, then keeps pulsing along it while the route is the one being said. */
+.q3-packet { position: absolute; top: 50%; left: 0; width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); margin-top: calc(-0.6 * var(--u)); border-radius: 50%; background: var(--ice); opacity: 0; }
+.q3-route.now .q3-packet { animation: q3-run 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.6s infinite; }
+@keyframes q3-run { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.q3-rule { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: calc(0.8 * var(--u)) calc(1.2 * var(--u)); padding: calc(1.4 * var(--u)) calc(1.8 * var(--u)); border: 1px solid var(--hairline-strong); border-left: calc(0.45 * var(--u)) solid var(--emerald); border-radius: calc(0.8 * var(--u)); background: rgba(13, 19, 32, 0.96); }
+.q3-rule .co-tag { justify-self: start; }
+.t-std .q3-rule { border-left-color: var(--gold); }
+.t-tpl .q3-rule { border-left-color: #8B98AB; }
+.q3-code { font-size: calc(2.4 * var(--u)); font-weight: 600; color: var(--ice); }
+.q3-desc { grid-column: 1 / -1; font-size: calc(1.75 * var(--u)); color: var(--detail); line-height: 1.3; }
+.q3-extra { grid-column: 1 / -1; }
+.slot { opacity: 0.32; }
+.slot .q3-src { border-style: dashed; background: transparent; min-height: calc(8 * var(--u)); }
+.slot .q3-rule { border-left-color: var(--hairline-strong); border-style: dashed; background: transparent; }
+.slot .q3-code { color: var(--faint); font-size: calc(1.8 * var(--u)); }
+
+/* Hot drinks: the VAT fraction, set like a ledger note. */
+.q3-frac { display: inline-flex; align-items: center; gap: 0.5em; font-family: var(--mono); font-size: calc(1.9 * var(--u)); color: var(--gold); }
+.q3-frac-n { display: inline-grid; justify-items: center; font-size: 1.3em; line-height: 1; }
+.q3-frac-n b { font-weight: 700; }
+.q3-frac-n i { width: 1.2em; height: 2px; margin: 0.12em 0; background: var(--gold); }
+.q3-fx { font-size: calc(1.9 * var(--u)); color: var(--emerald-2); }
+.q3-fx i { font-style: normal; color: var(--detail); margin: 0 0.3em; }
+.q3-fx small { margin-left: 0.6em; color: var(--detail); font-size: 0.8em; }
+/* The template switch: two invoice layouts, the parser moves from one to the other. */
+.q3-tpl { display: inline-flex; align-items: center; gap: calc(1.2 * var(--u)); }
+.q3-doc { position: relative; display: grid; gap: 4px; width: calc(9 * var(--u)); padding: calc(0.8 * var(--u)); border: 1px solid var(--hairline-strong); border-radius: 4px; background: #0B1220; }
+.q3-doc i { display: block; height: 4px; border-radius: 2px; background: #22314A; }
+.q3-doc.pre i:nth-child(2) { width: 60%; }
+.q3-doc.post i:nth-child(1) { width: 50%; justify-self: end; }
+.q3-doc.post i:nth-child(3) { width: 70%; justify-self: end; }
+.q3-doc b { font-family: var(--mono); font-size: calc(1.2 * var(--u)); font-weight: 600; color: var(--faint); margin-top: 2px; }
+.q3-doc.post { border-color: var(--emerald); animation: q3-scan 1.6s ease-in-out 2s both; }
+.q3-doc.post b { color: var(--emerald-2); }
+@keyframes q3-scan { from { border-color: var(--hairline-strong); } }
+.q3-arrow { color: var(--detail); font-size: calc(2.2 * var(--u)); }

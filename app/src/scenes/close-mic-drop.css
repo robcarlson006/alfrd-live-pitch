@@ -1,0 +1,24 @@
+/* ---------- close-mic-drop: four agent lanes merge into main; the proof tiles ---------- */
+.md { gap: calc(2.4 * var(--u)); }
+.md-graph { width: 100%; height: auto; display: block; }
+.md-head { fill: #8B98AB; font-family: var(--mono); font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase; }
+.md-lane { animation: co-fade 0.6s ease var(--d) both; }
+.md-who { fill: var(--ice); font-size: 22px; font-weight: 700; }
+.md-role { fill: #64748B; font-family: var(--mono); font-size: 15px; }
+.md-line { fill: none; stroke: #2A3A52; stroke-width: 4; stroke-linecap: round; transition: stroke 0.8s ease 2s; }
+.md-commit { fill: #0D1320; stroke: #34D399; stroke-width: 3; }
+.s1 .md-line, .s2 .md-line, .s3 .md-line { stroke: #10B981; }
+.md-main-line { fill: none; stroke: #34D399; stroke-width: 8; stroke-linecap: round; }
+.md-merge { fill: #34D399; }
+.s1 .md-merge, .s2 .md-merge { animation: co-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d) both, md-beat 1.8s ease-in-out 3s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes md-beat { 50% { transform: scale(1.25); } }
+.md-main-label { fill: #34D399; font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: 0.08em; }
+
+.md-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(1.4 * var(--u)); }
+.md-tile { display: grid; gap: calc(0.8 * var(--u)); padding: calc(1.8 * var(--u)) calc(2 * var(--u)); border: 1px solid var(--hairline-strong); border-radius: calc(0.8 * var(--u)); background: rgba(13, 19, 32, 0.96); }
+.md-tile.ok { border-color: rgba(16, 185, 129, 0.6); }
+.md-n { font-size: calc(5.4 * var(--u)); font-weight: 600; line-height: 1; color: var(--ice); }
+.md-n .fig { font-size: 1em; }
+.md-n .fig::before { display: none; }
+.md-tile.ok .md-n, .md-tile.ok .md-n .fig { color: var(--emerald-2); }
+.md-word { font-family: 'Archivo Variable', system-ui, sans-serif; font-size: calc(3.8 * var(--u)); font-weight: 760; font-stretch: 110%; line-height: 1.2; }

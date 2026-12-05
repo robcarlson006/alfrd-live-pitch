@@ -1,0 +1,35 @@
+/* ---------- pocket-fd: profit-to-cash waterfall + Steamline 60-day simulation ---------- */
+.scene-pocket-fd .scene { width: 54vw; }
+.pocket-fd { position: absolute; top: calc(9 * var(--u)); left: 1vw; width: calc(100% - var(--margin) - 1vw); height: calc(100% - 13 * var(--u)); display: block; overflow: visible; font-family: 'Archivo Variable', system-ui, sans-serif; }
+.pf-water { transform: translateY(220px); transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1); }
+.sim .pf-water { transform: none; }
+.pf-head { fill: #8B98AB; font-family: var(--mono); font-size: 17px; letter-spacing: 0.1em; text-transform: uppercase; }
+.pf-zero { stroke: #2A3A52; stroke-width: 1.5; stroke-dasharray: 4 5; }
+.pf-label { fill: #CBD5E1; font-size: 19px; }
+.pf-val { fill: var(--ice); font-family: var(--mono); font-size: 17px; font-variant-numeric: tabular-nums; }
+.pf-bar { fill: #475569; animation: pf-grow 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--d) both; }
+@keyframes pf-grow { from { transform: scaleX(0); } }
+.pf-row { animation: co-fade 0.5s ease var(--d) both; }
+.k-profit .pf-bar { fill: var(--emerald); }
+.k-profit .pf-label { fill: var(--ice); font-weight: 650; }
+.k-gain .pf-bar { fill: #2C7A63; }
+.k-bank .pf-bar { fill: var(--crimson); }
+.k-bank .pf-label { fill: var(--ice); font-weight: 650; }
+.k-bank .pf-val { fill: #F87171; font-weight: 700; }
+.pf-check { animation: co-fade 0.8s ease var(--d) both; }
+.pf-check text { fill: var(--emerald-2); font-family: var(--mono); font-size: 17px; }
+.pf-check .pf-bank { fill: #8B98AB; }
+
+.pf-sim { animation: co-fade 0.8s ease 0.3s both; }
+.pf-axis { stroke: #64748B; stroke-width: 1.5; }
+.pf-tick { fill: #64748B; font-family: var(--mono); font-size: 15px; }
+.pf-danger { fill: rgba(239, 68, 68, 0.07); }
+.pf-line { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.pf-line.d60 { stroke: var(--crimson); stroke-dasharray: 1; }
+.pf-line.d30 { stroke: var(--emerald-2); stroke-dasharray: 1; }
+.pf-cliff circle { fill: var(--crimson); }
+.pf-cliff text { fill: #F87171; font-family: var(--mono); font-size: 17px; font-weight: 600; }
+.pf-safe circle { fill: var(--emerald-2); }
+.pf-safe text { fill: var(--emerald-2); font-family: var(--mono); font-size: 17px; font-weight: 600; }
+.no-motion .pocket-fd, .no-motion .pocket-fd * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .pocket-fd, .pocket-fd * { animation: none !important; } }

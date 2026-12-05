@@ -1,0 +1,44 @@
+/* ---------- hook-pain: the quarter-end desk ---------- */
+.hook-pain { justify-content: stretch; }
+.hp-desk { position: relative; flex: 1; }
+.hp-file {
+  position: absolute; left: var(--x); top: var(--y); width: 34%; transform: rotate(var(--r));
+  display: grid; grid-template-columns: auto 1fr; gap: calc(0.4 * var(--u)) calc(1 * var(--u)); align-items: center;
+  padding: calc(1.2 * var(--u)) calc(1.4 * var(--u)); border-radius: calc(0.7 * var(--u));
+  background: #101928; border: 1px solid var(--hairline-strong);
+  transition: left 1.3s cubic-bezier(0.65, 0, 0.35, 1), top 1.3s cubic-bezier(0.65, 0, 0.35, 1), transform 1.3s cubic-bezier(0.65, 0, 0.35, 1), opacity 1s ease, border-color 0.6s ease;
+  animation: hp-drop 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both;
+}
+@keyframes hp-drop { from { opacity: 0; transform: translateY(calc(-3 * var(--u))) rotate(calc(var(--r) * 2)) scale(0.9); } }
+.hp-kind { grid-row: span 2; font-family: var(--mono); font-size: calc(1.3 * var(--u)); font-weight: 700; letter-spacing: 0.06em; padding: 0.4em 0.5em; border-radius: 0.3em; background: #17233A; color: var(--detail); }
+.k-csv .hp-kind { color: var(--emerald-2); }
+.k-xml .hp-kind { color: #7DD3FC; }
+.k-opus .hp-kind, .k-jpg .hp-kind { color: var(--gold); }
+.hp-name { font-family: var(--mono); font-size: calc(1.55 * var(--u)); color: var(--ice); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-note { font-size: calc(1.45 * var(--u)); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-rows { grid-column: 1 / -1; display: grid; gap: calc(0.45 * var(--u)); margin-top: calc(0.6 * var(--u)); }
+.hp-rows i { display: block; height: calc(0.5 * var(--u)); border-radius: 2px; background: #1A2638; }
+.hp-rows i:nth-child(2) { width: 78%; }
+.hp-rows i:nth-child(3) { width: 54%; }
+
+/* 1: the files jostle; nothing agrees with anything. */
+.s1 .hp-file, .s2 .hp-file { animation: hp-drop 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both, hp-jostle 2.6s ease-in-out var(--j) infinite alternate; }
+@keyframes hp-jostle { from { translate: 0 0; } to { translate: calc(0.4 * var(--u)) calc(-0.5 * var(--u)); } }
+.hp-clash {
+  position: absolute; left: var(--x); top: var(--y); display: grid; place-items: center; width: calc(4 * var(--u)); height: calc(4 * var(--u));
+  border-radius: 50%; background: var(--crimson); color: #fff; font-weight: 800; font-size: calc(2.4 * var(--u)); line-height: 1; z-index: 3;
+}
+
+/* 2: the fraud in the pile. */
+.s2 .hp-file.fraud { border-color: var(--crimson); z-index: 4; animation: hp-drop 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--d) both, hp-threat 1.4s ease-in-out 0.4s infinite alternate; }
+@keyframes hp-threat { from { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.0); } to { box-shadow: 0 0 0 calc(0.6 * var(--u)) rgba(239, 68, 68, 0.28); } }
+.s2 .hp-file:not(.fraud) { opacity: 0.55; }
+.hp-hidden { position: absolute; left: var(--x); top: var(--y); z-index: 5; font-family: var(--mono); font-size: calc(1.5 * var(--u)); letter-spacing: 0.08em; text-transform: uppercase; color: #F87171; }
+
+/* 3: collapse into a heap; the founder's question lands on top. */
+.s3 .hp-file, .s4 .hp-file { opacity: 0.38; }
+.s3 .hp-file.fraud, .s4 .hp-file.fraud { opacity: 0.6; border-color: rgba(239, 68, 68, 0.6); }
+.hp-question { position: absolute; left: 0; right: 0; top: 14%; margin: 0; padding: calc(2.6 * var(--u)) calc(3 * var(--u)); border-left: calc(0.5 * var(--u)) solid var(--gold); background: rgba(13, 19, 32, 0.96); border-radius: 0 calc(1 * var(--u)) calc(1 * var(--u)) 0; }
+.hp-question p { margin: 0; font-size: calc(5.2 * var(--u)); font-weight: 760; font-stretch: 110%; line-height: 1.08; letter-spacing: -0.01em; }
+.hp-question cite { display: block; margin-top: calc(1.4 * var(--u)); font-style: normal; font-family: var(--mono); font-size: calc(1.5 * var(--u)); letter-spacing: 0.08em; text-transform: uppercase; color: var(--detail); }
+.s4 .hp-file { opacity: 0.22; }

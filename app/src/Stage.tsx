@@ -4,6 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { CARD_MS, ChapterRail, chapterFor, SECTIONS, SectionCard } from './Effects.tsx';
 import { Figures, QuickContext } from './Figures.tsx';
 import { sceneFor } from './scenes/index.tsx';
+import { SceneGallery, galleryRequested } from './scenes/Gallery.tsx';
+import { BUILD, BUILD_KEY, val } from './scenes/closeos-data.ts';
+import { LiveFrame } from './scenes/LiveDemo.tsx';
 import { lookup, resolveText, slideSources, stepsOf, zoomAt, type Dataset, type Slide } from '../shared/schema.ts';
 import { Chart, DataTable } from './Chart.tsx';
 import { CoreArray } from './CoreArray.tsx';
@@ -30,6 +33,39 @@ function urlMotionOff(): boolean {
 }
 
 export function Stage() {
+  return galleryRequested() ? <SceneGallery /> : <LiveStage />;
+}
+
+/**
+ * The CloseOS status pill, top left on every slide: where the show is (client, period), the state of the audit seal and
+ * the build's test count. It replaces the old market ticker. The test count is read from data/clean when present.
+ * While the stage has lost the backend it says so in gold, so the operator sees it from the back of the room.
+ */
+export function StatusPill({ online, datasets }: { online: boolean; datasets: Record<string, Dataset> }) {
+  const passed = val(datasets, BUILD_KEY, 'Tests passed', 'value', BUILD.testsPassed);
+  const total = val(datasets, BUILD_KEY, 'Tests total', 'value', BUILD.testsTotal);
+  const sep = <span className="sp-sep">·</span>;
+  return (
+    <div className="status-pill" aria-hidden="true">
+      <span className="sp-dot" />
+      <span className="sp-brand">CloseOS</span>
+      {sep}
+      <span className="sp-seg">Larkhall Q3</span>
+      {sep}
+      <span className="sp-seg sp-seal">ML-DSA-65 sealed</span>
+      {sep}
+      <span className="sp-seg sp-ok">{passed}/{total} tests</span>
+      {!online && (
+        <>
+          {sep}
+          <span className="sp-seg sp-off">Reconnecting</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+function LiveStage() {
   const { state, send, spine } = useShow();
   useNextVisual(state, spine); // warms the next slide's video or backup page
   const [forcedOff] = useState(urlMotionOff);
@@ -39,6 +75,8 @@ export function Stage() {
   const slide = state?.live ?? null;
   // The DCF run, or a slide called up in Q&A: everything appears at once, with short animations.
   const quick = !!slide?.quick || !!state?.instant;
+  // Optional show-state flag (set by the operator lane); absent → never shown.
+  const demo = !!(state as { demoMode?: boolean } | null)?.demoMode;
 
   // Section opener: decided once per slide change, and only moving forward into a section's first slide.
   const lastIndex = useRef(-1);
@@ -62,7 +100,7 @@ export function Stage() {
     return () => clearTimeout(t);
   }, [state?.liveSince]);
 
-  const glyph = carding ? undefined : slide ? (slide.layout === 'number' ? statValue(slide, datasets) : undefined) : 'NVIDIA';
+  const glyph = carding ? undefined : slide ? (slide.layout === 'number' ? statValue(slide, datasets) : undefined) : 'CloseOS';
   const chapter = carding || slide?.answer ? null : chapterFor(slide?.id);
 
   useEffect(() => {
@@ -98,6 +136,22 @@ export function Stage() {
       </AnimatePresence>
       {/* Carried over across a run of slides, so it lives outside the slide shell and never fades between them. */}
       <AnimatePresence>{chapter && <ChapterRail key={chapter.key} labels={chapter.labels} active={chapter.active} motion={motion} />}</AnimatePresence>
+      {!carding && <StatusPill online={!!state} datasets={datasets} />}
+      {/* demoMode: the operator pops the live CloseOS app over whatever slide is up. The flag is read from show state when
+          the backend sends it (state.demoMode), so this needs no change on the stage to switch on. */}
+      <AnimatePresence>
+        {demo && (
+          <m.div
+            key="demo"
+            className="demo-overlay"
+            initial={motion ? { opacity: 0, scale: 0.92, filter: 'blur(8px)' } : false}
+            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: motion ? 0.7 : 0, ease: [0.16, 1, 0.3, 1] } }}
+            exit={{ opacity: 0, scale: motion ? 0.96 : 1, transition: { duration: motion ? 0.35 : 0, ease: [0.7, 0, 0.84, 0] } }}
+          >
+            <LiveFrame />
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -151,7 +205,7 @@ function Delayed({ at, children }: { at: number; children: ReactNode }) {
   return ready ? <>{children}</> : null;
 }
 
-function SlideView({ slide, reveal, datasets, figure, motion, quick = false }: { slide: Slide; reveal: number; datasets: Record<string, Dataset>; figure?: string; motion: boolean; quick?: boolean }) {
+export function SlideView({ slide, reveal, datasets, figure, motion, quick = false }: { slide: Slide; reveal: number; datasets: Record<string, Dataset>; figure?: string; motion: boolean; quick?: boolean }) {
   // Elements: 0 = title, then one per step (by default the bullets, then the chart). Those revealed together are staggered.
   const prev = useRef(0);
   const batchStart = prev.current;
@@ -185,8 +239,8 @@ function SlideView({ slide, reveal, datasets, figure, motion, quick = false }: {
     return reveal > lastStep ? null : best as [number, number] | null; // fully built: everything settles to white
   })();
   const sources = slide.sources; // already includes every dataset the slide uses (withFigures)
-  // The last line of the show ("Our recommendation is to buy.") zooms to the centre and the deck ends on it.
-  const finalBuy = slide.id === 'close' && slide.bullets.length > 0 && shown(bulletIdx(slide.bullets.length - 1));
+  // The closing line of the show zooms to the centre and the deck ends on it.
+  const finalBuy = slide.id === 'close-mic-drop' && slide.bullets.length > 0 && shown(bulletIdx(slide.bullets.length - 1));
 
   const title = slide.layout === 'statement' ? (
     <h1 className="statement">
@@ -231,7 +285,7 @@ function SlideView({ slide, reveal, datasets, figure, motion, quick = false }: {
     </div>
   );
 
-  // A bespoke animated scene for a few slides (space race, AI across industries). Keyed by slide id, so the script needs no change.
+  // A bespoke animated scene for each spine slide (scenes/index.tsx). Keyed by slide id, so the script needs no change.
   const Scene = sceneFor(slide.id);
   const scene = Scene && (
     <div className="scene" aria-hidden="true">
@@ -352,7 +406,7 @@ function SlideView({ slide, reveal, datasets, figure, motion, quick = false }: {
   );
 }
 
-/** "1957: Sputnik starts the space race" → the year in green, then the event. Other text is unchanged. */
+/** "2026: …" → the year in emerald, then the event. Other text is unchanged. */
 function TimelineText({ text }: { text: string }) {
   const m = text.match(/^(\d{4}):\s*(.*)$/);
   if (!m) return <>{text}</>;

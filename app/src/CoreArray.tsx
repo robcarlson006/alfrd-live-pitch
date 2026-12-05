@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * The stage background is a GPU die: a field of tiny cores.
- * On every build a compute pass sweeps left→right, and an optional glyph (a headline figure)
- * is rendered by the cores themselves, lighting up in parallel rather than in reading order.
+ * The stage background is a sheet of ledger paper: obsidian slate ruled with hairline gridlines (a heavier rule every
+ * eight cells, like the column rules of a cash book). An optional glyph (a headline figure, or "CloseOS" on standby)
+ * is set in the grid itself: its cells fill in ledger emerald in parallel rather than in reading order, the way a
+ * reconciliation ticks off many lines at once.
  */
 const WAVE_MS = 900;
 const LIGHT_SPREAD_MS = 700;
@@ -124,6 +125,29 @@ function fxLevel(f: Fx, i: number, now: number): [number, boolean] {
   return dt < 3000 ? [Math.min(1, 0.7 + 0.3 * flash), true] : [0.7, false];
 }
 
+/** Hairline ledger rules: a faint line every cell, a firmer rule every eight, aligned to the glyph grid. */
+function drawRules(ctx: CanvasRenderingContext2D, s: Sim, w: number, h: number) {
+  const major = 8;
+  for (let pass = 0; pass < 2; pass++) {
+    ctx.beginPath();
+    ctx.strokeStyle = pass === 0 ? 'rgba(30, 41, 59, 0.34)' : 'rgba(42, 58, 82, 0.55)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= s.cols; x++) {
+      if ((x % major === 0) !== (pass === 1)) continue;
+      const px = x * s.pitch + 0.5;
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+    }
+    for (let y = 0; y <= s.rows; y++) {
+      if ((y % major === 0) !== (pass === 1)) continue;
+      const py = y * s.pitch + 0.5;
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
+    }
+    ctx.stroke();
+  }
+}
+
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function makeMask(text: string, cols: number, rows: number, margin: number, compact = false): Uint8Array {
@@ -191,17 +215,20 @@ export function CoreArray({ buildKey, glyph, compact, effect, reveal = 0 }: Prop
       }
     }
 
-    ctx.fillStyle = '#000';
+    ctx.fillStyle = '#070B12'; // obsidian
     ctx.fillRect(0, 0, cv.width, cv.height);
+    drawRules(ctx, s, cv.width, cv.height);
     const cell = Math.max(2, Math.round(s.pitch * 0.72));
+    const inset = Math.round((s.pitch - cell) / 2);
     buckets.forEach((idx, lvl) => {
+      if (lvl === 0) return; // resting cells are the paper itself: only the rules show
       const b = lvl / (LEVELS - 1);
-      // rest: dark silicon grey; lit: NVIDIA green
-      const r = Math.round(18 + b * (118 - 18));
-      const g = Math.round(21 + b * (185 - 21));
-      const bl = Math.round(17 + b * (0 - 17));
+      // from slate (#0D1320) to ledger emerald (#10B981)
+      const r = Math.round(13 + b * (16 - 13));
+      const g = Math.round(19 + b * (185 - 19));
+      const bl = Math.round(32 + b * (129 - 32));
       ctx.fillStyle = `rgb(${r},${g},${bl})`;
-      for (const i of idx) ctx.fillRect((i % s.cols) * s.pitch, Math.floor(i / s.cols) * s.pitch, cell, cell);
+      for (const i of idx) ctx.fillRect((i % s.cols) * s.pitch + inset, Math.floor(i / s.cols) * s.pitch + inset, cell, cell);
     });
 
     if (busy && !reduced()) raf.current = requestAnimationFrame(draw);
@@ -230,7 +257,7 @@ export function CoreArray({ buildKey, glyph, compact, effect, reveal = 0 }: Prop
   const builds = useRef(0);
   const build = async (text: string | undefined, keepPrev: boolean) => {
     // Builds wait for the font, so two in quick succession (the stage loading straight onto a live slide) can finish
-    // out of order and leave the standby "NVIDIA" over the slide. Only the newest build may draw.
+    // out of order and leave the standby "CloseOS" over the slide. Only the newest build may draw.
     const mine = ++builds.current;
     const cv = canvas.current!;
     await document.fonts.load("800 100px 'Archivo Variable'");
