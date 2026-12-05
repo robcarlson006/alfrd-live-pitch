@@ -1,0 +1,63 @@
+{
+  "key": "pocket_fd_bridge",
+  "title": "Pocket FD: profit-to-cash bridge items and the Steamline deal terms",
+  "unit": "GBP",
+  "units": {
+    "Cash outflow": "GBP",
+    "Payment terms (days)": "",
+    "Monthly volume (kg)": "",
+    "Cafes": ""
+  },
+  "source": "CloseOS GET /api/advise/profit-to-cash and POST /api/advise/steamline-sim (SPEC.md section 2.4)",
+  "asOf": "5 December 2026",
+  "placeholder": false,
+  "curated": true,
+  "verified": true,
+  "x": [
+    "EK43S grinder capex",
+    "Harbourside annual insurance",
+    "Q2 VAT paid",
+    "Receivables growth",
+    "FX impact",
+    "Steamline ask",
+    "Counter-offer"
+  ],
+  "series": {
+    "Cash outflow": [
+      4800,
+      1800,
+      1532.17,
+      null,
+      null,
+      null,
+      null
+    ],
+    "Payment terms (days)": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      60,
+      30
+    ],
+    "Monthly volume (kg)": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      1400,
+      1400
+    ],
+    "Cafes": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      11,
+      11
+    ]
+  }
+}

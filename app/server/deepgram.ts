@@ -24,22 +24,24 @@ export function deepgramKey(): string {
   }
 }
 
-// Words speech-to-text tends to get wrong, taken from what the spine says and the Q&A bank asks.
-// Deepgram's limit is 500 tokens; its advice is 20–50 terms, so names no longer in the script are dropped.
+// Words speech-to-text tends to get wrong, taken from what the spine says and the Q&A bank asks: CloseOS, its client,
+// people and suppliers, UK VAT and e-invoicing terms, the security standards, the integrations and the team.
+// Deepgram's limit is 500 tokens; its advice is 20–50 terms (checked by deepgram.test.ts), so keep this list short.
 export const KEYTERMS = [
-  // The story and the products
-  'NVIDIA', 'CUDA', 'GeForce 256', 'RIVA 128', "Denny's", 'Jensen Huang', 'Ian Buck', 'Andrew Ng', 'AlexNet', 'ImageNet',
-  'Xbox', 'Tensor Cores', 'NVLink', 'Mellanox', 'Blackwell', 'Vera Rubin', 'Sputnik', 'GPU',
-  // Competitors, customers, the open-model ecosystem
-  'AMD', 'ROCm', 'TSMC', 'Broadcom', 'Huawei', 'H20', 'Nscale', 'Hugging Face', 'Mistral', 'OpenAI', 'Anthropic', 'hyperscaler',
-  // Finance and valuation
-  'EBITDA', 'EBIT', 'CAGR', 'P/E', 'WACC', 'discounted cash flow', 'Damodaran',
-  // Industries using AI (already-doing)
-  'John Deere', 'Ecolab',
-  // ESG and governance
-  'Scope 1', 'Scope 2', 'Scope 3', 'export controls', 'Glassdoor', 'Colette Kress',
+  // The product and the event
+  'CloseOS', 'ALFRD', 'Trust Shield', 'Pocket FD', 'ASSURE Voice',
+  // The client, the practice and their people
+  'Larkhall', 'Keane and Keith', 'Maya Patel', 'Fiona Keane', 'Tom Harlow', 'Jordan Lee',
+  // Suppliers and counterparties in the demo
+  'Brewline', 'Bluebell', 'Steamline', 'TillPoint', 'Stripe', 'Lloyds',
+  // UK VAT and e-invoicing
+  'HMRC', 'VAT', 'VFOOD7720', 'VFOOD4220', 'VAT Notice 703', 'Peppol', 'UBL', 'zero-rated',
+  // Security and post-quantum audit
+  'ML-DSA-65', 'FIPS 204', 'SHA3-256', 'post-quantum', 'prompt injection', 'quarantined', 'sort code',
+  // Integrations and how it was built
+  'ElevenLabs', 'n8n', 'Devin', 'SwiftUI', 'Decimal',
   // The team
-  'Panshul', "Mi'kael",
+  'Panshul', 'Gabriel', 'Clinton',
 ];
 
 /**
