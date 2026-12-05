@@ -21,8 +21,8 @@
     title: "The model never does arithmetic. Decimal code does."
     stat:
       datasetKey: q2_calibration
-      series: Difference
-      x: Net VAT due
+      series: Variance
+      x: netVatDue
       label: "Difference between CloseOS and the Q2 return filed with HMRC"
     bullets:
       - Every sum runs in Python Decimal, rounded half-up, with a source row behind it.
@@ -63,7 +63,7 @@
     icons: [shield, search]
     title: "Text in a document can never approve a payment. Only a named human can."
     bullets:
-      - "Both critical threats in this pack were contained: {{trust_shield_threats | Contained | Prompt injection}} injection, {{trust_shield_threats | Contained | BEC phishing}} bank-detail swap"
+      - "Both critical threats in this pack were held from auto-approval: {{trust_shield_threats | Held from auto-approval | THREAT-INJ-001}} prompt injection, {{trust_shield_threats | Held from auto-approval | THREAT-BEC-001}} bank-detail swap"
       - Bank-detail changes are checked against the verified Peppol e-invoice
       - We have tested the threats in this pack. Wider red-teaming is next.
     sources: [THREAT-INJ-001 brewline_equipment_BE-4289.pdf; THREAT-BEC-001 bluebell_bank_update.eml vs BCI-5549.xml]
@@ -77,13 +77,13 @@
     layout: split
     title: "We haven't timed it yet. Here is what we can already count."
     bullets:
-      - "This week alone, missing card receipts fell from {{this_week_delta | Missing card receipts | Before ingest}} to {{this_week_delta | Missing card receipts | After ingest}} without a chase"
-      - "One Monday queue across {{practice_queue | Clients | Practice}} clients replaces client-by-client review"
+      - "This week alone, open exceptions fell from {{this_week_delta | Open exceptions | Before ingest}} to {{this_week_delta | Open exceptions | After ingest}} without a chase"
+      - "One Monday queue across the practice replaces client-by-client review (highest discrepancy: {{practice_queue | Lie-detector discrepancy | Jordan Lee}})"
       - A timed pilot with a real practice is how we would measure hours saved
     chart:
       type: bar
       datasetKey: this_week_delta
-      series: [Missing card receipts]
+      series: [Open exceptions]
       range: [Before ingest, After ingest]
     sources: [CloseOS POST /api/ingest/this-week; GET /api/practice/queue]
 
@@ -95,7 +95,7 @@
     icons: [network, people]
     title: "It already runs across every client in the practice pack"
     bullets:
-      - "Fiona's queue ranks all {{practice_queue | Clients | Practice}} Keane & Keith clients by deadline and risk"
+      - "Fiona's queue ranks every Keane & Keith client by deadline and risk"
       - "Inputs are standard UK formats: bank CSVs, Stripe, Peppol UBL, HMRC VAT boxes"
       - "Every new client starts with the same gate: match a filed return to the penny"
     sources: [CloseOS GET /api/practice/queue; Q2 calibration gate]
@@ -143,8 +143,8 @@
     title: "Zero floats for money, end to end"
     stat:
       datasetKey: q2_calibration
-      series: Difference
-      x: Net VAT due
+      series: Variance
+      x: netVatDue
       label: "Q2 net VAT: CloseOS minus the return filed with HMRC"
     bullets:
       - Python Decimal with ROUND_HALF_UP; money crosses the API as decimal strings
@@ -174,9 +174,9 @@
     icons: [rocket, clock]
     title: "Built today, in logged waves, by agents working in parallel"
     bullets:
-      - "{{engineering_proof | Build agents | CloseOS}} AI coding agents, each in its own lane, against one locked contract"
+      - "{{engineering_proof | Agents in the build waves | value}} AI coding agents, each in its own lane, against one locked contract"
       - Every wave and merge is in our build ledger, with its commit
-      - "{{engineering_proof | Tests passed | CloseOS}} of {{engineering_proof | Tests run | CloseOS}} tests passing at the end"
+      - "{{engineering_proof | Tests passing at submission (W6) | value}} of {{engineering_proof | Tests collected at submission (W6) | value}} tests passing at the end"
     sources: [CloseOS PROGRESS.md (wave tracker and commit log)]
 
 - id: real-pain
@@ -188,7 +188,7 @@
     title: "Sales are up, so why is cash down? Every founder asks it."
     bullets:
       - Pocket FD answers with a profit-to-cash bridge, not a spreadsheet
-      - "And tests a real decision: Steamline's {{pocket_fd_bridge | Payment terms (days) | Steamline ask}}-day terms"
+      - "And tests a real decision: Steamline's sixty-day terms hit {{pocket_fd_steamline | 60-day terms (offer) | 2027-02-15}}, versus {{pocket_fd_steamline | 30-day terms (counter-offer) | 2027-02-15}} at thirty days"
       - "The practice gets the evidence; the founder gets the answer"
     sources: [CloseOS SPEC.md section 1 (pain point) and 2.4 (Pocket FD)]
 
@@ -201,7 +201,7 @@
     title: "Real files, real engine, a real filed return"
     bullets:
       - Every figure comes from the raw files in the Keane & Keith pack
-      - "The Q2 return matches the one filed with HMRC: {{q2_calibration | Difference | Net VAT due}} difference"
+      - "The Q2 return matches the one filed with HMRC: {{q2_calibration | Variance | netVatDue}} difference"
       - Voice and webhook integrations have dry-run modes, so the demo works offline
     sources: [Keane & Keith dataset pack; CloseOS SPEC.md (ElevenLabs and n8n dry-run adapters)]
 
@@ -231,7 +231,7 @@
     title: "One locked contract, disjoint files, merges behind a test gate"
     bullets:
       - "The data shapes and endpoints were locked before any code"
-      - "Each of the {{engineering_proof | Build agents | CloseOS}} agents owned its own files, on its own branch"
+      - "Each of the {{engineering_proof | Agents in the build waves | value}} agents owned its own files, on its own branch"
       - Merges were serial, and only behind a passing test gate
     sources: [CloseOS SPEC.md section 3 (quad-agent ownership matrix); PROGRESS.md]
 
@@ -243,9 +243,9 @@
     title: "Every suite green: engine, ingest, API contract, post-quantum, voice"
     stat:
       datasetKey: engineering_proof
-      series: Tests passed
-      x: CloseOS
-      label: "tests passing, of {{engineering_proof | Tests run | CloseOS}} run"
+      series: Tests passing at submission (W6)
+      x: value
+      label: "tests passing, of {{engineering_proof | Tests collected at submission (W6) | value}} run"
     bullets:
       - The Q2 penny match is itself a test, against the filed HMRC return
       - Seeded synthetic stress tests run on top of the Larkhall pack

@@ -82,15 +82,15 @@
   stat:
     datasetKey: q2_calibration
     series: CloseOS computed
-    x: Net VAT due
+    x: netVatDue
     label: "Q2 net VAT due: CloseOS matches the return filed with HMRC to the penny"
   title: "Calibrated to the penny against the filed HMRC return"
   bullets:
-    - text: "VAT on sales {{q2_calibration | CloseOS computed | VAT due on sales}}, reclaimed {{q2_calibration | CloseOS computed | VAT reclaimed}}"
+    - text: "VAT on sales {{q2_calibration | CloseOS computed | vatDueSales}}, reclaimed {{q2_calibration | CloseOS computed | vatReclaimedCurrPeriod}}"
       cue: [box one, box 1, vat on sales]
-    - text: "Difference from the filed return: {{q2_calibration | Difference | Net VAT due}}. No floats anywhere."
+    - text: "Difference from the filed return: {{q2_calibration | Variance | netVatDue}}. No floats anywhere."
       cue: [to the penny, exactly what was filed, zero floats]
-  say: "**First, trust.** We **calibrated** on Larkhall's second quarter. **Box one**: {{q2_calibration | CloseOS computed | VAT due on sales}}. Box four: {{q2_calibration | CloseOS computed | VAT reclaimed}}. Net: {{q2_calibration | CloseOS computed | Net VAT due}}. **Exactly what was filed with HMRC, to the penny.** Zero floats."
+  say: "**First, trust.** We **calibrated** on Larkhall's second quarter. **Box one**: {{q2_calibration | CloseOS computed | vatDueSales}}. Box four: {{q2_calibration | CloseOS computed | vatReclaimedCurrPeriod}}. Net: {{q2_calibration | CloseOS computed | netVatDue}}. **Exactly what was filed with HMRC, to the penny.** Zero floats."
   sources: [HMRC VAT return period 26A2 (vat-return-26A2-larkhall.json); CloseOS Q2 calibration gate (Python Decimal, ROUND_HALF_UP)]
 
 - id: q3-reconciliation
@@ -104,9 +104,9 @@
       cue: [beans zero rated, hot drinks, monthly fx, us exports]
     - text: "Click any VAT box: source file, source row, UK VAT rule"
       cue: [click any vat box, any vat box, source row]
-    - text: "{{engineering_proof | Tests passed | CloseOS}} of {{engineering_proof | Tests run | CloseOS}} tests passing: engine, ingest, API contract, synthetic stress"
+    - text: "{{engineering_proof | Tests passing at submission (W6) | value}} of {{engineering_proof | Tests collected at submission (W6) | value}} tests passing: engine, ingest, API contract, synthetic stress"
       cue: [tests passing, tests pass, synthetic stress]
-  say: "**Then we close Q3** from raw files. **Beans zero-rated**, VFOOD7720. Hot drinks standard-rated, VFOOD4220. Exports under VAT Notice 703. **Click any VAT box**: source file, source row, rule. {{engineering_proof | Tests passed | CloseOS}} of {{engineering_proof | Tests run | CloseOS}} **tests passing**. Rob?"
+  say: "**Then we close Q3** from raw files. **Beans zero-rated**, VFOOD7720. Hot drinks standard-rated, VFOOD4220. Exports under VAT Notice 703. **Click any VAT box**: source file, source row, rule. {{engineering_proof | Tests passing at submission (W6) | value}} of {{engineering_proof | Tests collected at submission (W6) | value}} **tests passing**. Rob?"
   sources: [HMRC VAT codes VFOOD7720 (zero-rated roasted beans) and VFOOD4220 (standard-rated hot drinks); HMRC VAT Notice 703 (exports); CloseOS pytest suites, 582/582]
 
 - id: this-week-chase
@@ -116,9 +116,9 @@
   icons: [sound, chat, laptop]
   title: "Live: this week's voice note and photos clear the open questions"
   bullets:
-    - text: "Voice note: the {{this_week_delta | Amount | Q1 ATM withdrawal}} ATM withdrawal was the market stall float"
+    - text: "Voice note: the {{this_week_delta | EXC-Q1: £300.00 ATM cash withdrawal 14 Nov (ATM Brixton): purpose unknown | Before ingest}} ATM withdrawal was the market stall float"
       cue: [market stall float, stall float, cash float]
-    - text: "Missing card receipts: {{this_week_delta | Missing card receipts | Before ingest}} down to {{this_week_delta | Missing card receipts | After ingest}}"
+    - text: "Open exceptions: {{this_week_delta | Open exceptions | Before ingest}} down to {{this_week_delta | Open exceptions | After ingest}}; Box four VAT reclaimed up to {{this_week_delta | Box 4 VAT reclaimed | After ingest}}"
       cue: [receipt photos, two receipt photos, card receipts]
     - text: "Everything still open: one consolidated WhatsApp chase to Maya"
       cue: [one whatsapp, whatsapp message, whatsapp chase]
@@ -166,11 +166,11 @@
   bullets:
     - text: "Profit-to-cash bridge: the grinder, the insurance and the Q2 VAT bill"
       cue: [profit to cash, the grinder, the insurance]
-    - text: "Steamline wants {{pocket_fd_bridge | Payment terms (days) | Steamline ask}}-day terms: a cash cliff"
+    - text: "Steamline's sixty-day terms hit {{pocket_fd_steamline | 60-day terms (offer) | 2027-02-15}}: a cash cliff"
       cue: [steamline, steam line, cash cliff]
-    - text: "Counter at {{pocket_fd_bridge | Payment terms (days) | Counter-offer}} days and the cliff disappears"
+    - text: "Counter at thirty days and the cliff disappears: {{pocket_fd_steamline | 30-day terms (counter-offer) | 2027-02-15}}"
       cue: [cliff disappears, counter at, drag it]
-  say: "**So why is cash down?** **Pocket FD** bridges **profit to cash**: the grinder, the insurance, the VAT bill. **Steamline** wants {{pocket_fd_bridge | Payment terms (days) | Steamline ask}}-day terms: a **cash cliff**. **Drag it** to {{pocket_fd_bridge | Payment terms (days) | Counter-offer}} days and the **cliff disappears**."
+  say: "**So why is cash down?** **Pocket FD** bridges **profit to cash**: the grinder, the insurance, the VAT bill. **Steamline** wants 60-day terms, hitting {{pocket_fd_steamline | 60-day terms (offer) | 2027-02-15}}: a **cash cliff**. **Drag it** to 30 days and the **cliff disappears**, ending at {{pocket_fd_steamline | 30-day terms (counter-offer) | 2027-02-15}}."
   sources: [CloseOS Pocket FD profit-to-cash bridge and Steamline 12-week cash simulator (SPEC.md section 2.4)]
 
 - id: practice-triage
@@ -181,11 +181,11 @@
   icons: [people, target]
   title: "One Monday queue for the whole practice"
   bullets:
-    - text: "{{practice_queue | Clients | Practice}} clients, ranked by HMRC deadline and risk"
+    - text: "Every client in the practice, ranked by HMRC deadline and risk"
       cue: [hmrc deadline, deadline and risk, ranked]
-    - text: "Jordan Lee's AI assistant booked {{practice_queue | Disputed amount | jordan-lee}} as income. His own voice note says savings."
+    - text: "Jordan Lee's AI assistant booked {{practice_queue | Lie-detector discrepancy | Jordan Lee}} as income. His own voice note says savings."
       cue: [jordan lee, lie detector, savings transfer]
-  say: "It scales to the **whole practice**: one **Monday queue**, all {{practice_queue | Clients | Practice}} clients **ranked** by HMRC deadline and risk. It caught **Jordan Lee's** AI assistant booking a savings transfer as income. Rob?"
+  say: "It scales to the **whole practice**: one **Monday queue**, every client **ranked** by HMRC deadline and risk. It caught **Jordan Lee's** AI assistant booking {{practice_queue | Lie-detector discrepancy | Jordan Lee}} of savings transfers as income. Rob?"
   sources: [CloseOS practice queue across the Keane & Keith clients, Jordan Lee lie detector (backend/ingest/practice_triage.py)]
 
 # ---------------- 1:30–2:00 · Rob: architecture, production viability, the close ----------------
@@ -213,11 +213,11 @@
   icons: [robot, trophy]
   title: "Agents in the middle. Maths you can sign."
   bullets:
-    - text: "{{engineering_proof | Build agents | CloseOS}} AI coding agents built CloseOS in parallel, one locked contract"
+    - text: "{{engineering_proof | Agents in the build waves | value}} AI coding agents built CloseOS in parallel, one locked contract"
       cue: [in parallel, locked contract, coding agents]
     - text: "This deck built itself, live, from our voices. The AI never wrote a number."
       cue: [never wrote, single number]
     - text: "That is CloseOS."
       cue: [that is closeos, that is close os]
-  say: "**One last thing.** {{engineering_proof | Build agents | CloseOS}} AI **coding agents** built CloseOS **in parallel**. And **nobody clicked** this deck: it built itself, live, from our voices. The AI chose what to show, but **never wrote a single number**. Agents in the middle. Maths you can sign. **That is CloseOS.**"
+  say: "**One last thing.** {{engineering_proof | Agents in the build waves | value}} AI **coding agents** built CloseOS **in parallel**. And **nobody clicked** this deck: it built itself, live, from our voices. The AI chose what to show, but **never wrote a single number**. Agents in the middle. Maths you can sign. **That is CloseOS.**"
   sources: [CloseOS PROGRESS.md (quad-agent build); this presentation, alfrd-live-pitch (every on-screen figure looked up from data/clean)]
