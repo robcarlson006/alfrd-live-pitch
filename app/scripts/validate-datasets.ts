@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Dataset } from '../shared/schema.ts';
 import { buildAll, HMRC_FIELDS, serialize } from './build-alfrd-datasets.ts';
-import { CLEAN, fixed2, packPath, readJson } from './alfrd-lib.ts';
+import { CLEAN, fixed2, isMain, packPath, readJson } from './alfrd-lib.ts';
 
 // The verified CloseOS numbers in AGENTS.md / SPEC.md §2.1, as exact decimal strings.
 const Q2_EXPECTED: Record<(typeof HMRC_FIELDS)[number], string> = {
@@ -74,7 +74,7 @@ export function validate(dir = CLEAN): string[] {
   return errs;
 }
 
-if (import.meta.main) {
+if (isMain(import.meta.url)) {
   const errs = validate();
   if (errs.length) {
     console.error(`✗ data/clean failed validation (${errs.length}):\n  ${errs.join('\n  ')}`);

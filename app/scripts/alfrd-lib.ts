@@ -1,6 +1,7 @@
 // Shared helpers for the CloseOS (ALFRD) dataset pipeline: paths, pence arithmetic and source readers.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
 export const SRC = path.join(ROOT, 'sources/alfrd-hackathon');
@@ -41,3 +42,5 @@ export function match(text: string, re: RegExp, what: string): RegExpExecArray {
   if (!m) throw new Error(`not found in source: ${what} (${re})`);
   return m;
 }
+
+export const isMain = (url: string) => !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(url);

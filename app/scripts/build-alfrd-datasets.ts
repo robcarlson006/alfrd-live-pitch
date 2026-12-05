@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Dataset } from '../shared/schema.ts';
-import { CLEAN, gbp, match, must, num, packPath, pence, readJson, readText, ROOT, SNAPSHOT, SRC, srcPath } from './alfrd-lib.ts';
+import { CLEAN, gbp, isMain, match, must, num, packPath, pence, readJson, readText, ROOT, SNAPSHOT, SRC, srcPath } from './alfrd-lib.ts';
 
 const SPEC = srcPath('SPEC.md');
 const PROGRESS = srcPath('PROGRESS.md');
@@ -313,7 +313,7 @@ export function buildAll(S = readJson(path.relative(ROOT, SNAPSHOT))): Dataset[]
 
 export const serialize = (d: Dataset) => JSON.stringify(d, null, 2) + '\n';
 
-if (import.meta.main) {
+if (isMain(import.meta.url)) {
   if (process.argv.includes('--refresh')) refreshSnapshot();
   fs.mkdirSync(CLEAN, { recursive: true });
   for (const d of buildAll()) {
