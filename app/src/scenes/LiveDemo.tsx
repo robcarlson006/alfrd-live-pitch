@@ -12,7 +12,7 @@ import './live-demo.css';
  * If it can't be reached, or the URL points back at this pitch app (which also runs on port 5173 by default, and would
  * otherwise embed itself), a fallback card says so plainly and the show goes on.
  */
-export const CLOSEOS_URL: string = import.meta.env.VITE_CLOSEOS_URL || 'http://127.0.0.1:5173';
+export const CLOSEOS_URL: string = import.meta.env.VITE_CLOSEOS_URL || 'http://127.0.0.1:5176';
 
 const PROBE_MS = 2500;
 const RETRY_MS = 5000;
@@ -21,9 +21,14 @@ const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
 type Health = 'checking' | 'up' | 'down' | 'self' | 'bad-url';
 
-function target(): URL | null {
+function target(raw?: string): URL | null {
   try {
-    return new URL(CLOSEOS_URL, location.href);
+    const u = new URL(raw?.trim() || CLOSEOS_URL, location.href);
+    if (LOCAL.has(u.hostname) && !LOCAL.has(location.hostname)) {
+      u.hostname = location.hostname;
+      if (u.port === '5173') u.port = '5176';
+    }
+    return u;
   } catch {
     return null;
   }
@@ -59,7 +64,7 @@ export function LiveFrame({ label = 'CloseOS', active = true, onReady, state, se
   state?: ShowState | null;
   send?: (message: ClientMsg) => void;
 }) {
-  const url = target();
+  const url = target((state as { demoUrl?: string } | null | undefined)?.demoUrl);
   const [health, setHealth] = useState<Health>(!url ? 'bad-url' : isSelf(url) ? 'self' : 'checking');
   const [nonce, setNonce] = useState(0);
   const [loaded, setLoaded] = useState(false);
@@ -71,7 +76,14 @@ export function LiveFrame({ label = 'CloseOS', active = true, onReady, state, se
   const inFlight = useRef(new Map<string, SentCommand>());
 
   const check = useCallback(async () => {
-    if (!url || isSelf(url)) return;
+    if (!url) {
+      setHealth('bad-url');
+      return;
+    }
+    if (isSelf(url)) {
+      setHealth('self');
+      return;
+    }
     setHealth((h) => (h === 'up' ? h : 'checking'));
     setHealth((await probe(url)) ? 'up' : 'down');
   }, [url?.href]); // eslint-disable-line react-hooks/exhaustive-deps
