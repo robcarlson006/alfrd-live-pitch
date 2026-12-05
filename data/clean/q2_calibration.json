@@ -1,0 +1,61 @@
+{
+  "key": "q2_calibration",
+  "title": "Q2 VAT calibration: HMRC 26A2 filed vs CloseOS (Larkhall Coffee Roasters)",
+  "unit": "GBP",
+  "source": "sources/alfrd-hackathon/data/keane-keith-pack/firm/hmrc-api/vat-return-26A2-larkhall.json (HMRC filed return, periodKey 26A2) vs CloseOS close engine over sources/alfrd-hackathon/data/keane-keith-pack/worked-examples/larkhall/; exact targets in sources/alfrd-hackathon/SPEC.md §2.1",
+  "seriesSources": {
+    "HMRC filed (26A2)": "sources/alfrd-hackathon/data/keane-keith-pack/firm/hmrc-api/vat-return-26A2-larkhall.json",
+    "CloseOS computed": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): q2_calibration().computed",
+    "Variance": "CloseOS computed − HMRC filed, integer pence"
+  },
+  "asOf": "2026-08-31",
+  "placeholder": false,
+  "curated": false,
+  "verified": true,
+  "x": [
+    "vatDueSales",
+    "vatDueAcquisitions",
+    "totalVatDue",
+    "vatReclaimedCurrPeriod",
+    "netVatDue",
+    "totalValueSalesExVAT",
+    "totalValuePurchasesExVAT",
+    "totalValueGoodsSuppliedExVAT",
+    "totalAcquisitionsExVAT"
+  ],
+  "series": {
+    "HMRC filed (26A2)": [
+      3436.27,
+      0,
+      3436.27,
+      1904.1,
+      1532.17,
+      104679,
+      63187,
+      0,
+      0
+    ],
+    "CloseOS computed": [
+      3436.27,
+      0,
+      3436.27,
+      1904.1,
+      1532.17,
+      104679,
+      63187,
+      0,
+      0
+    ],
+    "Variance": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

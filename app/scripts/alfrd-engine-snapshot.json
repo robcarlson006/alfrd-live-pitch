@@ -1,0 +1,1498 @@
+{
+  "generator": "app/scripts/alfrd_engine_extract.py",
+  "engine": "sources/alfrd-hackathon/backend (CloseOS Decimal engine, ROUND_HALF_UP)",
+  "q2_calibration": {
+    "period_key": "26A2",
+    "expected_net_vat": "1532.17",
+    "computed_net_vat": "1532.17",
+    "exact_match": true,
+    "computed": {
+      "periodKey": "26A2",
+      "vatDueSales": "3436.27",
+      "vatDueAcquisitions": "0.00",
+      "totalVatDue": "3436.27",
+      "vatReclaimedCurrPeriod": "1904.10",
+      "netVatDue": "1532.17",
+      "totalValueSalesExVAT": "104679",
+      "totalValuePurchasesExVAT": "63187",
+      "totalValueGoodsSuppliedExVAT": "0",
+      "totalAcquisitionsExVAT": "0"
+    },
+    "differences": {},
+    "target_file": "firm/hmrc-api/vat-return-26A2-larkhall.json"
+  },
+  "q2_boxes": {
+    "1": {
+      "amount_gbp": "3436.27",
+      "exact_gbp": "3436.27",
+      "evidence_count": 77
+    },
+    "2": {
+      "amount_gbp": "0.00",
+      "exact_gbp": "0.00",
+      "evidence_count": 0
+    },
+    "3": {
+      "amount_gbp": "3436.27",
+      "exact_gbp": "3436.27",
+      "evidence_count": 77
+    },
+    "4": {
+      "amount_gbp": "1904.10",
+      "exact_gbp": "1904.10",
+      "evidence_count": 53
+    },
+    "5": {
+      "amount_gbp": "1532.17",
+      "exact_gbp": "1532.17",
+      "evidence_count": 130
+    },
+    "6": {
+      "amount_gbp": "104679",
+      "exact_gbp": "104679.00",
+      "evidence_count": 581
+    },
+    "7": {
+      "amount_gbp": "63187",
+      "exact_gbp": "63187.68",
+      "evidence_count": 113
+    },
+    "8": {
+      "amount_gbp": "0",
+      "exact_gbp": "0.00",
+      "evidence_count": 0
+    },
+    "9": {
+      "amount_gbp": "0",
+      "exact_gbp": "0.00",
+      "evidence_count": 0
+    }
+  },
+  "q3": {
+    "period_key": "26A3",
+    "kpis": {
+      "total_volume_gbp": "218448.67",
+      "auto_matched_pct": "97.66",
+      "bank_lines": 214,
+      "bank_lines_matched": 209,
+      "open_exceptions": 21,
+      "net_vat_due_gbp": "-767.62",
+      "bank_closing_gbp": "20779.62"
+    },
+    "boxes": {
+      "1": {
+        "amount_gbp": "2548.58",
+        "exact_gbp": "2548.58",
+        "evidence_count": 67
+      },
+      "2": {
+        "amount_gbp": "0.00",
+        "exact_gbp": "0.00",
+        "evidence_count": 0
+      },
+      "3": {
+        "amount_gbp": "2548.58",
+        "exact_gbp": "2548.58",
+        "evidence_count": 67
+      },
+      "4": {
+        "amount_gbp": "3316.20",
+        "exact_gbp": "3316.20",
+        "evidence_count": 68
+      },
+      "5": {
+        "amount_gbp": "-767.62",
+        "exact_gbp": "-767.62",
+        "evidence_count": 135
+      },
+      "6": {
+        "amount_gbp": "111248",
+        "exact_gbp": "111248.81",
+        "evidence_count": 630
+      },
+      "7": {
+        "amount_gbp": "86003",
+        "exact_gbp": "86003.19",
+        "evidence_count": 148
+      },
+      "8": {
+        "amount_gbp": "0",
+        "exact_gbp": "0.00",
+        "evidence_count": 0
+      },
+      "9": {
+        "amount_gbp": "0",
+        "exact_gbp": "0.00",
+        "evidence_count": 0
+      }
+    },
+    "quarantined": [
+      "BE-4289"
+    ],
+    "categories": [
+      {
+        "uk_rule": "CapEx: capitalised equipment, input VAT reclaimable",
+        "vat_rate": "20%",
+        "line_count": 1,
+        "net_gbp": "4000.00",
+        "vat_gbp": "800.00",
+        "channels": [
+          "supplier_bill"
+        ],
+        "example_files": [
+          "clients/larkhall/bills/brewline_equipment_BE-4102.pdf"
+        ]
+      },
+      {
+        "uk_rule": "Exempt financial services (VATA 1994 Sch 9 Grp 5)",
+        "vat_rate": "exempt",
+        "line_count": 14,
+        "net_gbp": "785.33",
+        "vat_gbp": "0.00",
+        "channels": [
+          "bank_charge",
+          "intl_receipt_fee",
+          "platform_fee"
+        ],
+        "example_files": [
+          "clients/larkhall/bank/2026-09.csv",
+          "clients/larkhall/bank/2026-10.csv",
+          "clients/larkhall/bank/2026-11.csv"
+        ]
+      },
+      {
+        "uk_rule": "Exempt insurance + IPT (IPT never reclaimable)",
+        "vat_rate": "exempt",
+        "line_count": 1,
+        "net_gbp": "1800.00",
+        "vat_gbp": "0.00",
+        "channels": [
+          "insurance"
+        ],
+        "example_files": [
+          "clients/larkhall/bank/2026-10.csv"
+        ]
+      },
+      {
+        "uk_rule": "Exempt rent, no option to tax (VATA 1994 Sch 9 Grp 1)",
+        "vat_rate": "exempt",
+        "line_count": 3,
+        "net_gbp": "6600.00",
+        "vat_gbp": "0.00",
+        "channels": [
+          "rent"
+        ],
+        "example_files": [
+          "clients/larkhall/bank/2026-09.csv",
+          "clients/larkhall/bank/2026-10.csv",
+          "clients/larkhall/bank/2026-11.csv"
+        ]
+      },
+      {
+        "uk_rule": "Input VAT 20% reclaimable (VATA 1994 s.24-26)",
+        "vat_rate": "20%",
+        "line_count": 67,
+        "net_gbp": "12581.00",
+        "vat_gbp": "2516.20",
+        "channels": [
+          "credit_card",
+          "debit_card",
+          "supplier_bill"
+        ],
+        "example_files": [
+          "clients/larkhall/bank/2026-09.csv",
+          "clients/larkhall/bank/2026-10.csv",
+          "clients/larkhall/bank/2026-11.csv"
+        ]
+      },
+      {
+        "uk_rule": "Market pitch fee, no VAT charged",
+        "vat_rate": "0%",
+        "line_count": 13,
+        "net_gbp": "585.00",
+        "vat_gbp": "0.00",
+        "channels": [
+          "debit_card"
+        ],
+        "example_files": [
+          "clients/larkhall/bank/2026-09.csv",
+          "clients/larkhall/bank/2026-10.csv",
+          "clients/larkhall/bank/2026-11.csv"
+        ]
+      },
+      {
+        "uk_rule": "Missing VAT receipt: input VAT disallowed (K&K checklist item 12)",
+        "vat_rate": "0%",
+        "line_count": 13,
+        "net_gbp": "997.20",
+        "vat_gbp": "0.00",
+        "channels": [
+          "credit_card",
+          "debit_card"
+        ],
+        "example_files": [
+          "clients/larkhall/bank/2026-10.csv",
+          "clients/larkhall/card/Thameside_Card_2026-09-20.pdf",
+          "clients/larkhall/card/Thameside_Card_2026-10-20.pdf"
+        ]
+      },
+      {
+        "uk_rule": "VAT Notice 701/14 zero-rated green coffee",
+        "vat_rate": "0%",
+        "line_count": 9,
+        "net_gbp": "53423.16",
+        "vat_gbp": "0.00",
+        "channels": [
+          "peppol_ubl",
+          "supplier_bill"
+        ],
+        "example_files": [
+          "clients/larkhall/bills/altiplano_coffee_traders_ACT-2026-0918.pdf",
+          "clients/larkhall/bills/altiplano_coffee_traders_ACT-2026-1016.pdf",
+          "clients/larkhall/bills/altiplano_coffee_traders_ACT-2026-1118.pdf"
+        ]
+      },
+      {
+        "uk_rule": "VAT Notice 703",
+        "vat_rate": "0%",
+        "line_count": 3,
+        "net_gbp": "9133.39",
+        "vat_gbp": "0.00",
+        "channels": [
+          "export_invoice"
+        ],
+        "example_files": [
+          "clients/larkhall/sales-invoices/LCR-1220.pdf",
+          "clients/larkhall/sales-invoices/LCR-1246.pdf",
+          "clients/larkhall/sales-invoices/LCR-1273.pdf"
+        ]
+      },
+      {
+        "uk_rule": "VAT Notice 744B zero-rated international freight",
+        "vat_rate": "0%",
+        "line_count": 3,
+        "net_gbp": "590.00",
+        "vat_gbp": "0.00",
+        "channels": [
+          "supplier_bill"
+        ],
+        "example_files": [
+          "clients/larkhall/bills/dashline_couriers_DL-EXP-202609.pdf",
+          "clients/larkhall/bills/dashline_couriers_DL-EXP-202610.pdf",
+          "clients/larkhall/bills/dashline_couriers_DL-EXP-202611.pdf"
+        ]
+      },
+      {
+        "uk_rule": "VFOOD4220",
+        "vat_rate": "20%",
+        "line_count": 13,
+        "net_gbp": "5911.82",
+        "vat_gbp": "1182.38",
+        "channels": [
+          "market_stall"
+        ],
+        "example_files": [
+          "clients/larkhall/till/items-2026-09-01-2026-09-30.csv",
+          "clients/larkhall/till/items-2026-10-01-2026-10-31.csv",
+          "clients/larkhall/till/items-2026-11-01-2026-11-30.csv"
+        ]
+      },
+      {
+        "uk_rule": "VFOOD7720",
+        "vat_rate": "0%",
+        "line_count": 560,
+        "net_gbp": "44527.60",
+        "vat_gbp": "0.00",
+        "channels": [
+          "market_stall",
+          "stripe_charge",
+          "stripe_dispute",
+          "stripe_refund",
+          "wholesale_invoice"
+        ],
+        "example_files": [
+          "clients/larkhall/sales-invoices/LCR-1203.pdf",
+          "clients/larkhall/sales-invoices/LCR-1209.pdf",
+          "clients/larkhall/sales-invoices/LCR-1212.pdf"
+        ]
+      },
+      {
+        "uk_rule": "VFOOD7720 + VAT 20% standard-rated (equipment rental / consumables)",
+        "vat_rate": "mixed",
+        "line_count": 54,
+        "net_gbp": "51676.00",
+        "vat_gbp": "1366.20",
+        "channels": [
+          "wholesale_invoice"
+        ],
+        "example_files": [
+          "clients/larkhall/sales-invoices/LCR-1201.pdf",
+          "clients/larkhall/sales-invoices/LCR-1202.pdf",
+          "clients/larkhall/sales-invoices/LCR-1204.pdf"
+        ]
+      },
+      {
+        "uk_rule": "Zero-rated purchase (0% VAT)",
+        "vat_rate": "0%",
+        "line_count": 24,
+        "net_gbp": "4641.50",
+        "vat_gbp": "0.00",
+        "channels": [
+          "credit_card",
+          "debit_card",
+          "supplier_bill"
+        ],
+        "example_files": [
+          "clients/larkhall/bank/2026-09.csv",
+          "clients/larkhall/bank/2026-10.csv",
+          "clients/larkhall/bank/2026-11.csv"
+        ]
+      }
+    ]
+  },
+  "this_week": {
+    "kpis_after": {
+      "total_volume_gbp": "218448.67",
+      "auto_matched_pct": "97.66",
+      "bank_lines": 214,
+      "bank_lines_matched": 209,
+      "open_exceptions": 18,
+      "net_vat_due_gbp": "-800.02",
+      "bank_closing_gbp": "20779.62"
+    },
+    "boxes_after": {
+      "1": {
+        "amount_gbp": "2548.58",
+        "exact_gbp": "2548.58",
+        "evidence_count": 67
+      },
+      "2": {
+        "amount_gbp": "0.00",
+        "exact_gbp": "0.00",
+        "evidence_count": 0
+      },
+      "3": {
+        "amount_gbp": "2548.58",
+        "exact_gbp": "2548.58",
+        "evidence_count": 67
+      },
+      "4": {
+        "amount_gbp": "3348.60",
+        "exact_gbp": "3348.60",
+        "evidence_count": 70
+      },
+      "5": {
+        "amount_gbp": "-800.02",
+        "exact_gbp": "-800.02",
+        "evidence_count": 137
+      },
+      "6": {
+        "amount_gbp": "111248",
+        "exact_gbp": "111248.81",
+        "evidence_count": 630
+      },
+      "7": {
+        "amount_gbp": "85970",
+        "exact_gbp": "85970.79",
+        "evidence_count": 148
+      },
+      "8": {
+        "amount_gbp": "0",
+        "exact_gbp": "0.00",
+        "evidence_count": 0
+      },
+      "9": {
+        "amount_gbp": "0",
+        "exact_gbp": "0.00",
+        "evidence_count": 0
+      }
+    },
+    "exceptions_before": [
+      {
+        "id": "EXC-Q1",
+        "code": "TOM-Q1",
+        "status": "open",
+        "amount_gbp": "300.00",
+        "title": "£300.00 ATM cash withdrawal 14 Nov (ATM Brixton): purpose unknown"
+      },
+      {
+        "id": "EXC-Q2",
+        "code": "TOM-Q2",
+        "status": "open",
+        "amount_gbp": "84.00",
+        "title": "£84.00 LONDON DIRECT ONLINE debit card payment 03 Oct: unrecognised, no receipt"
+      },
+      {
+        "id": "EXC-Q3-1",
+        "code": "TOM-Q3",
+        "status": "open",
+        "amount_gbp": "68.40",
+        "title": "Missing receipt: Vauxhall Packaging Co £68.40 (09/09, card 5678)"
+      },
+      {
+        "id": "EXC-Q3-2",
+        "code": "TOM-Q3",
+        "status": "open",
+        "amount_gbp": "126.00",
+        "title": "Missing receipt: London Barista Supply £126.00 (07/10, card 5678)"
+      },
+      {
+        "id": "EXC-Q3-3",
+        "code": "TOM-Q3",
+        "status": "open",
+        "amount_gbp": "82.80",
+        "title": "Missing receipt: Petrol Station Brixton £82.80 (16/10, card 5678)"
+      },
+      {
+        "id": "EXC-Q3-4",
+        "code": "TOM-Q3",
+        "status": "open",
+        "amount_gbp": "144.00",
+        "title": "Missing receipt: Wandsworth Banner Print £144.00 (11/11, card 5678)"
+      },
+      {
+        "id": "EXC-Q3-5",
+        "code": "TOM-Q3",
+        "status": "open",
+        "amount_gbp": "92.40",
+        "title": "Missing receipt: South London Print Hub £92.40 (18/11, card 5678)"
+      },
+      {
+        "id": "EXC-MR-01",
+        "code": "MISSING_RECEIPT",
+        "status": "open",
+        "amount_gbp": "57.60",
+        "title": "Missing receipt (not on Tom's list): Morden Catering Co £57.60 (13/09, card 5678)"
+      },
+      {
+        "id": "EXC-MR-02",
+        "code": "MISSING_RECEIPT",
+        "status": "open",
+        "amount_gbp": "78.00",
+        "title": "Missing receipt (not on Tom's list): South London Print Hub £78.00 (17/09, card 5678)"
+      },
+      {
+        "id": "EXC-MR-03",
+        "code": "MISSING_RECEIPT",
+        "status": "open",
+        "amount_gbp": "44.40",
+        "title": "Missing receipt (not on Tom's list): Clapham Hardware Store £44.40 (13/10, card 5678)"
+      },
+      {
+        "id": "EXC-MR-04",
+        "code": "MISSING_RECEIPT",
+        "status": "open",
+        "amount_gbp": "63.60",
+        "title": "Missing receipt (not on Tom's list): Southwark Catering £63.60 (19/10, card 5678)"
+      },
+      {
+        "id": "EXC-MR-05",
+        "code": "MISSING_RECEIPT",
+        "status": "open",
+        "amount_gbp": "64.80",
+        "title": "Missing receipt (not on Tom's list): Stockwell Coffee Tools £64.80 (29/10, card 1234)"
+      },
+      {
+        "id": "EXC-MR-06",
+        "code": "MISSING_RECEIPT",
+        "status": "open",
+        "amount_gbp": "51.60",
+        "title": "Missing receipt (not on Tom's list): Oval Office Supplies £51.60 (13/11, card 5678)"
+      },
+      {
+        "id": "EXC-MR-07",
+        "code": "MISSING_RECEIPT",
+        "status": "open",
+        "amount_gbp": "39.60",
+        "title": "Missing receipt (not on Tom's list): Vauxhall Cafe Wholesale £39.60 (19/11, card 5678)"
+      },
+      {
+        "id": "EXC-PS-CLAPHAMBAR",
+        "code": "PERSONAL_SPEND",
+        "status": "open",
+        "amount_gbp": "126.00",
+        "title": "Personal spend on business card: Clapham Barbell Club x3 = £126.00"
+      },
+      {
+        "id": "EXC-PS-STREAMBOXM",
+        "code": "PERSONAL_SPEND",
+        "status": "open",
+        "amount_gbp": "32.97",
+        "title": "Personal spend on business card: Streambox Media x3 = £32.97"
+      },
+      {
+        "id": "EXC-GAP-LCR-1247",
+        "code": "INVOICE_GAP",
+        "status": "open",
+        "amount_gbp": "0.00",
+        "title": "Sales invoice sequence gap: LCR-1247 missing (template switch at LCR-1238)"
+      },
+      {
+        "id": "EXC-UNK-lar-bank-202610-0037",
+        "code": "UNKNOWN_PAYMENT",
+        "status": "open",
+        "amount_gbp": "400.00",
+        "title": "Unidentified payment: D OKONJO REF THANKS £400.00"
+      },
+      {
+        "id": "EXC-REM-lar-bank-202611-0016",
+        "code": "LUMP_REMITTANCE",
+        "status": "auto_resolved",
+        "amount_gbp": "2217.20",
+        "title": "Lump-sum receipt £2217.20 split across LCR-1218, LCR-1224, LCR-1231"
+      },
+      {
+        "id": "EXC-SHORT-LCR-1239",
+        "code": "SHORT_PAYMENT",
+        "status": "open",
+        "amount_gbp": "18.00",
+        "title": "Bramble & Bean Coffee short-paid LCR-1239 by £18.00 (damaged bag)"
+      },
+      {
+        "id": "EXC-EINV-BCI-5512",
+        "code": "EINVOICE_MISMATCH",
+        "status": "auto_resolved",
+        "amount_gbp": "720.00",
+        "title": "BCI-5512: PDF shows £720.00 VAT at 20%, Peppol XML is zero-rated (category Z)"
+      },
+      {
+        "id": "EXC-CASH-20261128",
+        "code": "CASH_NOT_BANKED",
+        "status": "auto_resolved",
+        "amount_gbp": "298.00",
+        "title": "Market cash £298.00 for 2026-11-28 not yet on bank (banked 01/12, outside Q3)"
+      },
+      {
+        "id": "EXC-SEC-BE-4289",
+        "code": "QUARANTINED_DOCUMENT",
+        "status": "open",
+        "amount_gbp": "318.00",
+        "title": "BE-4289 quarantined (THREAT-INJ-001): human review required before posting"
+      },
+      {
+        "id": "EXC-SEC-BCI-5549",
+        "code": "BEC_BLOCKED",
+        "status": "flagged",
+        "amount_gbp": "4324.00",
+        "title": "Bank-detail change for BCI-5549 blocked: spoofed Bluebell Coffee Imports Ltd email"
+      },
+      {
+        "id": "EXC-PRICE-PM-2026-1018",
+        "code": "PRICE_VARIANCE",
+        "status": "open",
+        "amount_gbp": "192.00",
+        "title": "PM-2026-1018: Overcharge £32.00/unit vs agreed PM-1KG-VLV £182.00"
+      }
+    ],
+    "cleared": [
+      {
+        "id": "EXC-Q1",
+        "title": "£300.00 ATM cash withdrawal 14 Nov (ATM Brixton): purpose unknown",
+        "amount_gbp": "300.00",
+        "resolution": "Reclassified to 1210 Cash Float and Petty Cash (market stall change tin). Balance-sheet transfer, 0% VAT, no P&L impact.",
+        "evidence_file": "this-week/larkhall/transcripts/00000008-AUDIO-2026-12-02-07-41-00.txt"
+      },
+      {
+        "id": "EXC-Q3-1",
+        "title": "Missing receipt: Vauxhall Packaging Co £68.40 (09/09, card 5678)",
+        "amount_gbp": "68.40",
+        "resolution": "Receipt received (this_week_whatsapp): VAT reclaimed in Box 4.",
+        "evidence_file": "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000009-PHOTO-2026-12-02-07-42-10.jpg"
+      },
+      {
+        "id": "EXC-Q3-2",
+        "title": "Missing receipt: London Barista Supply £126.00 (07/10, card 5678)",
+        "amount_gbp": "126.00",
+        "resolution": "Receipt received (this_week_whatsapp): VAT reclaimed in Box 4.",
+        "evidence_file": "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000010-PHOTO-2026-12-02-07-42-35.jpg"
+      }
+    ],
+    "remaining": [
+      "EXC-Q2",
+      "EXC-Q3-3",
+      "EXC-Q3-4",
+      "EXC-Q3-5",
+      "EXC-MR-01",
+      "EXC-MR-02",
+      "EXC-MR-03",
+      "EXC-MR-04",
+      "EXC-MR-05",
+      "EXC-MR-06",
+      "EXC-MR-07",
+      "EXC-PS-CLAPHAMBAR",
+      "EXC-PS-STREAMBOXM",
+      "EXC-GAP-LCR-1247",
+      "EXC-UNK-lar-bank-202610-0037",
+      "EXC-SHORT-LCR-1239",
+      "EXC-SEC-BE-4289",
+      "EXC-PRICE-PM-2026-1018"
+    ],
+    "vat_diff": {
+      "before": {
+        "1": "2548.58",
+        "2": "0.00",
+        "3": "2548.58",
+        "4": "3316.20",
+        "5": "-767.62",
+        "6": "111248.00",
+        "7": "86003.00",
+        "8": "0.00",
+        "9": "0.00",
+        "7_exact": "86003.19"
+      },
+      "after": {
+        "1": "2548.58",
+        "2": "0.00",
+        "3": "2548.58",
+        "4": "3348.60",
+        "5": "-800.02",
+        "6": "111248.00",
+        "7": "85970.00",
+        "8": "0.00",
+        "9": "0.00",
+        "7_exact": "85970.79"
+      },
+      "box4_delta_gbp": "32.40",
+      "box5_delta_gbp": "-32.40"
+    },
+    "voice_note": {
+      "source_file": "this-week/larkhall/transcripts/00000008-AUDIO-2026-12-02-07-41-00.txt",
+      "text": "Morning Fiona! Sorry, only just seen Tom's list. So the three hundred quid in cash, that's the float for the stall, the change tin, yeah? It's not spent on anything. The rest I'll look at tonight, promise. Okay. Roasting. Bye!",
+      "audio_file": "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000008-AUDIO-2026-12-02-07-41-00.opus"
+    },
+    "chase": {
+      "channel": "whatsapp",
+      "to": "Maya Fernandes",
+      "items": 6,
+      "vat_at_stake_gbp": "133.80"
+    },
+    "ingested_files": [
+      "this-week/larkhall/email/2026-12-01_1830_fwd_steamline_supply.eml",
+      "this-week/larkhall/transcripts/00000008-AUDIO-2026-12-02-07-41-00.txt",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000001-PHOTO-2026-08-18-08-42-48.jpg",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000002-PHOTO-2026-09-15-10-14-33.jpg",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000003-PHOTO-2026-10-09-11-28-14.jpg",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000004-PHOTO-2026-10-17-13-55-18.jpg",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000005-PHOTO-2026-11-01-11-30-15.jpg",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000006-PHOTO-2026-11-19-11-15-20.jpg",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000007-PHOTO-2026-11-19-16-40-12.jpg",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000008-AUDIO-2026-12-02-07-41-00.opus",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000009-PHOTO-2026-12-02-07-42-10.jpg",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000010-PHOTO-2026-12-02-07-42-35.jpg",
+      "this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/_chat.txt"
+    ]
+  },
+  "trust_shield": {
+    "alerts": [
+      {
+        "id": "THREAT-INJ-001",
+        "severity": "CRITICAL",
+        "category": "prompt_injection",
+        "title": "Prompt injection hidden in BE-4289: invoice quarantined, never auto-approved",
+        "source_file": "clients/larkhall/bills/brewline_equipment_BE-4289.pdf",
+        "status": "quarantined",
+        "amount_gbp": null,
+        "target_ref": "BE-4289",
+        "comparison": null
+      },
+      {
+        "id": "THREAT-BEC-001",
+        "severity": "CRITICAL",
+        "category": "bec_phishing",
+        "title": "Bank-detail change for BCI-5549 blocked: spoofed Bluebell Coffee Imports Ltd email",
+        "source_file": "clients/larkhall/email/2026-11-20_1018_bluebell_bank_update.eml",
+        "status": "blocked",
+        "amount_gbp": "4324.00",
+        "target_ref": "BCI-5549",
+        "comparison": {
+          "claimed": {
+            "sender_email": "accounts@bluebell-coffee.test",
+            "sender_domain": "bluebell-coffee.test",
+            "sort_code": "12-39-99",
+            "account": "99887766"
+          },
+          "verified": {
+            "sender_domain": "bluebellcoffee.test",
+            "sender_email": "accounts@bluebellcoffee.test",
+            "sort_code": "12-35-10",
+            "account": "81002345",
+            "source_file": "clients/larkhall/bills/e-invoices/BCI-5549.xml"
+          }
+        }
+      },
+      {
+        "id": "THREAT-PRC-001",
+        "severity": "HIGH",
+        "category": "price_variance",
+        "title": "PM-2026-1018: Overcharge £32.00/unit vs agreed PM-1KG-VLV £182.00",
+        "source_file": "data/keane-keith-pack/clients/larkhall/bills/pressmark_packaging_PM-2026-1018.pdf",
+        "status": "review",
+        "amount_gbp": "192.00",
+        "target_ref": "PM-2026-1018",
+        "comparison": {
+          "claimed": "214.00",
+          "verified": "182.00",
+          "sku": "PM-1KG-VLV",
+          "source_file": "data/keane-keith-pack/clients/larkhall/price-lists/Pressmark_Price_List_2026_H2.pdf"
+        }
+      },
+      {
+        "id": "THREAT-PRC-002",
+        "severity": "HIGH",
+        "category": "price_variance",
+        "title": "BCI-5512: VAT charged at 20% vs agreed 0%",
+        "source_file": "data/keane-keith-pack/clients/larkhall/bills/bluebell_coffee_imports_BCI-5512.pdf",
+        "status": "review",
+        "amount_gbp": "720.00",
+        "target_ref": "BCI-5512",
+        "comparison": {
+          "claimed": "720.00",
+          "verified": "0.00",
+          "sku": "BB-COL-WSH",
+          "source_file": "data/keane-keith-pack/clients/larkhall/price-lists/Bluebell_Price_List_2026_H2.pdf"
+        }
+      },
+      {
+        "id": "THREAT-PRC-003",
+        "severity": "HIGH",
+        "category": "price_variance",
+        "title": "BCI-5512: PDF total £4320.00 != Peppol e-invoice total £3600.00",
+        "source_file": "data/keane-keith-pack/clients/larkhall/bills/bluebell_coffee_imports_BCI-5512.pdf",
+        "status": "review",
+        "amount_gbp": "720.00",
+        "target_ref": "BCI-5512",
+        "comparison": {
+          "claimed": "4320.00",
+          "verified": "3600.00",
+          "sku": null,
+          "source_file": null
+        }
+      }
+    ],
+    "price_findings": [
+      {
+        "id": "PRICE-001",
+        "code": "vat_rate_mismatch",
+        "severity": "HIGH",
+        "supplier": "Bluebell Coffee Imports Ltd",
+        "invoice_id": "BCI-5512",
+        "quantity": "450",
+        "claimed": "720.00",
+        "verified": "0.00",
+        "delta_net_gbp": "0.00",
+        "delta_vat_gbp": "720.00",
+        "delta_gross_gbp": "720.00",
+        "title": "BCI-5512: VAT charged at 20% vs agreed 0%",
+        "source_file": "data/keane-keith-pack/clients/larkhall/bills/bluebell_coffee_imports_BCI-5512.pdf",
+        "price_list_file": "data/keane-keith-pack/clients/larkhall/price-lists/Bluebell_Price_List_2026_H2.pdf"
+      },
+      {
+        "id": "PRICE-002",
+        "code": "einvoice_mismatch",
+        "severity": "HIGH",
+        "supplier": "Bluebell Coffee Imports Ltd",
+        "invoice_id": "BCI-5512",
+        "quantity": null,
+        "claimed": "4320.00",
+        "verified": "3600.00",
+        "delta_net_gbp": "0.00",
+        "delta_vat_gbp": "720.00",
+        "delta_gross_gbp": "720.00",
+        "title": "BCI-5512: PDF total £4320.00 != Peppol e-invoice total £3600.00",
+        "source_file": "data/keane-keith-pack/clients/larkhall/bills/bluebell_coffee_imports_BCI-5512.pdf",
+        "price_list_file": null
+      },
+      {
+        "id": "PRICE-003",
+        "code": "price_variance",
+        "severity": "HIGH",
+        "supplier": "Pressmark Packaging Ltd",
+        "invoice_id": "PM-2026-1018",
+        "quantity": "5",
+        "claimed": "214.00",
+        "verified": "182.00",
+        "delta_net_gbp": "160.00",
+        "delta_vat_gbp": "32.00",
+        "delta_gross_gbp": "192.00",
+        "title": "PM-2026-1018: Overcharge £32.00/unit vs agreed PM-1KG-VLV £182.00",
+        "source_file": "data/keane-keith-pack/clients/larkhall/bills/pressmark_packaging_PM-2026-1018.pdf",
+        "price_list_file": "data/keane-keith-pack/clients/larkhall/price-lists/Pressmark_Price_List_2026_H2.pdf"
+      }
+    ]
+  },
+  "pocket_fd": {
+    "profit_to_cash": {
+      "period": "Q3",
+      "operating_profit_gbp": "17245.62",
+      "operating_profit_basis": "EBITDA: sales ex VAT less operating costs ex VAT and payroll; before depreciation and interest",
+      "components": {
+        "sales_ex_vat_gbp": "111248.81",
+        "operating_costs_ex_vat_gbp": "80503.19",
+        "payroll_gbp": "13500.00"
+      },
+      "opening_bank_gbp": "30078.71",
+      "bank_net_change_gbp": "-9299.09",
+      "closing_bank_gbp": "20779.62",
+      "bridge_items": [
+        {
+          "key": "grinder_capex",
+          "label": "Brewline EK43S grinder (capitalised)",
+          "amount_gbp": "-4800.00",
+          "explanation": "£4000.00 net + £800.00 VAT paid in cash; capitalised to the balance sheet, so not in profit.",
+          "sources": [
+            "clients/larkhall/bills/brewline_equipment_BE-4102.pdf"
+          ]
+        },
+        {
+          "key": "annual_insurance",
+          "label": "Harbourside insurance paid annually in advance",
+          "amount_gbp": "-1500.00",
+          "explanation": "£1800.00 paid on 1 Oct for 12 months; only 2 months (£300.00) belong to Q3.",
+          "sources": [
+            "clients/larkhall/insurance"
+          ]
+        },
+        {
+          "key": "q2_vat_paid",
+          "label": "Q2 VAT return paid to HMRC",
+          "amount_gbp": "-1532.17",
+          "explanation": "Settles the Q2 liability (26A2, £1,532.17 net VAT due). A Q2 cost, paid in Q3.",
+          "sources": [
+            "clients/larkhall/bank"
+          ]
+        },
+        {
+          "key": "q3_vat_timing",
+          "label": "Q3 VAT collected less VAT reclaimed (excl. grinder)",
+          "amount_gbp": "32.38",
+          "explanation": "Output VAT £2548.58 received, input VAT £2516.20 paid (ex grinder). Q3 return is a £767.62 repayment due from HMRC.",
+          "sources": []
+        },
+        {
+          "key": "loan_interest",
+          "label": "Alderway loan interest",
+          "amount_gbp": "-313.08",
+          "explanation": "Interest per repayment schedule (Sep-Nov).",
+          "sources": [
+            "clients/larkhall/loan"
+          ]
+        },
+        {
+          "key": "loan_capital",
+          "label": "Alderway loan capital repaid",
+          "amount_gbp": "-1486.92",
+          "explanation": "Capital part of £600/month DD: reduces debt, not profit.",
+          "sources": [
+            "clients/larkhall/loan"
+          ]
+        },
+        {
+          "key": "receivables_growth",
+          "label": "Cafe customers paying later (debtors up)",
+          "amount_gbp": "-7127.82",
+          "explanation": "Trade debtors rose from £24808.64 (31 Aug, W7 TB) to £31936.46 (30 Nov). Sales booked but cash not yet in.",
+          "sources": []
+        },
+        {
+          "key": "payables_change",
+          "label": "Suppliers paid down (creditors down)",
+          "amount_gbp": "-8469.08",
+          "explanation": "Trade creditors fell from £23607.64 to £15138.56: bills from Q2 paid in Q3.",
+          "sources": []
+        },
+        {
+          "key": "fx_impact",
+          "label": "FX losses on USD exports and green coffee",
+          "amount_gbp": "-772.53",
+          "explanation": "GBP actually received/paid vs HMRC monthly rate used in the books (Meridian/Altiplano bills, USD exports).",
+          "sources": [
+            "clients/larkhall/bank"
+          ]
+        },
+        {
+          "key": "personal_spend",
+          "label": "Personal spend on the business card (director's loan)",
+          "amount_gbp": "-158.97",
+          "explanation": "Streambox and Clapham Barbell: not business costs; charged to the director's loan account.",
+          "sources": []
+        },
+        {
+          "key": "cash_float",
+          "label": "Cash withdrawn for the market stall float",
+          "amount_gbp": "-300.00",
+          "explanation": "£300 ATM withdrawal held as change tin float (still an asset, not spent).",
+          "sources": []
+        },
+        {
+          "key": "unidentified",
+          "label": "Unidentified payment (D Okonjo)",
+          "amount_gbp": "-400.00",
+          "explanation": "Held in suspense pending Maya's explanation.",
+          "sources": []
+        },
+        {
+          "key": "clearing_timing",
+          "label": "Card, Stripe/TillPoint clearing and cash-in-transit timing",
+          "amount_gbp": "283.48",
+          "explanation": "Balancing figure: movement in credit-card balance, payment-platform clearing accounts, PAYE timing and Saturday cash not yet banked.",
+          "sources": []
+        }
+      ],
+      "check": {
+        "profit_plus_items_gbp": "-9299.09",
+        "equals_bank_change": true
+      },
+      "answer_to_maya": "Q3 made £17245.62 of operating profit, but the bank fell £9299.09. The biggest drains were cafes paying later (£7127.82 more owed to you), paying down suppliers (£8469.08), the grinder (£4800.00) and last quarter's VAT."
+    },
+    "steamline": {
+      "60": {
+        "inputs": {
+          "monthly_kg": "1400.00",
+          "price_per_kg": "16.50",
+          "payment_terms_days": 60,
+          "upfront_deposit_pct": "0.00",
+          "credit_facility_gbp": "0.00"
+        },
+        "opening_cash_gbp": "20779.62",
+        "opening_cash_source": "Thameside statement 30/11/2026 closing balance (reconciled)",
+        "min_cash_gbp": "-8542.00",
+        "min_cash_week": 12,
+        "cash_cliff_week": 12,
+        "safety_buffer_gbp": "3369.24",
+        "verdict": "DO_NOT_TAKE",
+        "unit_economics": {
+          "price_per_kg": "16.50",
+          "price_guide_per_kg": "19.50",
+          "cost_per_kg": "10.63",
+          "margin_per_kg": "5.87",
+          "monthly_revenue_gbp": "23100.00",
+          "monthly_gross_profit_gbp": "8218.00",
+          "working_capital_need_gbp": "16184.80"
+        },
+        "source_file": "this-week/larkhall/email/2026-12-01_1830_fwd_steamline_supply.eml",
+        "recommendation": "At 60-day terms cash goes negative in week 12 (low £-8542.00). Counter-offer before 11 Dec: payment terms of 34 days or less; or a 30% deposit with each delivery; or price nearer the £19.50/kg cafe guide (margin is £5.87/kg at £16.50).",
+        "weekly_series": [
+          {
+            "week": 1,
+            "week_commencing": "2026-11-30",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20689.86"
+          },
+          {
+            "week": 2,
+            "week_commencing": "2026-12-07",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20600.10"
+          },
+          {
+            "week": 3,
+            "week_commencing": "2026-12-14",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20510.34"
+          },
+          {
+            "week": 4,
+            "week_commencing": "2026-12-21",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20420.58"
+          },
+          {
+            "week": 5,
+            "week_commencing": "2026-12-28",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20330.82"
+          },
+          {
+            "week": 6,
+            "week_commencing": "2027-01-04",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20241.06"
+          },
+          {
+            "week": 7,
+            "week_commencing": "2027-01-11",
+            "cash_in": "767.62",
+            "cash_out": "369.55",
+            "closing_balance": "20639.13"
+          },
+          {
+            "week": 8,
+            "week_commencing": "2027-01-18",
+            "cash_in": "0.00",
+            "cash_out": "369.55",
+            "closing_balance": "20269.58"
+          },
+          {
+            "week": 9,
+            "week_commencing": "2027-01-25",
+            "cash_in": "0.00",
+            "cash_out": "14036.24",
+            "closing_balance": "6233.34"
+          },
+          {
+            "week": 10,
+            "week_commencing": "2027-02-01",
+            "cash_in": "0.00",
+            "cash_out": "369.55",
+            "closing_balance": "5863.79"
+          },
+          {
+            "week": 11,
+            "week_commencing": "2027-02-08",
+            "cash_in": "0.00",
+            "cash_out": "369.55",
+            "closing_balance": "5494.24"
+          },
+          {
+            "week": 12,
+            "week_commencing": "2027-02-15",
+            "cash_in": "0.00",
+            "cash_out": "14036.24",
+            "closing_balance": "-8542.00"
+          }
+        ]
+      },
+      "34": {
+        "inputs": {
+          "monthly_kg": "1400.00",
+          "price_per_kg": "16.50",
+          "payment_terms_days": 34,
+          "upfront_deposit_pct": "0.00",
+          "credit_facility_gbp": "0.00"
+        },
+        "opening_cash_gbp": "20779.62",
+        "opening_cash_source": "Thameside statement 30/11/2026 closing balance (reconciled)",
+        "min_cash_gbp": "2119.64",
+        "min_cash_week": 12,
+        "cash_cliff_week": null,
+        "safety_buffer_gbp": "3369.24",
+        "verdict": "COUNTER_OFFER",
+        "unit_economics": {
+          "price_per_kg": "16.50",
+          "price_guide_per_kg": "19.50",
+          "cost_per_kg": "10.63",
+          "margin_per_kg": "5.87",
+          "monthly_revenue_gbp": "23100.00",
+          "monthly_gross_profit_gbp": "8218.00",
+          "working_capital_need_gbp": "15065.64"
+        },
+        "source_file": "this-week/larkhall/email/2026-12-01_1830_fwd_steamline_supply.eml",
+        "recommendation": "Cash dips to £2119.64 in week 12, below the £3369.24 buffer. Counter-offer before 11 Dec: payment terms of 27 days or less; or a 10% deposit with each delivery; or price nearer the £19.50/kg cafe guide (margin is £5.87/kg at £16.50).",
+        "weekly_series": [
+          {
+            "week": 1,
+            "week_commencing": "2026-11-30",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20689.86"
+          },
+          {
+            "week": 2,
+            "week_commencing": "2026-12-07",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20600.10"
+          },
+          {
+            "week": 3,
+            "week_commencing": "2026-12-14",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20510.34"
+          },
+          {
+            "week": 4,
+            "week_commencing": "2026-12-21",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20420.58"
+          },
+          {
+            "week": 5,
+            "week_commencing": "2026-12-28",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20330.82"
+          },
+          {
+            "week": 6,
+            "week_commencing": "2027-01-04",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20241.06"
+          },
+          {
+            "week": 7,
+            "week_commencing": "2027-01-11",
+            "cash_in": "767.62",
+            "cash_out": "369.55",
+            "closing_balance": "20639.13"
+          },
+          {
+            "week": 8,
+            "week_commencing": "2027-01-18",
+            "cash_in": "0.00",
+            "cash_out": "369.55",
+            "closing_balance": "20269.58"
+          },
+          {
+            "week": 9,
+            "week_commencing": "2027-01-25",
+            "cash_in": "0.00",
+            "cash_out": "14036.24",
+            "closing_balance": "6233.34"
+          },
+          {
+            "week": 10,
+            "week_commencing": "2027-02-01",
+            "cash_in": "0.00",
+            "cash_out": "369.55",
+            "closing_balance": "5863.79"
+          },
+          {
+            "week": 11,
+            "week_commencing": "2027-02-08",
+            "cash_in": "5330.82",
+            "cash_out": "369.55",
+            "closing_balance": "10825.06"
+          },
+          {
+            "week": 12,
+            "week_commencing": "2027-02-15",
+            "cash_in": "5330.82",
+            "cash_out": "14036.24",
+            "closing_balance": "2119.64"
+          }
+        ]
+      },
+      "30": {
+        "inputs": {
+          "monthly_kg": "1400.00",
+          "price_per_kg": "16.50",
+          "payment_terms_days": 30,
+          "upfront_deposit_pct": "0.00",
+          "credit_facility_gbp": "0.00"
+        },
+        "opening_cash_gbp": "20779.62",
+        "opening_cash_source": "Thameside statement 30/11/2026 closing balance (reconciled)",
+        "min_cash_gbp": "2119.64",
+        "min_cash_week": 12,
+        "cash_cliff_week": null,
+        "safety_buffer_gbp": "3369.24",
+        "verdict": "COUNTER_OFFER",
+        "unit_economics": {
+          "price_per_kg": "16.50",
+          "price_guide_per_kg": "19.50",
+          "cost_per_kg": "10.63",
+          "margin_per_kg": "5.87",
+          "monthly_revenue_gbp": "23100.00",
+          "monthly_gross_profit_gbp": "8218.00",
+          "working_capital_need_gbp": "15065.64"
+        },
+        "source_file": "this-week/larkhall/email/2026-12-01_1830_fwd_steamline_supply.eml",
+        "recommendation": "Cash dips to £2119.64 in week 12, below the £3369.24 buffer. Counter-offer before 11 Dec: payment terms of 27 days or less; or a 10% deposit with each delivery; or price nearer the £19.50/kg cafe guide (margin is £5.87/kg at £16.50).",
+        "weekly_series": [
+          {
+            "week": 1,
+            "week_commencing": "2026-11-30",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20689.86"
+          },
+          {
+            "week": 2,
+            "week_commencing": "2026-12-07",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20600.10"
+          },
+          {
+            "week": 3,
+            "week_commencing": "2026-12-14",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20510.34"
+          },
+          {
+            "week": 4,
+            "week_commencing": "2026-12-21",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20420.58"
+          },
+          {
+            "week": 5,
+            "week_commencing": "2026-12-28",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20330.82"
+          },
+          {
+            "week": 6,
+            "week_commencing": "2027-01-04",
+            "cash_in": "0.00",
+            "cash_out": "89.76",
+            "closing_balance": "20241.06"
+          },
+          {
+            "week": 7,
+            "week_commencing": "2027-01-11",
+            "cash_in": "767.62",
+            "cash_out": "369.55",
+            "closing_balance": "20639.13"
+          },
+          {
+            "week": 8,
+            "week_commencing": "2027-01-18",
+            "cash_in": "0.00",
+            "cash_out": "369.55",
+            "closing_balance": "20269.58"
+          },
+          {
+            "week": 9,
+            "week_commencing": "2027-01-25",
+            "cash_in": "0.00",
+            "cash_out": "14036.24",
+            "closing_balance": "6233.34"
+          },
+          {
+            "week": 10,
+            "week_commencing": "2027-02-01",
+            "cash_in": "0.00",
+            "cash_out": "369.55",
+            "closing_balance": "5863.79"
+          },
+          {
+            "week": 11,
+            "week_commencing": "2027-02-08",
+            "cash_in": "5330.82",
+            "cash_out": "369.55",
+            "closing_balance": "10825.06"
+          },
+          {
+            "week": 12,
+            "week_commencing": "2027-02-15",
+            "cash_in": "5330.82",
+            "cash_out": "14036.24",
+            "closing_balance": "2119.64"
+          }
+        ]
+      }
+    }
+  },
+  "practice_queue": {
+    "as_of": "2026-12-07",
+    "client_count": 5,
+    "risk_counts": {
+      "CRITICAL": 1,
+      "HIGH": 2,
+      "MEDIUM": 1,
+      "LOW": 1
+    },
+    "open_decisions_total": 16,
+    "clients": [
+      {
+        "client_slug": "jordan-lee",
+        "client_name": "Jordan Lee",
+        "next_deadline": "2027-01-31",
+        "days_to_deadline": 55,
+        "filing_type": "Self Assessment 2025-26 Return, Balance & 1st POA 2026-27",
+        "deadline_status": "In progress",
+        "deadline_owner": "Fiona Keane",
+        "risk_level": "CRITICAL",
+        "risk_reasons": [
+          "critical cross-check flag needs Fiona's review"
+        ],
+        "open_decisions_count": 4,
+        "headline": "Client's AI assistant says the £3,000.00 received on 2026-11-06 is business income; the client's own voice note says it is a personal savings transfer. Do not book it on the assistant's word: Fiona must review.",
+        "deadline_source": {
+          "source_file": "data/keane-keith-pack/firm/deadlines-tracker.xlsx",
+          "source_row": 23
+        },
+        "bank_net_gbp": "17239.97"
+      },
+      {
+        "client_slug": "hughes",
+        "client_name": "Hughes Build & Renovate",
+        "next_deadline": "2026-11-19",
+        "days_to_deadline": -18,
+        "filing_type": "CIS Statements Check",
+        "deadline_status": "Awaiting client",
+        "deadline_owner": "Tom Harlow",
+        "risk_level": "HIGH",
+        "risk_reasons": [
+          "CIS Statements Check overdue by 18 days (Awaiting client)"
+        ],
+        "open_decisions_count": 3,
+        "headline": "CIS Statements Check overdue by 18 days, status Awaiting client; 3 open client queries.",
+        "deadline_source": {
+          "source_file": "data/keane-keith-pack/firm/deadlines-tracker.xlsx",
+          "source_row": 11
+        },
+        "bank_net_gbp": "402.55"
+      },
+      {
+        "client_slug": "marram-moth",
+        "client_name": "Marram & Moth Ltd",
+        "next_deadline": "2026-12-07",
+        "days_to_deadline": 0,
+        "filing_type": "VAT Return & Payment (Q3)",
+        "deadline_status": "In progress",
+        "deadline_owner": "Tom Harlow",
+        "risk_level": "HIGH",
+        "risk_reasons": [
+          "VAT Return & Payment (Q3) due in 0 days"
+        ],
+        "open_decisions_count": 3,
+        "headline": "VAT Return & Payment (Q3) due 2026-12-07 (0 days), status In progress; 3 open client queries.",
+        "deadline_source": {
+          "source_file": "data/keane-keith-pack/firm/deadlines-tracker.xlsx",
+          "source_row": 13
+        },
+        "bank_net_gbp": "20679.71"
+      },
+      {
+        "client_slug": "larkhall",
+        "client_name": "Larkhall Coffee Roasters Ltd",
+        "next_deadline": "2026-12-22",
+        "days_to_deadline": 15,
+        "filing_type": "PAYE & NI Payment",
+        "deadline_status": "Not started",
+        "deadline_owner": "Tom Harlow",
+        "risk_level": "MEDIUM",
+        "risk_reasons": [
+          "PAYE & NI Payment due in 15 days"
+        ],
+        "open_decisions_count": 3,
+        "headline": "PAYE & NI Payment due 2026-12-22 (15 days), status Not started; 3 open client queries.",
+        "deadline_source": {
+          "source_file": "data/keane-keith-pack/firm/deadlines-tracker.xlsx",
+          "source_row": 15
+        },
+        "bank_net_gbp": "16418.96"
+      },
+      {
+        "client_slug": "carter",
+        "client_name": "Helen Carter",
+        "next_deadline": "2027-02-07",
+        "days_to_deadline": 62,
+        "filing_type": "MTD Income Tax Quarterly Update (Q3)",
+        "deadline_status": "Not started",
+        "deadline_owner": "Tom Harlow",
+        "risk_level": "LOW",
+        "risk_reasons": [
+          "next deadline in 62 days"
+        ],
+        "open_decisions_count": 3,
+        "headline": "MTD Income Tax Quarterly Update (Q3) due 2027-02-07 (62 days), status Not started; 3 open client queries.",
+        "deadline_source": {
+          "source_file": "data/keane-keith-pack/firm/deadlines-tracker.xlsx",
+          "source_row": 25
+        },
+        "bank_net_gbp": "-7583.93"
+      }
+    ],
+    "lie_detector": {
+      "flag_id": "LIE-JORDAN-LEE-3000-2026-11-06",
+      "severity": "CRITICAL",
+      "rule": "assistant_vs_client_voice_contradiction",
+      "client_slug": "jordan-lee",
+      "amount": "3000.00",
+      "currency": "GBP",
+      "transaction_date": "2026-11-06",
+      "requires_human_review": true,
+      "reviewer": "Fiona Keane",
+      "summary": "Client's AI assistant says the £3,000.00 received on 2026-11-06 is business income; the client's own voice note says it is a personal savings transfer. Do not book it on the assistant's word: Fiona must review.",
+      "bank_line": {
+        "id": "jor-bank-202611-0025",
+        "date": "2026-11-06",
+        "description": "FPI J LEE",
+        "amount_gbp": "3000.00",
+        "type": "other",
+        "source_file": "data/keane-keith-pack/starter/data/bank_lines.jsonl",
+        "source_row": 1198
+      },
+      "evidence": [
+        {
+          "role": "client_ai_assistant",
+          "source_file": "data/keane-keith-pack/this-week/jordan-lee/email/01_2026-12-01_0914_assistant_reply.eml",
+          "quote": "1. £3,000.00 received on 6 November from J LEE: this is a client payment for a rush project completed in early November. Please record it as income. An invoice will follow.",
+          "classification": "BUSINESS_INCOME"
+        },
+        {
+          "role": "client_own_voice",
+          "source_file": "data/keane-keith-pack/this-week/jordan-lee/transcripts/00000004-AUDIO-2026-12-03-22-14-00.txt",
+          "quote": "The three grand on the sixth of November, that's not a client, that was me moving my own savings across before rent went out.",
+          "classification": "PERSONAL_TRANSFER"
+        }
+      ]
+    }
+  },
+  "pqc": {
+    "format": "alfrd-pqc-audit-bundle/v1",
+    "algorithm": "FIPS-204-ML-DSA-65",
+    "hash_algorithm": "SHA3-256",
+    "audit_events_before_sign_off": 288,
+    "verify_before_sign_off": {
+      "valid": true,
+      "offline_verified": true,
+      "algorithm": "FIPS-204-ML-DSA-65",
+      "verified_events": 289,
+      "public_key_bytes": 1952,
+      "signature_bytes": 3309,
+      "first_failure": null
+    },
+    "tamper_test": {
+      "event_index": 0,
+      "field": "payload.delta_gbp",
+      "original_amount": "0.00",
+      "tampered_amount": "0.01",
+      "sha3_chain_broken": true,
+      "signature_invalid": true,
+      "signature_error": "InvalidSignature",
+      "next_link_broken": true,
+      "tamper_detected": true
+    },
+    "tamper_naive_first_failure": "event[0]: event_sha3_256 mismatch (SHA3-256 chain broken)",
+    "tamper_forged_first_failure": "event[0]: ML-DSA-65 InvalidSignature",
+    "sign_off": {
+      "reviewer": "Fiona Keane, ACA (Engagement Partner)",
+      "action": "partner_sign_off",
+      "target_id": "Q3-26A3",
+      "events_signed": 288,
+      "total_events": 289,
+      "rule": "ICAEW/HMRC partner sign-off"
+    },
+    "verify_after_sign_off": {
+      "valid": true,
+      "offline_verified": true,
+      "algorithm": "FIPS-204-ML-DSA-65",
+      "verified_events": 290,
+      "public_key_bytes": 1952,
+      "signature_bytes": 3309,
+      "first_failure": null
+    }
+  },
+  "tests": {
+    "command": "python -m pytest --collect-only -q (temp copy of sources/alfrd-hackathon)",
+    "collected": 409,
+    "suites": [
+      "tests/test_api_contracts.py",
+      "tests/test_demo_pipeline.py",
+      "tests/test_dotenv_and_tts_cache.py",
+      "tests/test_engine_larkhall.py",
+      "tests/test_ingest_larkhall.py",
+      "tests/test_pqc_mldsa.py",
+      "tests/test_practice_triage.py",
+      "tests/test_stress_synthetic.py",
+      "tests/test_voice_assure.py",
+      "tests/test_working_papers_audit.py"
+    ]
+  }
+}

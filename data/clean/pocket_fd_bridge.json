@@ -1,0 +1,67 @@
+{
+  "key": "pocket_fd_bridge",
+  "title": "Pocket FD: Q3 operating profit to bank cash movement",
+  "unit": "GBP",
+  "source": "CloseOS advise_engine.profit_to_cash() in app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py); EBITDA: sales ex VAT less operating costs ex VAT and payroll; before depreciation and interest; Thameside bank opening £30078.71 → closing £20779.62 (sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/bank/); sources/alfrd-hackathon/SPEC.md §2.4",
+  "seriesSources": {
+    "Movement": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): profit_to_cash().bridge_items. Brewline EK43S grinder (capitalised): £4000.00 net + £800.00 VAT paid in cash; capitalised to the balance sheet, so not in profit. [sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/bills/brewline_equipment_BE-4102.pdf] | Harbourside insurance paid annually in advance: £1800.00 paid on 1 Oct for 12 months; only 2 months (£300.00) belong to Q3. [sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/insurance] | Q2 VAT return paid to HMRC: Settles the Q2 liability (26A2, £1,532.17 net VAT due). A Q2 cost, paid in Q3. [sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/bank] | Q3 VAT collected less VAT reclaimed (excl. grinder): Output VAT £2548.58 received, input VAT £2516.20 paid (ex grinder). Q3 return is a £767.62 repayment due from HMRC. | Alderway loan interest: Interest per repayment schedule (Sep-Nov). [sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/loan] | Alderway loan capital repaid: Capital part of £600/month DD: reduces debt, not profit. [sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/loan] | Cafe customers paying later (debtors up): Trade debtors rose from £24808.64 (31 Aug, W7 TB) to £31936.46 (30 Nov). Sales booked but cash not yet in. | Suppliers paid down (creditors down): Trade creditors fell from £23607.64 to £15138.56: bills from Q2 paid in Q3. | FX losses on USD exports and green coffee: GBP actually received/paid vs HMRC monthly rate used in the books (Meridian/Altiplano bills, USD exports). [sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/bank] | Personal spend on the business card (director's loan): Streambox and Clapham Barbell: not business costs; charged to the director's loan account. | Cash withdrawn for the market stall float: £300 ATM withdrawal held as change tin float (still an asset, not spent). | Unidentified payment (D Okonjo): Held in suspense pending Maya's explanation. | Card, Stripe/TillPoint clearing and cash-in-transit timing: Balancing figure: movement in credit-card balance, payment-platform clearing accounts, PAYE timing and Saturday cash not yet banked.",
+    "Running total": "operating profit + items so far, integer pence; ends exactly at the bank net change"
+  },
+  "asOf": "2026-11-30",
+  "placeholder": false,
+  "curated": false,
+  "verified": true,
+  "x": [
+    "Q3 operating profit",
+    "Brewline EK43S grinder (capitalised)",
+    "Harbourside insurance paid annually in advance",
+    "Q2 VAT return paid to HMRC",
+    "Q3 VAT collected less VAT reclaimed (excl. grinder)",
+    "Alderway loan interest",
+    "Alderway loan capital repaid",
+    "Cafe customers paying later (debtors up)",
+    "Suppliers paid down (creditors down)",
+    "FX losses on USD exports and green coffee",
+    "Personal spend on the business card (director's loan)",
+    "Cash withdrawn for the market stall float",
+    "Unidentified payment (D Okonjo)",
+    "Card, Stripe/TillPoint clearing and cash-in-transit timing",
+    "Q3 bank net change"
+  ],
+  "series": {
+    "Movement": [
+      17245.62,
+      -4800,
+      -1500,
+      -1532.17,
+      32.38,
+      -313.08,
+      -1486.92,
+      -7127.82,
+      -8469.08,
+      -772.53,
+      -158.97,
+      -300,
+      -400,
+      283.48,
+      -9299.09
+    ],
+    "Running total": [
+      17245.62,
+      12445.62,
+      10945.62,
+      9413.45,
+      9445.83,
+      9132.75,
+      7645.83,
+      518.01,
+      -7951.07,
+      -8723.6,
+      -8882.57,
+      -9182.57,
+      -9582.57,
+      -9299.09,
+      -9299.09
+    ]
+  }
+}

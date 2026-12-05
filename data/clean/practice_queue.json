@@ -1,0 +1,68 @@
+{
+  "key": "practice_queue",
+  "title": "Fiona's Monday queue: all 5 Keane & Keith clients",
+  "unit": "",
+  "units": {
+    "Days to next deadline": "days",
+    "Open decisions": "items",
+    "Risk (4 = critical)": "level",
+    "Bank net movement": "GBP",
+    "Lie-detector discrepancy": "GBP"
+  },
+  "source": "CloseOS practice_triage.get_practice_queue(as_of=2026-12-07) in app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py); deadlines sources/alfrd-hackathon/data/keane-keith-pack/firm/deadlines-tracker.xlsx; 16 open decisions. LIE-JORDAN-LEE-3000-2026-11-06: Client's AI assistant says the £3,000.00 received on 2026-11-06 is business income; the client's own voice note says it is a personal savings transfer. Do not book it on the assistant's word: Fiona must review. Evidence: client_ai_assistant sources/alfrd-hackathon/data/keane-keith-pack/this-week/jordan-lee/email/01_2026-12-01_0914_assistant_reply.eml (BUSINESS_INCOME); client_own_voice sources/alfrd-hackathon/data/keane-keith-pack/this-week/jordan-lee/transcripts/00000004-AUDIO-2026-12-03-22-14-00.txt (PERSONAL_TRANSFER)",
+  "seriesSources": {
+    "Days to next deadline": "Jordan Lee: Self Assessment 2025-26 Return, Balance & 1st POA 2026-27, due 2027-01-31, In progress, owner Fiona Keane [sources/alfrd-hackathon/data/keane-keith-pack/firm/deadlines-tracker.xlsx row 23] | Hughes Build & Renovate: CIS Statements Check, due 2026-11-19, Awaiting client, owner Tom Harlow [sources/alfrd-hackathon/data/keane-keith-pack/firm/deadlines-tracker.xlsx row 11] | Marram & Moth Ltd: VAT Return & Payment (Q3), due 2026-12-07, In progress, owner Tom Harlow [sources/alfrd-hackathon/data/keane-keith-pack/firm/deadlines-tracker.xlsx row 13] | Larkhall Coffee Roasters Ltd: PAYE & NI Payment, due 2026-12-22, Not started, owner Tom Harlow [sources/alfrd-hackathon/data/keane-keith-pack/firm/deadlines-tracker.xlsx row 15] | Helen Carter: MTD Income Tax Quarterly Update (Q3), due 2027-02-07, Not started, owner Tom Harlow [sources/alfrd-hackathon/data/keane-keith-pack/firm/deadlines-tracker.xlsx row 25]",
+    "Risk (4 = critical)": "Jordan Lee CRITICAL: Client's AI assistant says the £3,000.00 received on 2026-11-06 is business income; the client's own voice note says it is a personal savings transfer. Do not book it on the assistant's word: Fiona must review. | Hughes Build & Renovate HIGH: CIS Statements Check overdue by 18 days, status Awaiting client; 3 open client queries. | Marram & Moth Ltd HIGH: VAT Return & Payment (Q3) due 2026-12-07 (0 days), status In progress; 3 open client queries. | Larkhall Coffee Roasters Ltd MEDIUM: PAYE & NI Payment due 2026-12-22 (15 days), status Not started; 3 open client queries. | Helen Carter LOW: MTD Income Tax Quarterly Update (Q3) due 2027-02-07 (62 days), status Not started; 3 open client queries.",
+    "Open decisions": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): practice queue open_decisions_count (total 16)",
+    "Bank net movement": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): practice queue bank.net per client",
+    "Lie-detector discrepancy": "LIE-JORDAN-LEE-3000-2026-11-06, bank line jor-bank-202611-0025 sources/alfrd-hackathon/data/keane-keith-pack/starter/data/bank_lines.jsonl row 1198; reviewer Fiona Keane"
+  },
+  "asOf": "2026-12-07",
+  "placeholder": false,
+  "curated": false,
+  "verified": true,
+  "x": [
+    "Jordan Lee",
+    "Hughes Build & Renovate",
+    "Marram & Moth Ltd",
+    "Larkhall Coffee Roasters Ltd",
+    "Helen Carter"
+  ],
+  "series": {
+    "Days to next deadline": [
+      55,
+      -18,
+      0,
+      15,
+      62
+    ],
+    "Open decisions": [
+      4,
+      3,
+      3,
+      3,
+      3
+    ],
+    "Risk (4 = critical)": [
+      4,
+      3,
+      3,
+      2,
+      1
+    ],
+    "Bank net movement": [
+      17239.97,
+      402.55,
+      20679.71,
+      16418.96,
+      -7583.93
+    ],
+    "Lie-detector discrepancy": [
+      3000,
+      null,
+      null,
+      null,
+      null
+    ]
+  }
+}

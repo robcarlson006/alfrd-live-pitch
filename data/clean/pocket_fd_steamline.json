@@ -1,0 +1,73 @@
+{
+  "key": "pocket_fd_steamline",
+  "title": "Steamline wholesale deal: weekly cash at the offered terms vs a counter-offer",
+  "unit": "GBP",
+  "source": "sources/alfrd-hackathon/data/keane-keith-pack/this-week/larkhall/email/2026-12-01_1830_fwd_steamline_supply.eml via CloseOS advise_engine.simulate_steamline() in app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py); opening cash £20779.62 (Thameside statement 30/11/2026 closing balance (reconciled)). 60-day verdict DO_NOT_TAKE: low £-8542.00 in week 12, cash cliff week 12; margin £5.87/kg vs £19.50/kg cafe guide. At 60-day terms cash goes negative in week 12 (low £-8542.00). Counter-offer before 11 Dec: payment terms of 34 days or less; or a 30% deposit with each delivery; or price nearer the £19.50/kg cafe guide (margin is £5.87/kg at £16.50).",
+  "seriesSources": {
+    "60-day terms (offer)": "simulate_steamline(payment_terms_days=60): DO_NOT_TAKE",
+    "30-day terms (counter-offer)": "simulate_steamline(payment_terms_days=30): COUNTER_OFFER, low £2119.64",
+    "Safety buffer": "simulate_steamline().safety_buffer_gbp"
+  },
+  "asOf": "2026-11-30",
+  "placeholder": false,
+  "curated": false,
+  "verified": true,
+  "x": [
+    "2026-11-30",
+    "2026-12-07",
+    "2026-12-14",
+    "2026-12-21",
+    "2026-12-28",
+    "2027-01-04",
+    "2027-01-11",
+    "2027-01-18",
+    "2027-01-25",
+    "2027-02-01",
+    "2027-02-08",
+    "2027-02-15"
+  ],
+  "series": {
+    "60-day terms (offer)": [
+      20689.86,
+      20600.1,
+      20510.34,
+      20420.58,
+      20330.82,
+      20241.06,
+      20639.13,
+      20269.58,
+      6233.34,
+      5863.79,
+      5494.24,
+      -8542
+    ],
+    "30-day terms (counter-offer)": [
+      20689.86,
+      20600.1,
+      20510.34,
+      20420.58,
+      20330.82,
+      20241.06,
+      20639.13,
+      20269.58,
+      6233.34,
+      5863.79,
+      10825.06,
+      2119.64
+    ],
+    "Safety buffer": [
+      3369.24,
+      3369.24,
+      3369.24,
+      3369.24,
+      3369.24,
+      3369.24,
+      3369.24,
+      3369.24,
+      3369.24,
+      3369.24,
+      3369.24,
+      3369.24
+    ]
+  }
+}

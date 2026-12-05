@@ -1,0 +1,60 @@
+{
+  "key": "pqc_audit_metrics",
+  "title": "Audit seal: NIST FIPS 204 ML-DSA-65 + SHA3-256, partner sign-off, 1p tamper test",
+  "unit": "",
+  "units": {
+    "ML-DSA-65 public key": "bytes",
+    "ML-DSA-65 signature per event": "bytes",
+    "SHA3-256 digest": "bits",
+    "Events sealed and verified offline (before sign-off)": "events",
+    "Automated events signed off by Fiona Keane, ACA": "events",
+    "Events sealed and verified offline (after sign-off)": "events",
+    "Tamper test: amount changed": "GBP",
+    "Tamper test: SHA3-256 chain broken": "flag",
+    "Tamper test: ML-DSA-65 InvalidSignature": "flag",
+    "Tampered bundle still valid": "flag"
+  },
+  "source": "sources/alfrd-hackathon/backend/security/pqc_mldsa.py (alfrd-pqc-audit-bundle/v1, FIPS-204-ML-DSA-65, SHA3-256) run in app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py) on the Q3 close audit log; sign-off \"Fiona Keane, ACA (Engagement Partner)\" (ICAEW/HMRC partner sign-off, Q3-26A3); tamper test payload.delta_gbp 0.00 → 0.01: \"event[0]: ML-DSA-65 InvalidSignature\"",
+  "seriesSources": {
+    "Tampered bundle still valid": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): tamper_test() re-signed with a forged hash still fails with InvalidSignature"
+  },
+  "asOf": "2026-12-05",
+  "placeholder": false,
+  "curated": false,
+  "verified": true,
+  "x": [
+    "value"
+  ],
+  "series": {
+    "ML-DSA-65 public key": [
+      1952
+    ],
+    "ML-DSA-65 signature per event": [
+      3309
+    ],
+    "SHA3-256 digest": [
+      256
+    ],
+    "Events sealed and verified offline (before sign-off)": [
+      289
+    ],
+    "Automated events signed off by Fiona Keane, ACA": [
+      288
+    ],
+    "Events sealed and verified offline (after sign-off)": [
+      290
+    ],
+    "Tamper test: amount changed": [
+      0.01
+    ],
+    "Tamper test: SHA3-256 chain broken": [
+      1
+    ],
+    "Tamper test: ML-DSA-65 InvalidSignature": [
+      1
+    ],
+    "Tampered bundle still valid": [
+      0
+    ]
+  }
+}

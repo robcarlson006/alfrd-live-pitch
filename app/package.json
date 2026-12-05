@@ -9,7 +9,10 @@
     "test": "node --import tsx --test server/*.test.ts scripts/*.test.ts",
     "typecheck": "tsc --noEmit",
     "data": "tsx scripts/build-data.ts && tsx scripts/research-data.ts && tsx scripts/model.ts && tsx scripts/build-evidence.ts",
-    "evidence": "tsx scripts/build-evidence.ts"
+    "evidence": "tsx scripts/build-evidence.ts",
+    "data:alfrd": "tsx scripts/build-alfrd-datasets.ts && tsx scripts/build-fallback-deck.ts",
+    "data:alfrd:refresh": "tsx scripts/build-alfrd-datasets.ts --refresh && tsx scripts/build-fallback-deck.ts",
+    "validate:data": "tsx scripts/validate-datasets.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.12.0",

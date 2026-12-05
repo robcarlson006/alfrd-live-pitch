@@ -1,0 +1,12 @@
+{
+  "what": "Re-run of the CloseOS pytest suite at the submission commit that PROGRESS.md's W6 row (\"582 passed\") describes",
+  "repo": "robcarlson006/alfrd-hackathon",
+  "commit": "10698ff",
+  "commitSubject": "chore(submission): polish README, PROGRESS, iOS companion, ASSURE Voice, and demo pipeline (582 tests)",
+  "command": "python -m pytest -q -p no:cacheprovider (pip install -r requirements.txt, Python 3.10)",
+  "date": "2026-12-05",
+  "collected": 582,
+  "passed": 582,
+  "failed": 0,
+  "notes": "Run from a git archive: 581 passed, 1 skipped (tests/test_voice_assure.py::test_no_env_files_tracked skips outside a git checkout); in a git clone at 10698ff that file passes 55/55, so all 582 pass. The later audit commit 57f6a84 removed dead parsers and their tests, leaving the 409 tests in sources/alfrd-hackathon."
+}

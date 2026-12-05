@@ -1,0 +1,122 @@
+{
+  "key": "q3_vat_breakdown",
+  "title": "Q3 (Sep–Nov 2026) Larkhall VAT by UK rule, before this-week",
+  "unit": "GBP",
+  "units": {
+    "Lines": "lines",
+    "VAT rate": "%"
+  },
+  "source": "sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/ via CloseOS compute_close(\"Q3\") in app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py); rules per sources/alfrd-hackathon/SPEC.md §2.1. Q3 return 26A3: Box 1 £2548.58, Box 4 £3316.20, Box 5 £-767.62; BE-4289 quarantined and excluded. CapEx = sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/bills/brewline_equipment_BE-4102.pdf",
+  "seriesSources": {
+    "Net (ex VAT)": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): q3.categories (engine value)",
+    "VAT": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): q3.categories (engine value)",
+    "Gross": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): q3.categories (net + VAT in pence)",
+    "Lines": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): q3.categories (engine value)",
+    "VAT rate": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): q3.categories (engine value)"
+  },
+  "asOf": "2026-11-30",
+  "placeholder": false,
+  "curated": false,
+  "verified": true,
+  "seriesVerified": {
+    "VAT rate": true
+  },
+  "x": [
+    "VFOOD7720 roasted beans (0%)",
+    "VFOOD4220 hot drinks (20%)",
+    "Wholesale invoices, beans 0% + rental/consumables 20%",
+    "VAT Notice 703 USD exports (0%)",
+    "CapEx: EK43S grinder (capitalised)",
+    "Standard-rated purchases (20% reclaimable)",
+    "VAT Notice 701/14 green coffee (0%)",
+    "Zero-rated purchases (0%)",
+    "VAT Notice 744B international freight (0%)",
+    "Exempt rent (no option to tax)",
+    "Exempt insurance + IPT",
+    "Exempt financial services (bank, Stripe fees)",
+    "Market pitch fees (no VAT charged)",
+    "Missing receipts (input VAT disallowed)"
+  ],
+  "series": {
+    "Net (ex VAT)": [
+      44527.6,
+      5911.82,
+      51676,
+      9133.39,
+      4000,
+      12581,
+      53423.16,
+      4641.5,
+      590,
+      6600,
+      1800,
+      785.33,
+      585,
+      997.2
+    ],
+    "VAT": [
+      0,
+      1182.38,
+      1366.2,
+      0,
+      800,
+      2516.2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "Gross": [
+      44527.6,
+      7094.2,
+      53042.2,
+      9133.39,
+      4800,
+      15097.2,
+      53423.16,
+      4641.5,
+      590,
+      6600,
+      1800,
+      785.33,
+      585,
+      997.2
+    ],
+    "Lines": [
+      560,
+      13,
+      54,
+      3,
+      1,
+      67,
+      9,
+      24,
+      3,
+      3,
+      1,
+      14,
+      13,
+      13
+    ],
+    "VAT rate": [
+      0,
+      20,
+      null,
+      0,
+      20,
+      20,
+      0,
+      0,
+      0,
+      null,
+      null,
+      null,
+      0,
+      0
+    ]
+  }
+}
