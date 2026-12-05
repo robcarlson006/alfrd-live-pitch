@@ -1,0 +1,83 @@
+NVIDIA valuation model,valuation date 2026-11-20
+
+INPUT,VALUE,SOURCE
+Share price (USD),152.85,"Team override (assumptions.json): Team input, 24 Nov 2026; confirm and update on pitch morning"
+Diluted shares (bn),24.186,"Bloomberg FA quarterly, diluted weighted average, Q3 FY27"
+"Basic shares outstanding (bn, reference only)",24.1,Bloomberg DES
+Net cash (USD bn),59.6,Bloomberg DES: market cap minus enterprise value
+FY26 revenue (USD bn),215.938,Bloomberg FA
+FY27 revenue consensus (USD bn),422.222,Bloomberg FA consensus
+FY28 revenue consensus (USD bn),728.636,Bloomberg FA consensus
+Base FCF margin (%),45.25,"Average of FY24, FY25, FY26 (Bloomberg FA)"
+WACC (%),10.55,"Headline rate: Damodaran (NYU), US semiconductor industry average cost of capital, January 2026: 10.55%"
+"WACC, Google Finance (%)",14.45,"Google Finance, 24 Nov 2026"
+"WACC, Bloomberg (%)",15.4,"Bloomberg WACC, Q3 2026 (team-confirmed)"
+"NOTE (reference only, not shown)",Bloomberg WACC screen 20 Nov 2026 = 19.3%; Stock Analysis 23 Nov 2026 = 16.42%
+Terminal growth (%),3,Team assumption
+FY27 EPS consensus (USD),9.64,Bloomberg DES
+
+"SCENARIO: Base: analysts are right, then growth slows"
+,FY28,FY29,FY30,FY31,FY32
+Revenue (USD bn),728.64,1130.69,1557.93,1875.64,1931.91
+Growth (%),72.57,55.18,37.79,20.39,3
+FCF margin (%),45.25,45.25,45.25,45.25,45.25
+Free cash flow (USD bn),329.72,511.66,704.99,848.76,874.22
+Years from valuation date,1.2,2.2,3.2,4.2,5.2
+Present value (USD bn),292.44,410.41,511.55,557.14,519.12
+Terminal value at FY32 (USD bn),11926.48
+PV of terminal value (USD bn),7082.1
+Enterprise value (USD bn),9372.76
++ Net cash = equity value (USD bn),9432.36
+Value per share (USD) [base],389.99
+
+"SCENARIO: Bull: consensus, with fatter margins"
+,FY28,FY29,FY30,FY31,FY32
+Revenue (USD bn),728.64,1130.69,1557.93,1875.64,1931.91
+Growth (%),72.57,55.18,37.79,20.39,3
+FCF margin (%),50.25,50.25,50.25,50.25,50.25
+Free cash flow (USD bn),366.15,568.19,782.89,942.54,970.82
+Years from valuation date,1.2,2.2,3.2,4.2,5.2
+Present value (USD bn),324.75,455.75,568.08,618.7,576.48
+Terminal value at FY32 (USD bn),13244.27
+PV of terminal value (USD bn),7864.62
+Enterprise value (USD bn),10408.38
++ Net cash = equity value (USD bn),10467.98
+Value per share (USD) [bull],432.81
+
+SCENARIO: Bear: rivals take share and spending pauses for a year
+,FY28,FY29,FY30,FY31,FY32
+Revenue (USD bn),464.44,441.22,485.34,519.32,540.09
+Growth (%),10,-5,10,7,4
+FCF margin (%),38.8,38.8,38.8,38.8,38.8
+Free cash flow (USD bn),180.2,171.19,188.31,201.5,209.56
+Years from valuation date,1.2,2.2,3.2,4.2,5.2
+Present value (USD bn),159.83,137.32,136.64,132.26,124.44
+Terminal value at FY32 (USD bn),2858.83
+PV of terminal value (USD bn),1697.61
+Enterprise value (USD bn),2388.1
++ Net cash = equity value (USD bn),2447.7
+Value per share (USD) [bear],101.2
+
+"SCENARIO: If AI ended for good: revenue flat, then down 20%, then no real growth"
+,FY28,FY29,FY30,FY31,FY32
+Revenue (USD bn),422.22,337.78,337.78,347.91,358.35
+Growth (%),0,-20,0,3,3
+FCF margin (%),35.25,35.25,35.25,35.25,35.25
+Free cash flow (USD bn),148.84,119.07,119.07,122.64,126.32
+Years from valuation date,1.2,2.2,3.2,4.2,5.2
+Present value (USD bn),132.01,95.51,86.4,80.51,75.01
+Terminal value at FY32 (USD bn),1723.36
+PV of terminal value (USD bn),1023.36
+Enterprise value (USD bn),1492.8
++ Net cash = equity value (USD bn),1552.4
+Value per share (USD) [stress],64.19
+
+SENSITIVITY: base value per share,WACC 10.55%,WACC 14.45%,WACC 15.4%
+Terminal growth 2%,353.23,233.42,214.94
+Terminal growth 3%,389.99,247.81,226.87
+Terminal growth 4%,437.97,264.95,240.89
+
+REVERSE DCF,Growth per year FY28-FY32 priced in at today’s price (%),11.56
+,Base case growth per year FY28-FY32 (%),35.55
+
+PEER CHECK,Median peer forward P/E,30.86,x FY27 EPS,9.64,= USD,297.49

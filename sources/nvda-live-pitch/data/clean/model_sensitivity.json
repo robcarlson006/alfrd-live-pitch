@@ -1,0 +1,30 @@
+{
+  "key": "model_sensitivity",
+  "title": "Base-case value per share by discount rate",
+  "unit": "USD",
+  "source": "Team valuation model (data/model/assumptions.json) on Bloomberg FA, DES and consensus data. 10.55% = Damodaran US semiconductor average (Jan 2026); 14.45% = Google Finance (24 Nov 2026); 15.4% = Bloomberg WACC (Q3 2026)",
+  "asOf": "2026-11-24",
+  "placeholder": false,
+  "x": [
+    "10.55%",
+    "14.45%",
+    "15.4%"
+  ],
+  "series": {
+    "Terminal growth 2%": [
+      353.23,
+      233.42,
+      214.94
+    ],
+    "Terminal growth 3%": [
+      389.99,
+      247.81,
+      226.87
+    ],
+    "Terminal growth 4%": [
+      437.97,
+      264.95,
+      240.89
+    ]
+  }
+}

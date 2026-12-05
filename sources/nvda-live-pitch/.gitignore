@@ -1,0 +1,22 @@
+node_modules/
+.env
+app/.env
+.DS_Store
+dist/
+app/state.json
+app/ai-spend.json*
+app/eval-cache/
+~$*
+
+# Third-party video clips (e.g. WSJ): kept on this laptop only, never pushed to the public repo
+app/public/media/
+
+# Local-only handoff material
+NVDA readiness handoff/
+*.zip
+
+# Overnight research loop: page snapshots, logs and build outputs stay local (third-party text; large)
+research-vault/cache/
+research-vault/state/logs/
+research-vault/state/snapshots/
+research-vault/vault.sqlite

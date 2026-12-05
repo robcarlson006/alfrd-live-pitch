@@ -1,0 +1,289 @@
+/*
+  Stage: the screen is a GPU die. Pure black (a projector shows true black as no light),
+  a field of silicon-grey cores, and NVIDIA green only where cores are computing.
+  One typeface, Archivo, used across its width axis: expanded for claims, normal for detail.
+*/
+:root {
+  --black: #000;
+  --core: #121511;
+  --green: #76b900;
+  --white: #f4f6f1;
+  --detail: #b4b9ae;
+  --faint: #7a8174;
+  --margin: 6vw;
+  --u: min(1vh, 0.5625vw); /* 1% of the height of the largest 16:9 box that fits */
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body { background: var(--black); color: var(--white); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- Stage (projector) ---------- */
+body.is-stage { overflow: hidden; cursor: none; }
+.stage { position: relative; height: 100vh; overflow: hidden; }
+.core-array { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.slide { position: absolute; inset: 0; padding: calc(7.5 * var(--u)) var(--margin) calc(11 * var(--u)); }
+/* A slow push-in on every slide, so the screen is never quite still while someone is talking. */
+.slide { animation: drift 40s cubic-bezier(0.2, 0, 0.4, 1) both; transform-origin: 40% 50%; }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.035); } }
+.slide h1 { margin: 0; font-stretch: 112%; font-weight: 720; font-size: calc(6.4 * var(--u)); line-height: 1.05; letter-spacing: -0.012em; max-width: 22ch; text-wrap: balance; }
+.point { margin: 0 0 calc(2.2 * var(--u)); font-stretch: 100%; font-weight: 400; font-size: calc(3.3 * var(--u)); line-height: 1.32; color: #d6dacf; max-width: 34ch; transition: opacity 0.6s ease; }
+/* The point just said is in focus; earlier ones step back. */
+.point.past { opacity: 0.42; }
+.points { margin-top: calc(4 * var(--u)); }
+
+/* Elements rise into place out of a soft blur, eased, so the build flows with the speaker instead of snapping in. */
+.reveal { animation: rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) both; }
+.word { display: inline-block; animation: word-rise 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(0.55em); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes word-rise { from { opacity: 0; transform: translateY(0.45em) scale(0.985); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+/* Slide to slide (framer-motion in Stage.tsx): each slide lives in a shell that scales through the camera. */
+.slide-shell { position: absolute; inset: 0; transform-origin: 45% 50%; }
+
+/* The focus rail: a green bar beside the point being said. It glides to each new point as it lands. */
+.points { position: relative; }
+.focus-rail {
+  position: absolute; left: calc(-2.6 * var(--u)); top: 0; width: calc(0.5 * var(--u)); height: var(--rail-h);
+  transform: translateY(var(--rail-y)); background: var(--green); border-radius: 2px; box-shadow: 0 0 calc(1.6 * var(--u)) rgba(118, 185, 0, 0.55);
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1), height 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+  animation: rail-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--at, 0s) both;
+}
+@keyframes rail-in { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
+.point.current { color: var(--white); }
+/* Figures count up to their value as the point lands (Figures.tsx). The final text holds the width, so nothing reflows. */
+/* Key figures stand out: a touch larger and bolder, then a soft green highlighter sweeps under them once they have
+   counted up. On a point that has been said, the mark fades so the newest figure is the one that glows. */
+.fig { display: inline-grid; position: relative; isolation: isolate; font-size: 1.12em; line-height: 1; font-weight: 680; font-stretch: 106%; color: var(--white); font-variant-numeric: tabular-nums; }
+.fig::before { content: ''; position: absolute; z-index: -1; left: -0.14em; right: -0.14em; bottom: 0.02em; height: 0.46em; border-radius: 0.08em; background: rgba(118, 185, 0, 0.38); transform-origin: left; transition: opacity 0.6s ease; animation: fig-mark 0.7s cubic-bezier(0.65, 0, 0.35, 1) var(--mark-at, 0s) both; }
+@keyframes fig-mark { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.point.past .fig::before { opacity: 0.25; }
+.no-motion .fig::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .fig::before { animation: none; } }
+.fig > span { grid-area: 1 / 1; }
+.fig-final { visibility: hidden; }
+@keyframes wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -12% -10% 0); } }
+
+.layout-statement { display: flex; flex-direction: column; justify-content: center; }
+.layout-statement .points { margin-top: calc(5 * var(--u)); }
+.layout-statement .point { font-size: calc(4.6 * var(--u)); max-width: 42ch; color: var(--white); font-stretch: 105%; margin-bottom: calc(2.6 * var(--u)); }
+.statement { font-stretch: 125% !important; font-weight: 780 !important; font-size: calc(11 * var(--u)) !important; line-height: 1.02 !important; max-width: 17ch !important; }
+
+/* The space-race timeline: each date lands on its cue, and the rail grows down from the last date to the new one. */
+.layout-timeline { display: flex; flex-direction: column; justify-content: center; }
+.layout-timeline .statement { font-size: calc(7 * var(--u)) !important; max-width: 52vw !important; }
+.layout-timeline .points { position: relative; margin: calc(4 * var(--u)) 0 0 calc(1.2 * var(--u)); padding-left: calc(4 * var(--u)); max-width: 52vw; }
+.layout-timeline .point { position: relative; margin: 0; padding-bottom: calc(2.8 * var(--u)); font-size: calc(3.4 * var(--u)); line-height: 1.25; max-width: 50vw; color: var(--white); }
+.layout-timeline .point.past { opacity: 0.6; }
+/* The node: a core that switches on as the date is said. */
+.layout-timeline .point::before { content: ''; position: absolute; left: calc(-4 * var(--u) - 0.55 * var(--u)); top: 0.3em; width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); background: var(--green); animation: tl-node 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) var(--at, 0s) both; }
+/* The rail to the next node: drawn only once a later point exists (so the newest point never dangles a line). */
+.layout-timeline .point:not(:last-child)::after { content: ''; position: absolute; left: calc(-4 * var(--u) + 0.15 * var(--u)); top: calc(0.3em + 1.5 * var(--u)); bottom: calc(-0.3em); width: 3px; background: #7a8174; transform-origin: top; animation: tl-rail 0.7s ease-out both; }
+.tl-year { display: inline-block; min-width: 4.2ch; margin-right: 0.6ch; color: var(--green); font-weight: 700; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+@keyframes tl-node { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes tl-rail { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.no-motion .layout-timeline .point::before, .no-motion .layout-timeline .point::after { animation: none; }
+.no-motion .layout-timeline .point::before { background: var(--detail); }
+/* The shared wipe clips at the left edge, which would hide the node and rail drawn left of the text. */
+.layout-timeline .point.reveal { animation-name: rise; }
+@keyframes wipe-tl { from { clip-path: inset(-10% 100% -40% -12%); } to { clip-path: inset(-10% -12% -40% -12%); } }
+
+.layout-number .number-text { position: absolute; left: var(--margin); right: var(--margin); top: 66vh; } /* sits under the core-array figure, which is placed by viewport height */
+.layout-number h1 { font-size: calc(5.2 * var(--u)); max-width: 30ch; }
+.layout-number .point { margin-top: calc(1.6 * var(--u)); }
+
+.layout-split { display: grid; grid-template-columns: 5fr 6fr; gap: 4vw; align-items: center; }
+.layout-chart { display: grid; grid-template-rows: auto auto 1fr; }
+.layout-chart .points { margin-top: calc(1.5 * var(--u)); }
+.layout-chart h1 { max-width: none; }
+
+.chart { margin: 0; height: calc(74 * var(--u)); display: flex; flex-direction: column; }
+.layout-chart .chart { height: auto; min-height: 0; margin-top: calc(3 * var(--u)); }
+.chart figcaption { font-size: calc(2.5 * var(--u)); line-height: 1.3; color: #9aa094; margin-bottom: calc(1.5 * var(--u)); display: flex; gap: 1vw; align-items: center; }
+.chart-body { flex: 1; min-height: 0; animation: chart-in 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.chart figcaption { animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes chart-in { from { opacity: 0; transform: translateY(calc(2.5 * var(--u))) scale(0.985); } to { opacity: 1; transform: none; } }
+/* The clip box reaches a little past the chart on the top and sides, so the red ring around an edge bar is never cut. */
+.chart-clip { --ring-room: calc(4 * var(--u)); width: calc(100% + 2 * var(--ring-room)); height: calc(100% + var(--ring-room)); margin: calc(-1 * var(--ring-room)) calc(-1 * var(--ring-room)) 0; padding: var(--ring-room) var(--ring-room) 0; box-sizing: border-box; overflow: hidden; }
+
+/* Inputs slide: one column per source, a small text tag over its figures. The figure being said turns green. */
+.layout-inputs { display: grid; grid-template-rows: auto 1fr; }
+.inputs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.6vw; margin-top: calc(6 * var(--u)); align-content: start; }
+.input-group { border-top: 1px solid #262a23; padding-top: calc(1.6 * var(--u)); transition: opacity 0.6s ease; }
+.input-group.past { opacity: 0.55; }
+.input-tag { margin: 0 0 calc(2.4 * var(--u)); font-size: calc(2 * var(--u)); letter-spacing: 0.08em; text-transform: uppercase; color: var(--detail); font-weight: 600; }
+.input-item { margin: 0 0 calc(2 * var(--u)); font-size: calc(2.9 * var(--u)); line-height: 1.28; color: #d6dacf; transition: color 0.5s ease; }
+.input-item.now { color: var(--green); }
+/* "If AI ended for good": the cores go dark behind the slide. */
+.core-array { transition: opacity 2.4s ease; }
+.fx-dark .core-array { opacity: 0.18; }
+
+/* A clip beside the text (e.g. governance): muted and looping, so it plays while the speaker talks. */
+.slide-video { position: absolute; right: var(--margin); top: calc(9 * var(--u)); bottom: calc(12 * var(--u)); width: 38vw; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; }
+.slide-video video { max-width: 100%; max-height: calc(100% - 4 * var(--u)); border-radius: calc(0.6 * var(--u)); background: #000; box-shadow: 0 0 0 1px #262a23; }
+.slide-video .video-credit { margin: calc(1.2 * var(--u)) 0 0; font-size: calc(1.8 * var(--u)); color: #9aa094; }
+.slide-video.missing { display: none; }
+.has-video:not(:has(.slide-video.missing)) h1, .has-video:not(:has(.slide-video.missing)) .points { max-width: 50vw !important; }
+.placeholder { color: var(--black); background: #e8b04a; padding: calc(0.2 * var(--u)) 0.6vw; border-radius: 2px; font-weight: 600; }
+.sources { position: absolute; left: var(--margin); right: var(--margin); bottom: calc(3 * var(--u)); font-size: calc(1.7 * var(--u)); color: var(--faint); }
+
+/* Summary table (ChartSpec.display 'table'): large, tabular figures; a zoom step highlights a row. */
+.data-table { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+.data-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.data-table th, .data-table td { padding: calc(2.2 * var(--u)) calc(1.4 * var(--u)); text-align: right; border-bottom: 1px solid #262a23; transition: color 0.6s ease, background 0.6s ease; }
+.data-table thead th { font-size: calc(2.1 * var(--u)); letter-spacing: 0.06em; text-transform: uppercase; color: var(--detail); font-weight: 600; }
+.data-table tbody th { text-align: left; font-size: calc(2.9 * var(--u)); font-weight: 500; color: #d6dacf; }
+.data-table tbody td { font-size: calc(4.2 * var(--u)); font-weight: 650; font-stretch: 108%; color: #d6dacf; }
+.data-table tbody tr { animation: row-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(0.25s + var(--row) * 0.3s) both; }
+@keyframes row-in { from { opacity: 0; transform: translateX(calc(-1.5 * var(--u))); } to { opacity: 1; transform: none; } }
+.data-table tbody tr.hi th, .data-table tbody tr.hi td { color: var(--white); }
+.data-table tbody tr.hi td:first-of-type { color: var(--green); }
+.data-table tbody tr.hi { background: #10140b; }
+.data-table-ref { margin: calc(2.4 * var(--u)) 0 0; font-size: calc(2.5 * var(--u)); color: var(--detail); text-align: right; }
+
+/* DCF worksheet: each fiscal year lights up as its forecast and discounting land. */
+.has-dcf-worksheet .point { max-width: none; margin-bottom: 0; color: var(--detail); }
+.dcf-worksheet .data-table { justify-content: flex-start; }
+.dcf-worksheet table { background: #0c0f0b; border-top: 1px solid #353e2e; }
+.dcf-worksheet .data-table th, .dcf-worksheet .data-table td {
+  padding: calc(2.2 * var(--u)) calc(1.5 * var(--u));
+}
+.dcf-worksheet .data-table thead th { font-size: calc(2.65 * var(--u)); }
+.dcf-worksheet .data-table tbody th { width: 27%; font-size: calc(3.1 * var(--u)); }
+.dcf-worksheet .data-table tbody td { width: 14.6%; font-size: calc(3.75 * var(--u)); }
+.dcf-worksheet .data-table tbody tr { animation: none; }
+.dcf-worksheet .data-table tbody tr.hi td { color: var(--green); }
+.dcf-worksheet .data-table tbody tr.hi { border-top: 1px solid var(--green); }
+.motion .dcf-worksheet tbody td {
+  animation: dcf-cell 0.52s ease-out calc(0.1s + var(--column) * 0.18s + var(--row) * 0.24s) both;
+}
+@keyframes dcf-cell {
+  0% { opacity: 0; }
+  42% { opacity: 1; background-color: #223412; }
+  100% { opacity: 1; background-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion .dcf-worksheet tbody td { animation: none; }
+}
+
+/* Keep the answer text and diagram in separate columns. */
+.has-diagram.layout-statement { padding-right: 46vw; }
+.has-diagram .statement { font-size: calc(7.5 * var(--u)) !important; max-width: 16ch !important; }
+.has-diagram .point { font-size: calc(3.4 * var(--u)) !important; max-width: 40ch; }
+.is-answer .point.past { opacity: 1; }
+.answer-diagram { position: absolute; right: var(--margin); top: calc(14 * var(--u)); bottom: calc(14 * var(--u)); width: 38vw; display: flex; align-items: center; }
+
+@media (prefers-reduced-motion: reduce) { .reveal, .word, .slide, .chart-body, .chart figcaption, .focus-rail { animation: none; } .chart-canvas, .focus-rail { transition: none !important; } }
+/* Motion off (operator M, or ?motion=off): everything appears in place, no movement. */
+.no-motion .reveal, .no-motion .word, .no-motion .slide, .no-motion .chart-body, .no-motion .chart figcaption, .no-motion .focus-rail, .no-motion .data-table tbody tr { animation: none; }
+.no-motion .focus-rail, .no-motion .chart-canvas { transition: none !important; }
+
+/* ---------- Operator ---------- */
+body.is-operator { font-size: 15px; }
+.operator { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 28px; }
+.op-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.op-top h2 { margin: 0 12px 0 0; color: var(--green); }
+.pill { padding: 4px 10px; border-radius: 99px; background: #14171b; border: 1px solid #262a30; font-size: 13px; color: #cfd3da; }
+.pill.ok { border-color: var(--green); color: var(--green); }
+.pill.bad { border-color: #e5484d; color: #e5484d; }
+.pill.link { text-decoration: none; }
+.op-error { padding: 10px 14px; border-radius: 8px; background: #3a1214; color: #ff8a8f; }
+.label { font-size: 12px; color: var(--detail); margin-bottom: 10px; }
+.op-live { padding: 16px; border-radius: 12px; border: 1px solid #262a30; background: #0c0e11; }
+.live-title { font-size: 22px; font-weight: 650; margin-bottom: 12px; }
+.op-slides { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.op-card { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 12px; background: #0c0e11; border: 1px solid #262a30; }
+.op-card.active { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; }
+.op-card-title { font-weight: 650; font-size: 16px; flex: 1; }
+.op-card-meta { font-size: 12px; color: var(--detail); }
+button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #333840; background: #181b20; color: var(--white); cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: var(--green); border-color: var(--green); color: #000; font-weight: 650; }
+button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.op-history { margin: 0; padding-left: 20px; color: #cfd3da; }
+.toggle { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.op-now { display: grid; grid-template-columns: 1fr auto; gap: 20px; padding: 18px; border-radius: 12px; border: 1px solid #262a30; background: #0c0e11; }
+.op-now-main { min-width: 0; }
+.op-say { margin: 12px 0 0; color: var(--detail); line-height: 1.5; max-width: 70ch; }
+.op-meta { font-size: 13px; color: var(--detail); margin-top: 6px; }
+.op-nav { display: flex; flex-direction: column; gap: 8px; align-items: stretch; min-width: 160px; }
+button.big { padding: 18px 24px; font-size: 20px; }
+.op-speech { padding: 16px; border-radius: 12px; border: 1px solid #262a30; }
+.op-heard { font-size: 18px; min-height: 1.5em; }
+.op-sim input { width: 100%; margin-top: 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid #333840; background: #0c0e11; color: var(--white); font: inherit; }
+.op-spine { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; counter-reset: s; }
+.op-spine li { display: grid; grid-template-columns: 112px 70px 1fr; align-items: start; gap: 2px 12px; padding: 8px 12px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.op-spine li:hover { background: #12151a; }
+.op-spine li.active { border-color: var(--green); background: #10140b; }
+.op-spine-speaker { color: var(--detail); font-size: 13px; }
+.op-spine-title { font-weight: 600; }
+.op-spine .op-meta { grid-column: 3; margin: 0; }
+.op-thumb { grid-row: span 2; width: 112px; height: 63px; padding: 0; border: 1px solid #333840; border-radius: 6px; overflow: hidden; background: #000; color: var(--detail); cursor: zoom-in; }
+.op-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.op-thumb:hover, .op-thumb:focus-visible { border-color: var(--green); box-shadow: 0 0 0 2px rgba(118, 185, 0, 0.35); }
+details summary { cursor: pointer; }
+@media (max-width: 640px) { .op-now { grid-template-columns: 1fr; } }
+
+/* Number slides with bullets: the figure sits higher and smaller (CoreArray compact) so the text fits under it. */
+.layout-number.has-points .number-text { top: 53vh; }
+.layout-number.has-points .points { margin-top: calc(2.4 * var(--u)); }
+.layout-number .number-text > .point { max-width: 60ch; } /* the figure's label: one line where it fits */
+.layout-number.has-points .points .point { font-size: calc(3 * var(--u)); margin-bottom: calc(1.2 * var(--u)); max-width: 56ch; }
+/* Statements with three or more points: a smaller title, so the points have room. */
+.layout-statement.many-points .statement { font-size: calc(8.5 * var(--u)) !important; max-width: 20ch !important; }
+.layout-statement.four-points .statement { font-size: calc(7 * var(--u)) !important; max-width: 24ch !important; }
+.layout-statement.four-points .points { margin-top: calc(3.5 * var(--u)); }
+.layout-statement.four-points .point { font-size: calc(3.8 * var(--u)); max-width: 48ch; margin-bottom: calc(2 * var(--u)); }
+/* Slides with a core effect: keep the text on the left, clear of the effect's block of cores. */
+.has-effect .statement { max-width: 11ch !important; }
+.has-effect .points, .has-effect h1 { max-width: 52vw; }
+.has-effect.many-points .statement { font-size: calc(7.5 * var(--u)) !important; max-width: 14ch !important; }
+.has-effect.many-points .point { font-size: calc(3.7 * var(--u)); margin-bottom: calc(1.8 * var(--u)); }
+
+/* Operator: rehearsal timer, mic, tags (never shown on the stage) */
+.op-timer { display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: 28px; align-items: end; padding: 16px; border-radius: 12px; border: 1px solid #262a30; }
+.op-clock { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.op-clock.over { color: #e8b04a; }
+.op-timer-actions { justify-self: end; text-align: right; }
+.op-mic { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+.op-mic select { font: inherit; background: #0c0e11; color: var(--white); border: 1px solid #333840; border-radius: 6px; padding: 4px 6px; }
+button.danger { background: #3a1214; border-color: #e5484d; color: #ff8a8f; font-weight: 650; }
+.op-interim { color: var(--faint); }
+.op-notice { padding: 10px 14px; border-radius: 8px; background: #10140b; color: var(--green); border: 1px solid #2f4a05; }
+.tag-unverified { margin-left: 8px; padding: 1px 7px; border-radius: 4px; background: #e8b04a; color: #000; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.tag-optional { margin-left: 8px; font-size: 12px; color: var(--detail); font-weight: 400; cursor: pointer; white-space: nowrap; }
+.op-spine li.skipped { opacity: 0.4; }
+@media (max-width: 640px) { .op-timer { grid-template-columns: 1fr 1fr; } .op-timer-actions { justify-self: start; text-align: left; } }
+.op-meter { width: 120px; height: 10px; }
+.op-live.asking { outline: 2px solid #76b900; }
+.op-live .op-mic { flex-wrap: wrap; }
+.op-draft { border: 1px solid #76b900; border-radius: 8px; padding: 12px; margin: 10px 0; }
+.op-live a { color: #76b900; }
+/* Researched answers carry longer, sourced sentences */
+.is-web .statement { font-size: calc(6 * var(--u)) !important; max-width: 26ch !important; }
+.is-web .point { font-size: calc(2.7 * var(--u)) !important; max-width: 58ch !important; }
+
+/* Operator: the AI couldn't answer a board question. Loud on purpose: the operator must act. */
+.op-stuck { padding: 12px 14px; border-radius: 10px; border: 2px solid #e8b04a; background: #2a2008; color: #f4e3bd; animation: op-stuck-in 0.3s ease both, op-stuck-pulse 1.6s ease 0.3s 3; }
+.op-stuck.failed { border-color: #e5484d; background: #2e1012; color: #ffd0d2; }
+.op-stuck p { margin: 6px 0 0; line-height: 1.35; }
+.op-stuck-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.op-stuck-head strong { font-size: 1.05rem; }
+.op-stuck-heard { font-style: italic; opacity: 0.85; }
+.op-stuck-say { font-weight: 650; color: #fff; }
+.op-stuck > button { margin-top: 8px; }
+@keyframes op-stuck-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes op-stuck-pulse { 50% { box-shadow: 0 0 0 6px rgba(232, 176, 74, 0.25); } }
+
+/* Operator: chart library */
+.op-library input { width: 100%; margin: 8px 0; padding: 8px 10px; }
+.op-library ul { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; display: grid; gap: 4px; }
+.op-library li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 6px 8px; border-radius: 6px; background: #111419; }
+.op-library li .op-meta { grid-column: 2; margin: 0; font-size: 12px; }
+.op-library li button { grid-row: span 2; padding: 4px 10px; }
+
+/* Quick slides (the DCF run, or a slide called up in Q&A): every element lands at once with a short animation, so
+   the board can read the numbers while we talk. Nothing on these slides loops, so a blanket override is safe. */
+.stage.quick .slide-shell *, .stage.quick .slide-shell *::before, .stage.quick .slide-shell *::after { animation-duration: 0.3s !important; animation-delay: 0s !important; }
+.stage.quick .slide-shell .chart-canvas, .stage.quick .slide-shell .data-table th, .stage.quick .slide-shell .data-table td { transition-duration: 0.25s !important; }

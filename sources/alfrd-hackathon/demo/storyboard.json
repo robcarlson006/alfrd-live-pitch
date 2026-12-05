@@ -1,0 +1,181 @@
+{
+  "fps": 60,
+  "width": 1920,
+  "height": 1080,
+  "brand": "Countersign",
+  "subtitle": "The agent does the work. Fiona countersigns it.",
+  "voices": {
+    "narrator": "JBFqnCBsd6RMkjVDRZzb",
+    "fiona": "EXAVITQu4vr4xnSDxMaL",
+    "assure": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "scenes": [
+    {
+      "id": "01_hook_close",
+      "layout": "web",
+      "title": "Exact Penny Calibration",
+      "badge": "Q2 EXACT PENNY PROOF · £1,532.17",
+      "targetSeconds": 15,
+      "webPath": "/",
+      "webWaitSelector": "main",
+      "zoomTargets": [
+        {
+          "frame": 180,
+          "x": 0.5,
+          "y": 0.36,
+          "scale": 1.35,
+          "holdFrames": 180
+        }
+      ],
+      "metrics": [],
+      "narration": "Countersign automates quarterly reconciliation with deterministic decimal math—exact to the Q2 penny: 1,532 pounds 17."
+    },
+    {
+      "id": "02_this_week_ingest",
+      "layout": "web",
+      "title": "Live Multimodal Ingest",
+      "badge": "THIS WEEK · DEC 1–4 INGEST",
+      "targetSeconds": 16,
+      "webPath": "/?tab=ingest",
+      "webWaitSelector": "main",
+      "webAction": "ingest_this_week",
+      "zoomTargets": [
+        {
+          "frame": 240,
+          "x": 0.62,
+          "y": 0.44,
+          "scale": 1.35,
+          "holdFrames": 180
+        }
+      ],
+      "metrics": [],
+      "narration": "One click ingests Maya's December WhatsApp voice note and receipt photos. Countersign auto-clears the 300-pound market float and two card receipts, recalculates Box 4 VAT live, and drafts one consolidated follow-up."
+    },
+    {
+      "id": "03_trust_shield",
+      "layout": "web",
+      "title": "Adversarial Trust Shield",
+      "badge": "TRUST SHIELD · 2 CRITICAL BLOCKS",
+      "targetSeconds": 16,
+      "webPath": "/?tab=security",
+      "webWaitSelector": "main",
+      "zoomTargets": [
+        {
+          "frame": 180,
+          "x": 0.5,
+          "y": 0.42,
+          "scale": 1.4,
+          "holdFrames": 200
+        }
+      ],
+      "metrics": [],
+      "narration": "Trust Shield inspects every document before it touches the ledger. It quarantines a hidden prompt-injection invoice from Brewline and blocks a spoofed Bluebell bank-change email against verified Peppol UBL."
+    },
+    {
+      "id": "04_ios_call",
+      "layout": "split",
+      "iosTab": 4,
+      "title": "ASSURE Voice Filing Gate",
+      "badge": "ASSURE VOICE · DUAL-AGENT SIGN-OFF",
+      "targetSeconds": 23,
+      "webPath": "/?tab=voice",
+      "webWaitSelector": "main",
+      "zoomTargets": [
+        {
+          "frame": 240,
+          "x": 0.5,
+          "y": 0.5,
+          "scale": 1.25,
+          "holdFrames": 240
+        }
+      ],
+      "metrics": [],
+      "dialogue": [
+        {
+          "speaker": "narrator",
+          "text": "Fiona calls ASSURE Voice for a live pre-filing check."
+        },
+        {
+          "speaker": "fiona",
+          "text": "Assure, is Larkhall Q3 VAT ready to file?",
+          "liveEndpoint": "/api/voice/query"
+        },
+        {
+          "speaker": "assure",
+          "text": "Filing refused. Q2 matches 1,532 pounds 17, but three card receipts are open and Brewline and Bluebell are quarantined. I need your countersignature."
+        },
+        {
+          "speaker": "fiona",
+          "text": "Keep both blocked, send the WhatsApp chase, and hold the return."
+        }
+      ]
+    },
+    {
+      "id": "05_pocket_fd",
+      "layout": "web",
+      "title": "Pocket FD & 60-Day Deal Sim",
+      "badge": "POCKET FD · STEAMLINE 60-DAY SIM",
+      "targetSeconds": 16,
+      "webPath": "/?tab=advise",
+      "webWaitSelector": "main",
+      "zoomTargets": [
+        {
+          "frame": 200,
+          "x": 0.55,
+          "y": 0.48,
+          "scale": 1.35,
+          "holdFrames": 180
+        }
+      ],
+      "metrics": [],
+      "narration": "Pocket FD bridges operating profit to Thameside Bank cash, explaining the EK43S grinder CapEx and Q2 VAT outflow. Then it stress-tests the 1,400-kilogram Steamline 60-day deal across 12 weekly cash buckets."
+    },
+    {
+      "id": "06_audit_practice",
+      "layout": "web",
+      "title": "Practice Triage & PQC Audit",
+      "badge": "PRACTICE TRIAGE · ML-DSA-65 SIGNED",
+      "targetSeconds": 15,
+      "webPath": "/?tab=practice",
+      "webWaitSelector": "main",
+      "zoomTargets": [
+        {
+          "frame": 180,
+          "x": 0.5,
+          "y": 0.4,
+          "scale": 1.35,
+          "holdFrames": 180
+        }
+      ],
+      "metrics": [],
+      "narration": "Across the Keane and Keith practice, Fiona triages every client by VAT deadline and risk. Every automated match, refusal, and approval is sealed in an immutable, ML-DSA-65 post-quantum audit log."
+    },
+    {
+      "id": "07_outro_metrics",
+      "layout": "card",
+      "title": "Countersign",
+      "badge": "THE AGENT DID THE WORK · FIONA COUNTERSIGNED IT",
+      "targetSeconds": 13,
+      "zoomTargets": [],
+      "metrics": [
+        {
+          "label": "Q2 Exact Penny Match",
+          "value": "£1,532.17"
+        },
+        {
+          "label": "Deterministic Test Suite",
+          "value": "302+ tests"
+        },
+        {
+          "label": "Critical Threats Blocked",
+          "value": "2 / 2"
+        },
+        {
+          "label": "Post-Quantum Audit",
+          "value": "ML-DSA-65"
+        }
+      ],
+      "narration": "Deterministic decimal math, multimodal ingestion, adversarial trust shield, and ASSURE Voice gating. Over 302 tests passing. The agent does the work. Fiona countersigns it."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+httpx
+pydantic
+pypdf>=6,<7  # pypdf 7 breaks sales-invoice text extraction (loaders.parse_sales_invoice)
+openpyxl
+cryptography
+python-multipart>=0.0.9  # FastAPI form/file upload endpoints
+pytest>=7

@@ -1,0 +1,107 @@
+{
+  "key": "research_market",
+  "title": "Share price, valuation and analyst figures (Google Finance)",
+  "unit": "",
+  "units": {
+    "Share price": "USD",
+    "P/E ratio, trailing": "x",
+    "EPS, trailing": "USD",
+    "Beta": "",
+    "52-week high": "USD",
+    "52-week low": "USD",
+    "WACC, Google Finance": "%",
+    "Cost of equity, Google Finance": "%",
+    "WACC, US semiconductor industry average (Damodaran)": "%",
+    "WACC, Bloomberg Q3 2026": "%",
+    "Analysts rating NVDA": "",
+    "Analysts: buy": "",
+    "Analysts: hold": "",
+    "Analysts: sell": "",
+    "Analyst target, average": "USD",
+    "Analyst target, highest": "USD",
+    "Analyst target, lowest": "USD"
+  },
+  "source": "Google Finance, NVDA page, 24 Nov 2026",
+  "seriesSources": {
+    "Share price": "Google Finance, NVDA, 24 Nov 2026 (team input; confirm on pitch morning)",
+    "P/E ratio, trailing": "Share price $152.85 ÷ trailing EPS $9.31 (Google Finance, 24 Nov 2026)",
+    "EPS, trailing": "Google Finance, NVDA page, 24 Nov 2026",
+    "Beta": "Google Finance, NVDA page, 24 Nov 2026",
+    "52-week high": "Google Finance, NVDA page, 24 Nov 2026",
+    "52-week low": "Google Finance, NVDA page, 24 Nov 2026",
+    "WACC, Google Finance": "Google Finance, NVDA page, 24 Nov 2026",
+    "Cost of equity, Google Finance": "Google Finance, NVDA page, 24 Nov 2026",
+    "WACC, US semiconductor industry average (Damodaran)": "Damodaran (NYU), US semiconductor industry average cost of capital, January 2026",
+    "WACC, Bloomberg Q3 2026": "Bloomberg WACC, Q3 2026",
+    "Analysts rating NVDA": "Google Finance, NVDA page, 24 Nov 2026",
+    "Analysts: buy": "Google Finance, NVDA page, 24 Nov 2026",
+    "Analysts: hold": "Google Finance, NVDA page, 24 Nov 2026",
+    "Analysts: sell": "Google Finance, NVDA page, 24 Nov 2026",
+    "Analyst target, average": "Google Finance, NVDA page, 24 Nov 2026",
+    "Analyst target, highest": "Google Finance, NVDA page, 24 Nov 2026",
+    "Analyst target, lowest": "Google Finance, NVDA page, 24 Nov 2026"
+  },
+  "asOf": "2026-11-24",
+  "placeholder": false,
+  "curated": true,
+  "verified": false,
+  "seriesVerified": {
+    "WACC, Bloomberg Q3 2026": true
+  },
+  "x": [
+    "value"
+  ],
+  "series": {
+    "Share price": [
+      152.85
+    ],
+    "P/E ratio, trailing": [
+      16.42
+    ],
+    "EPS, trailing": [
+      9.31
+    ],
+    "Beta": [
+      2.21
+    ],
+    "52-week high": [
+      243.37
+    ],
+    "52-week low": [
+      145.71
+    ],
+    "WACC, Google Finance": [
+      14.45
+    ],
+    "Cost of equity, Google Finance": [
+      15
+    ],
+    "WACC, US semiconductor industry average (Damodaran)": [
+      10.55
+    ],
+    "WACC, Bloomberg Q3 2026": [
+      15.4
+    ],
+    "Analysts rating NVDA": [
+      44
+    ],
+    "Analysts: buy": [
+      34
+    ],
+    "Analysts: hold": [
+      9
+    ],
+    "Analysts: sell": [
+      1
+    ],
+    "Analyst target, average": [
+      233.36
+    ],
+    "Analyst target, highest": [
+      350
+    ],
+    "Analyst target, lowest": [
+      130
+    ]
+  }
+}

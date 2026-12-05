@@ -1,0 +1,37 @@
+# Codex CLI 0.171.0 Configuration — ALFRD Hackathon
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+project_doc_fallback_filenames = ["AGENTS.md", "CLAUDE.md"]
+
+[profiles.fast]
+model = "gpt-6-luna"
+model_reasoning_effort = "low"
+
+[profiles.deep]
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"
+
+[features]
+multi_agent = true
+
+[agents]
+max_threads = 4
+max_depth = 1
+
+[agents.scout]
+description = "Fast read-only codebase explorer and compliance scanner."
+config_file = "agents/scout.toml"
+
+[agents.backend]
+description = "Deterministic FinOps backend & reconciliation engineer."
+config_file = "agents/backend.toml"
+
+[agents.frontend]
+description = "Institutional FinOps UI engineer (Wise/Ramp/Mercury aesthetic)."
+config_file = "agents/frontend.toml"
+
+[agents.reviewer]
+description = "Strict judge & security reviewer for ALFRD Hackathon criteria."
+config_file = "agents/reviewer.toml"

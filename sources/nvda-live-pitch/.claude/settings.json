@@ -1,0 +1,10 @@
+{
+  "autoCompactEnabled": true,
+  "autoCompactWindow": 400000,
+  "env": {
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "70"
+  },
+  "permissions": {
+    "deny": ["Read(./app/.env)", "Read(./.env)"]
+  }
+}

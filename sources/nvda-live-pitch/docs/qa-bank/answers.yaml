@@ -1,0 +1,1248 @@
+# Prepared, sourced answers for stage and offline fallback. Quantities use dataset references.
+- id: wasteful
+  question: You used AI for a slideshow. Isn't that wasteful?
+  ask:
+    - ai for a slideshow
+    - ai slideshow
+    - wasteful
+    - waste of energy
+    - used ai slides
+    - environmental disaster
+  slide:
+    layout: split
+    title: "We would judge AI by energy per useful workload, not headlines"
+    bullets:
+      - We have no measured energy figure for this presentation.
+      - NVIDIA's supply-chain emissions rose to {{nvda_emissions | Scope 3 | FY26}} in FY26.
+      - We would ask for measured energy and water per useful workload.
+    chart:
+      type: line
+      datasetKey: nvda_emissions
+      series:
+        - Scope 3
+      highlight: FY26
+    sources:
+      - Bloomberg FA, 20 November 2026, local terminal exports
+      - NVIDIA, sustainability disclosures
+  links:
+    - title: NVIDIA, sustainability disclosures
+      url: https://www.nvidia.com/en-gb/foundation/archives/
+- id: energy
+  question: How much energy does NVIDIA use?
+  ask:
+    - energy does nvidia
+    - electricity does nvidia
+    - power does nvidia
+    - nvidia energy use
+    - nvidia energy consumption
+    - nvidia power consumption
+    - company energy use
+    - energy does the company
+  slide:
+    layout: split
+    title: "Renewables supply {{nvda_renewable_share | Renewable | FY26}} of NVIDIA's own energy"
+    bullets:
+      - NVIDIA used {{nvda_energy | Total energy | FY26}} in FY26.
+      - Renewables supplied {{nvda_renewable_share | Renewable | FY26}} of the reported total.
+      - Customers' data centres are outside that total. We track them separately.
+    chart:
+      type: line
+      datasetKey: nvda_energy
+      series:
+        - Total energy
+        - Renewable energy
+      highlight: FY26
+    sources:
+      - Bloomberg FA, 20 November 2026, local terminal exports
+      - NVIDIA, sustainability disclosures
+  links:
+    - title: NVIDIA, sustainability disclosures
+      url: https://www.nvidia.com/en-gb/foundation/archives/
+- id: scope3
+  question: What about Scope 3 and supply chain emissions?
+  ask:
+    - scope three
+    - scope 3
+    - supply chain emissions
+    - nvidia carbon footprint
+    - nvidia carbon emissions
+    - nvidia greenhouse gas
+    - company carbon footprint
+    - their carbon footprint
+  slide:
+    layout: split
+    title: "Most of the footprint is in suppliers' factories, not NVIDIA's own operations"
+    bullets:
+      - Scope 3 rose from {{nvda_emissions | Scope 3 | FY24}} in FY24 to {{nvda_emissions | Scope 3 | FY26}} in FY26.
+      - Chip fabrication sits outside its direct operations.
+      - We would ask for supplier-level reductions and a clear timetable.
+    chart:
+      type: line
+      datasetKey: nvda_emissions
+      series:
+        - Scope 3
+      highlight: FY26
+    sources:
+      - Bloomberg FA, 20 November 2026, local terminal exports
+      - NVIDIA, sustainability disclosures
+  links:
+    - title: NVIDIA, sustainability disclosures
+      url: https://www.nvidia.com/en-gb/foundation/archives/
+- id: water
+  question: How much water does NVIDIA use?
+  ask:
+    - water does nvidia
+    - nvidia water use
+    - nvidia water usage
+    - nvidia water consumption
+    - water does the company
+  slide:
+    layout: statement
+    title: "Water sits across the supply chain, and we track it site by site"
+    bullets:
+      - Bloomberg shows rising withdrawals. We are checking the units.
+      - Factories and customers' data centres have separate water footprints.
+      - We would ask for site-level withdrawals, water stress and reuse.
+    diagram:
+      kind: map
+      nodes:
+        - Chip fabrication
+        - NVIDIA operations
+        - Customer data centres
+    sources:
+      - Bloomberg FA, 20 November 2026, local terminal exports
+      - NVIDIA, sustainability disclosures
+  links:
+    - title: NVIDIA, sustainability disclosures
+      url: https://www.nvidia.com/en-gb/foundation/archives/
+- id: cleaner-than-peers
+  question: How does NVIDIA compare with peers on emissions?
+  ask:
+    - emissions peers
+    - emissions compare
+    - emissions competitors
+    - cleaner than
+  slide:
+    layout: split
+    title: NVIDIA leads this direct-emissions comparison
+    bullets:
+      - It has the lowest footprint per dollar of sales in this Bloomberg peer set.
+      - It outsources fabrication. Those emissions sit in NVIDIA's Scope 3.
+      - We use this as an operating comparison and assess supply-chain emissions separately.
+    chart:
+      type: bar
+      datasetKey: peers_emissions_intensity
+      series:
+        - Emissions intensity
+      highlight: NVIDIA
+    sources:
+      - Bloomberg FA, 20 November 2026, local terminal exports
+- id: social-score
+  question: Bloomberg gives NVIDIA a weak social score. Why?
+  ask:
+    - social score
+    - social rating
+    - social pillar
+    - bloomberg social
+    - social side
+    - the s in esg
+  slide:
+    layout: split
+    title: "Staff stay, with {{research_people | Staff turnover, FY26 | value}} turnover; it is disclosure that fell"
+    bullets:
+      - Disclosure fell from {{nvda_esg_scores | Social disclosure score | FY22}} to {{nvda_esg_scores | Social disclosure score | FY25}}.
+      - Bloomberg reports {{research_people | Staff turnover, FY26 | value}} FY26 staff turnover.
+      - We would ask the board to publish fuller social data.
+    chart:
+      type: line
+      datasetKey: nvda_esg_scores
+      series:
+        - Social
+        - Environmental
+        - Governance
+      highlight: FY25
+    sources:
+      - Bloomberg FA, 20 November 2026, local terminal exports
+- id: governance
+  question: What about governance, since the CEO resigned?
+  ask:
+    - since the ceo resigned
+    - what about governance
+    - jensen resigned
+    - new ceo
+    - interim ceo
+    - governance
+    - who runs nvidia
+  slide:
+    layout: statement
+    title: "The board acted: the founder is back, with new independent oversight"
+    bullets:
+      - Huang resigned on 12 November. The board reinstated him on 22 November.
+      - A new committee of independent directors oversees national security and export control.
+      - The board's investigation continues and NVIDIA is cooperating with government inquiries. We would reassess if they find against him.
+    sources:
+      - NVIDIA, CEO transition, 12 November
+      - NVIDIA, reinstatement Form 8-K
+      - NVIDIA, board reinstatement press release, 23 November
+    diagram:
+      kind: flow
+      nodes:
+        - CEO resignation
+        - Interim leadership
+        - Board reinstatement
+        - Ongoing inquiries
+  links:
+    - title: NVIDIA, CEO transition, 12 November
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvidiaannouncesceotransiti.htm
+    - title: NVIDIA, reinstatement Form 8-K
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm
+    - title: NVIDIA, board reinstatement press release, 23 November (8-K exhibit)
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nov23pressrelease.htm
+- id: taiwan
+  question: What if something happens to Taiwan or TSMC?
+  ask:
+    - taiwan
+    - depend on tsmc
+    - reliance on tsmc
+    - tsmc risk
+  slide:
+    layout: statement
+    title: A Taiwan shock would hit every chip maker, and NVIDIA is already building in the US
+    bullets:
+      - Rivals share the same supplier exposure, so a shock would not hand them NVIDIA's lead.
+      - NVIDIA made its first US Blackwell wafer at TSMC Arizona in October 2025, and is funding Amkor packaging in Arizona.
+      - Our DCF does not price a conflict; we would review the small position immediately.
+    sources:
+      - NVIDIA Blog, first US-made Blackwell wafer at TSMC Arizona, October 2025
+      - NVIDIA Newsroom, commitments with supply-chain partners (Amkor packaging)
+      - Team supply-chain research
+    diagram:
+      kind: comparison
+      nodes:
+        - Rivals share the same supplier exposure
+        - first US Blackwell wafer at TSMC Arizona
+  links:
+    - title: NVIDIA, Q3 FY27 supplemental financial information
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm
+    - title: NVIDIA Blog, first US-made Blackwell wafer at TSMC Arizona
+      url: https://blogs.nvidia.com/blog/tsmc-blackwell-manufacturing/
+    - title: NVIDIA Newsroom, commitments with supply-chain partners
+      url: https://nvidianews.nvidia.com/news/nvidia-expands-commitments-with-supply-chain-partners-to-support-ai-infrastructure-buildout
+- id: bubble
+  question: Isn't this an AI bubble?
+  ask:
+    - ai bubble
+    - a bubble
+    - dot com
+    - overvalued
+    - too expensive
+    - bubble burst
+    - bubble pops
+  slide:
+    layout: split
+    title: Even if it pops, NVIDIA is built to survive it
+    bullets:
+      - The dot-com crash wiped out companies built on ideas. The ones selling something people needed survived.
+      - NVIDIA sells both halves of AI, the hardware and the CUDA software developers already build on. When money gets tight, the weakest bets are cut first.
+      - "Our worst case, AI ending for good, values a share at {{model_valuation | Value per share | If AI ended for good}} and costs the portfolio only {{model_downside | Cost to the portfolio | If AI ended for good}}."
+    chart:
+      type: bar
+      datasetKey: model_valuation
+      series:
+        - Value per share
+      highlight: If AI ended for good
+    sources:
+      - Team DCF model, data/model/NVDA_DCF.xlsx
+      - Team analysis of the dot-com crash (slide cut from the main pitch on 25 Nov)
+- id: discount-rate
+  question: Why that discount rate? Why not Bloomberg's?
+  ask:
+    - discount rate
+    - your wacc
+    - cost of capital
+    - bloomberg wacc
+    - bloomberg rate
+    - why not google finance
+    - fourteen percent
+    - fifteen percent
+    - ten and a half percent
+    - why that rate
+  slide:
+    layout: split
+    title: We test the case at three rates
+    bullets:
+      - "Our base rate is the US chip-industry average: {{model_dcf_inputs | WACC, US semiconductor industry average | value}}."
+      - Higher rates lower the valuation. Our model also uses {{model_dcf_inputs | WACC, Google Finance | value}} and {{model_dcf_inputs | WACC, Bloomberg | value}}.
+      - We judge the position on the range and the downside cases.
+    chart:
+      type: waterfall
+      datasetKey: model_dcf_bridge
+      series:
+        - 10.55%
+      totals:
+        - Enterprise value
+        - Equity value
+      highlight: Equity value
+    sources:
+      - Team DCF model, data/model/NVDA_DCF.xlsx
+      - Damodaran, NYU, January 2026
+      - Google Finance, dated model input
+      - Bloomberg WACC, Q3 2026
+      - NYU Stern, cost of capital by industry
+  links:
+    - title: NYU Stern, cost of capital by industry
+      url: https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/wacc.html
+- id: concentration
+  question: Isn't NVIDIA too dependent on a few big customers?
+  ask:
+    - customer concentration
+    - few customers
+    - dependent on data centers
+    - reliant on data centers
+    - one product
+    - diversified
+    - few hyperscalers
+    - dependent on hyperscalers
+    - reliant on hyperscalers
+    - depends on a few
+    - dependent on a few
+    - handful of customers
+  slide:
+    layout: split
+    title: Demand is spreading beyond the giants
+    bullets:
+      - "Nearly half of revenue, {{nvda_dc_customer_mix | Share of revenue | Beyond the hyperscalers}}, came from outside the hyperscalers last quarter."
+      - "AI clouds, industry and enterprise grew {{nvda_dc_customer_mix | Growth on a year ago | AI clouds, industrial & enterprise}} in a year, faster than the giants' {{nvda_dc_customer_mix | Growth on a year ago | Hyperscalers}}."
+      - Governments and specialist clouds widen it further, such as Isambard-AI in Bristol and Nscale's NVIDIA-powered capacity.
+    chart:
+      type: bar
+      datasetKey: nvda_dc_customer_mix
+      series:
+        - Share of revenue
+      highlight: Beyond the hyperscalers
+    sources:
+      - "Bloomberg FA, Data Center revenue by end user, Q3 FY27 (preliminary)"
+      - NVIDIA, UK infrastructure projects
+  links:
+    - title: NVIDIA, UK infrastructure projects
+      url: https://nvidianews.nvidia.com/news/nvidia-and-united-kingdom-build-nations-ai-infrastructure-and-ecosystem-to-fuel-innovation-economic-growth-and-jobs
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: democrats-datacentres
+  question: What if Democrats push to stop US data-centre construction?
+  ask:
+    - democrats push to stop
+    - democrats want to stop
+    - democrats data centers
+    - democrats data centres
+    - democrats get in power
+    - democrats win
+    - democratic control
+    - data center moratorium
+    - data centre moratorium
+    - stop data centers
+    - stop data centres
+    - congress data centers
+  slide:
+    layout: statement
+    title: "The bills sit in committee, and the bipartisan one asks for reporting, not a halt"
+    bullets:
+      - Moratorium bills were introduced in the Senate in March 2026 and the House in June 2026. Both sit in committee.
+      - A bipartisan Senate bill from September 2026 asks for reporting on power and water, not a halt.
+      - We would watch for cancelled orders before lowering our long-term sales forecast.
+    sources:
+      - US Congress, introduced Senate moratorium bill
+      - US Congress, introduced House moratorium bill
+      - US Congress, introduced bipartisan transparency bill
+    diagram:
+      kind: flow
+      nodes:
+        - Proposed rules
+        - Power, water and permits
+        - Project timing
+        - Chip-order outlook
+  links:
+    - title: S. 4214, AI Data Center Moratorium Act, introduced 25 March 2026
+      url: https://www.govinfo.gov/app/details/BILLS-119s4214is
+    - title: H.R. 9442, AI Data Center Moratorium Act, introduced 24 June 2026
+      url: https://www.govinfo.gov/app/details/BILLS-119hr9442ih
+    - title: S. 5640, Data Center Transparency Act of 2026, introduced 30 September 2026
+      url: https://www.govinfo.gov/app/details/BILLS-119s5640is
+- id: china-export
+  question: What about export controls and China?
+  ask:
+    - export controls
+    - china export
+    - sell to china
+    - china revenue
+    - h20
+    - h200
+    - chinese market
+  slide:
+    layout: statement
+    title: "NVIDIA's guidance already assumes no China data-centre revenue"
+    bullets:
+      - NVIDIA’s latest guidance assumes no data-centre compute revenue from China.
+      - Licensing changes could shift sales or strengthen local alternatives.
+      - We would wait for confirmed licences and shipments before adding revenue.
+    sources:
+      - NVIDIA, Q3 FY27 earnings release
+    diagram:
+      kind: flow
+      nodes:
+        - Export rules
+        - Licences and shipments
+        - China revenue outlook
+  links:
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: customers
+  question: Who are NVIDIA's biggest customers, and what if one stops buying?
+  ask:
+    - biggest customers
+    - largest customers
+    - top customers
+    - hyperscalers
+    - microsoft amazon
+    - one customer stops
+    - customer pulls back
+  slide:
+    layout: split
+    title: "A few direct buyers are large, and demand is spreading beyond them"
+    bullets:
+      - Three direct customers made up {{nvda_customer_concentration | Top three direct customers | Q3 FY27}} of Q3 FY27 sales.
+      - Those are unnamed direct buyers, including possible distributors or integrators.
+      - We monitor cloud spending and orders from independent clouds and governments.
+    chart:
+      type: bar
+      datasetKey: nvda_customer_concentration
+      series:
+        - Largest direct customer
+        - Second direct customer
+        - Third direct customer
+    sources:
+      - NVIDIA, Q3 FY27 supplemental financial information
+      - NVIDIA, UK infrastructure projects
+  links:
+    - title: NVIDIA, Q3 FY27 supplemental financial information
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm
+    - title: NVIDIA, UK infrastructure projects
+      url: https://nvidianews.nvidia.com/news/nvidia-and-united-kingdom-build-nations-ai-infrastructure-and-ecosystem-to-fuel-innovation-economic-growth-and-jobs
+- id: circular
+  question: Isn't this circular, with NVIDIA investing in its own customers?
+  ask:
+    - circular financing
+    - circular
+    - vendor financing
+    - invests in its customers
+    - openai investment
+    - round trip
+    - propping up demand
+    - guarantees
+    - neocloud
+  slide:
+    layout: statement
+    title: "We separate outside-funded orders from NVIDIA-backed ones"
+    bullets:
+      - NVIDIA discloses financing commitments and guarantees.
+      - We would distinguish outside-funded orders from purchases relying on NVIDIA’s backing.
+      - We would cut exposure if financed demand rose while independent orders slowed.
+    sources:
+      - NVIDIA, Q3 FY27 supplemental financial information
+      - NVIDIA, Q3 FY27 earnings release
+    diagram:
+      kind: flow
+      nodes:
+        - NVIDIA financing
+        - Customer builds capacity
+        - Customer buys chips
+        - Check outside funding
+  links:
+    - title: NVIDIA, Q3 FY27 supplemental financial information
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: depreciation
+  question: GPUs wear out quickly. Is the spending sustainable?
+  ask:
+    - gpus wear out
+    - depreciation
+    - useful life
+    - obsolete
+    - short lived chips
+    - how long do gpus last
+    - gpu lifespan
+  slide:
+    layout: statement
+    title: "Older chips keep earning: they still serve useful workloads"
+    bullets:
+      - New chips can improve performance while older chips still serve useful workloads.
+      - If rental prices fall, customers may stretch replacement cycles.
+      - We would watch utilisation and prices before lowering the growth case.
+    diagram:
+      kind: flow
+      nodes:
+        - GPU utilisation
+        - Rental economics
+        - Replacement decisions
+    sources:
+      - Team investment analysis
+      - NVIDIA, Q3 FY27 earnings release
+  links:
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: competition
+  question: Isn't Google, Amazon or Broadcom going to take the business with custom chips?
+  ask:
+    - custom chips
+    - tpu
+    - trainium
+    - google chips
+    - asics
+    - broadcom
+    - losing share
+    - competition
+  slide:
+    layout: statement
+    title: "CUDA and networking make switching hard, even where custom chips fit"
+    bullets:
+      - Large buyers can design chips for recurring workloads.
+      - NVIDIA’s software and networking make switching harder for some users.
+      - We watch market share and margins for signs of lasting pressure.
+    sources:
+      - Team competitive assessment
+      - NVIDIA, Q3 FY27 earnings release
+    diagram:
+      kind: comparison
+      nodes:
+        - Custom chips for repeat workloads
+        - NVIDIA software and networking
+        - Share and margin pressure
+  links:
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: recommendation
+  question: So what are you actually recommending, and what would make you sell?
+  ask:
+    - your recommendation
+    - recommending
+    - would you buy
+    - what would make you sell
+    - price target
+    - how much would you invest
+    - position size
+  slide:
+    layout: split
+    title: "Buy: a three percent position with a small downside"
+    bullets:
+      - Start with a three percent position and review the thesis as evidence changes.
+      - The base case clears the model price at all three rates. The bear case costs the portfolio {{model_downside | Cost to the portfolio | Bear case}}.
+      - We would trim if customer orders weaken or governance risk rises.
+    chart:
+      type: bar
+      datasetKey: model_valuation
+      series:
+        - Value per share
+      highlight: Bear case
+    sources:
+      - Team DCF model, data/model/NVDA_DCF.xlsx
+      - Team portfolio sizing assumptions
+- id: margins
+  question: What happens to NVIDIA's profit margins?
+  ask:
+    - profit margins
+    - gross margin
+    - margin compression
+    - margins fall
+    - pricing power
+    - margins under pressure
+  slide:
+    layout: split
+    title: "Margins remain strong, and our bear case already tests a dip"
+    bullets:
+      - October-quarter gross margin was {{research_q3_call | Gross margin, Q3 FY27 | value}}.
+      - Guidance puts next quarter at {{research_q3_call | Gross margin guide, Q4 FY27, low | value}} to {{research_q3_call | Gross margin guide, Q4 FY27, high | value}}. Guidance can change.
+      - Our bear case tests weaker margins.
+    chart:
+      type: line
+      datasetKey: nvda_margins_annual
+      series:
+        - Gross margin
+      highlight: FY26
+    sources:
+      - Bloomberg FA, 20 November 2026, local terminal exports
+      - Team DCF model, data/model/NVDA_DCF.xlsx
+      - NVIDIA, Q3 FY27 earnings release
+  links:
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: buybacks
+  question: Is NVIDIA just buying back shares because it has nothing better to spend on?
+  ask:
+    - buybacks
+    - buy back
+    - buying back shares
+    - buying back stock
+    - share repurchases
+    - capital allocation
+    - return cash
+    - dividends
+    - what do they do with the cash
+  slide:
+    layout: statement
+    title: Buybacks return cash to shareholders
+    bullets:
+      - NVIDIA returned {{research_q3_call | Cash returned to shareholders, Q3 FY27 | value}} in the October quarter.
+      - Repurchases can destroy value if the company overpays.
+      - We keep the share count flat in our DCF.
+    sources:
+      - Team DCF model, data/model/NVDA_DCF.xlsx
+      - NVIDIA, Q3 FY27 earnings release
+    diagram:
+      kind: flow
+      nodes:
+        - Cash generation
+        - Reinvestment or capital return
+        - Shareholder value
+  links:
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: analyst-targets
+  question: Why should we trust your numbers over Wall Street's?
+  ask:
+    - wall street
+    - the street
+    - analyst targets
+    - analysts say
+    - trust your numbers
+    - trust your model
+    - your model versus analysts
+    - what do analysts think
+  slide:
+    layout: split
+    title: "The value holds above today's price even at a higher discount rate"
+    bullets:
+      - Our base case is {{model_valuation | Value per share | Base case}} using the industry rate.
+      - At the higher Google Finance rate, it is {{model_sensitivity | Terminal growth 3% | 14.45%}}.
+      - We use the range to size the position and check our assumptions.
+    chart:
+      type: bar
+      datasetKey: model_vs_analysts
+      series:
+        - Value per share
+      highlight: Our base case
+    sources:
+      - Google Finance, dated analyst snapshot
+      - Team DCF model, data/model/NVDA_DCF.xlsx
+- id: less-risky
+  question: Is NVIDIA really no riskier than the average chip company?
+  ask:
+    - less risky
+    - riskier than average
+    - no riskier
+    - why is your discount rate lower
+    - discount rate lower than
+    - is nvidia risky
+    - how risky
+  slide:
+    layout: split
+    title: "Strong margins and a small position: we price the risk in"
+    bullets:
+      - Its margins are strong. Concentration and sentiment still matter.
+      - Higher risk calls for a higher discount rate.
+      - We test higher rates and keep the position small.
+    sources:
+      - Bloomberg FA, 20 November 2026, local terminal exports
+      - Team DCF model, data/model/NVDA_DCF.xlsx
+      - NVIDIA, Q3 FY27 supplemental financial information
+    chart:
+      type: bar
+      datasetKey: peers_operating_margin
+      series:
+        - Operating margin
+      highlight: NVIDIA
+  links:
+    - title: NVIDIA, Q3 FY27 supplemental financial information
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm
+- id: live-or-scripted
+  question: Was that really live, or scripted?
+  ask:
+    - was that live
+    - really live
+    - was it scripted
+    - scripted
+    - pre made
+    - pre built
+    - fake
+    - how did you build this
+  slide:
+    layout: statement
+    title: The presentation builds as we speak
+    bullets:
+      - The spoken story and pitch data were prepared and checked in advance.
+      - Speech cues build the slides live.
+      - For Q&A we can show a prepared answer or generate a sourced one for approval.
+    diagram:
+      kind: flow
+      nodes:
+        - Prepared story and data
+        - Live speech cues
+        - Operator-approved Q&A
+    sources:
+      - Team presentation architecture
+- id: ecolab-water
+  question: What is Ecolab doing with NVIDIA on cooling?
+  ask:
+    - ecolab doing with nvidia
+    - ecolab
+    - coolit
+    - cool it systems
+    - closed loop cooling
+    - liquid cooling water
+    - water use in data
+    - data centre water
+    - data center water
+    - water contamination
+    - contaminate water
+    - contaminating water
+    - drinking water
+  slide:
+    layout: statement
+    title: NVIDIA is helping test lower-water cooling
+    bullets:
+      - Ecolab, which bought liquid-cooling maker CoolIT, unveiled an integrated cooling platform at the Supercomputing conference in Chicago this month.
+      - In July, Ecolab said NVIDIA engineers worked with it on coolant qualification and monitoring.
+      - Neither release gives a water-saving figure. We would ask for measured, whole-site results.
+    sources:
+      - Ecolab, CoolIT acquisition closes and NVIDIA collaboration, 2 July 2026
+      - Ecolab, integrated cooling platform unveiled at SC26, 16 November 2026
+    diagram:
+      kind: flow
+      nodes:
+        - Heat at the chip
+        - Recirculating coolant
+        - Heat removal
+        - Measure site water use
+  links:
+    - title: Ecolab, CoolIT acquisition and NVIDIA collaboration
+      url: https://www.ecolab.com/en-us/media-center/news/ecolab-closes-coolit-acquisition-and-expands-ai-cooling-platform
+    - title: Ecolab, cooling platform launch at SC26
+      url: https://en-vn.ecolab.com/news/2026/11/ecolab-unveils-first-of-its-kind-integrated-cooling-platform-to-unlock-the-next-generation-of-ai
+- id: huang-departure
+  question: What if Jensen Huang resigns again?
+  ask:
+    - jensen huang resigns again
+    - jensen resigns again
+    - huang resigns again
+    - jensen leaves again
+    - ceo leaves again
+    - ceo departure again
+    - succession
+    - who would replace jensen
+  slide:
+    layout: statement
+    title: The business has already run without him
+    bullets:
+      - In November, CFO Colette Kress stepped in as interim CEO, and NVIDIA still delivered its quarter above expectations.
+      - A flat structure spreads decisions across dozens of senior leaders, not one person.
+      - What we watch is the yearly chip cadence and large orders, not the headlines.
+    sources:
+      - NVIDIA, CEO transition, 12 November
+      - NVIDIA, Q3 FY27 earnings release, 17 November
+      - NVIDIA, board reinstatement statement
+    diagram:
+      kind: flow
+      nodes:
+        - Interim CEO in place
+        - Quarter delivered
+        - Flat leadership team
+        - Chip cadence continues
+  links:
+    - title: NVIDIA, CEO transition, 12 November
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvidiaannouncesceotransiti.htm
+    - title: NVIDIA, reinstatement Form 8-K
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000090/nvda-20261122.htm
+    - title: NVIDIA, board reinstatement statement
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/default.aspx
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: porter-forces
+  question: How do Porter's Five Forces apply to NVIDIA?
+  ask:
+    - porter five forces apply
+    - porters five forces
+    - porter
+    - five forces
+    - industry structure
+  slide:
+    layout: statement
+    title: NVIDIA has a strong moat with real pressure points
+    bullets:
+      - "Buyers have leverage: three direct customers made up {{nvda_customer_concentration | Top three direct customers | Q3 FY27}} of Q3 FY27 revenue. TSMC controls supply."
+      - Rival accelerators and custom chips are improving. New entrants face CUDA and scale barriers.
+      - We track supply access, large orders and margins to test our thesis.
+    sources:
+      - Team assessment using Porter’s framework
+      - NVIDIA, Q3 FY27 supplemental financial information
+      - NVIDIA, Q3 FY27 earnings release
+      - Harvard Business School, Five Forces
+    diagram:
+      kind: map
+      nodes:
+        - "Suppliers: foundry capacity"
+        - "Buyers: large cloud firms"
+        - "Rivals: competing accelerators"
+        - "Substitutes: custom silicon"
+        - "Entrants: software and scale"
+  links:
+    - title: NVIDIA, Q3 FY27 supplemental financial information
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/supplementalfinancialinfor.htm
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+    - title: Harvard Business School, Five Forces
+      url: https://www.isc.hbs.edu/strategy/business-strategy/Pages/the-five-forces.aspx
+- id: uk-compliance
+  question: Does NVIDIA comply with UK law?
+  ask:
+    - does nvidia comply with uk law
+    - comply with uk laws
+    - uk legal compliance
+    - follow uk law
+    - breaks uk law
+    - british laws
+    - uk law
+  slide:
+    layout: statement
+    title: "NVIDIA publishes its UK compliance statements; which law do you mean?"
+    bullets:
+      - NVIDIA publishes UK supply-chain and tax disclosures.
+      - The CMA’s Arm inquiry ended when the deal was abandoned.
+      - We would match the allegation to the relevant entity and regulator record.
+    sources:
+      - NVIDIA, sustainability disclosures
+      - CMA, NVIDIA and Arm merger inquiry
+    diagram:
+      kind: flow
+      nodes:
+        - Specify the allegation
+        - Identify the entity and law
+        - Check the regulator record
+  links:
+    - title: NVIDIA, sustainability disclosures
+      url: https://www.nvidia.com/en-gb/foundation/archives/
+    - title: CMA, NVIDIA and Arm merger inquiry
+      url: https://www.gov.uk/cma-cases/nvidia-slash-arm-merger-inquiry
+- id: uk-modern-slavery
+  question: What about the UK Modern Slavery Act?
+  ask:
+    - the uk modern slavery act
+    - modern slavery act
+    - forced labour in the uk
+    - forced labor in the uk
+    - slavery statement
+    - supply chain due diligence
+  slide:
+    layout: statement
+    title: NVIDIA publishes a UK supply-chain statement
+    bullets:
+      - The FY26 statement, updated 29 May 2026, is issued for NVIDIA Ltd, NVIDIA Development UK and NVIDIA Belfast.
+      - It describes supplier assessments and on-site third-party audits. Supply-chain risk remains.
+      - We would ask for audit outcomes and evidence that issues were fixed.
+    sources:
+      - NVIDIA, FY26 forced labour statement (UK Modern Slavery Act), 29 May 2026
+      - Home Office, supply-chain transparency
+    diagram:
+      kind: flow
+      nodes:
+        - Named UK entities
+        - Annual statement
+        - Supplier due diligence
+        - Check remediation
+  links:
+    - title: NVIDIA, FY26 forced labour statement (UK Modern Slavery Act), 29 May 2026
+      url: https://www.nvidia.com/content/dam/en-zz/Solutions/about-us/documents/2025-Forced-Labor-Human-Trafficking-and-Child-Labor-Statement.pdf
+    - title: Home Office, supply-chain transparency
+      url: https://www.gov.uk/government/publications/transparency-in-supply-chains-a-practical-guide
+- id: uk-competition
+  question: Did the CMA clear NVIDIA’s Arm deal?
+  ask:
+    - cma clear nvidia arm deal
+    - cma clear
+    - arm deal
+    - arm acquisition
+    - uk competition law
+    - cma arm
+    - competition and markets authority
+  slide:
+    layout: statement
+    title: The Arm transaction was abandoned
+    bullets:
+      - The CMA closed its inquiry after the parties dropped the proposed merger.
+      - The case concerned that transaction. Current conduct needs its own evidence.
+      - We would assess the specific market and practice the board is asking about.
+    sources:
+      - CMA, NVIDIA and Arm merger inquiry
+    diagram:
+      kind: flow
+      nodes:
+        - Competition concerns
+        - CMA investigation
+        - Merger abandoned
+        - Inquiry closed
+  links:
+    - title: CMA, NVIDIA and Arm merger inquiry
+      url: https://www.gov.uk/cma-cases/nvidia-slash-arm-merger-inquiry
+- id: uk-privacy-consumer
+  question: What about UK privacy and consumer protection?
+  ask:
+    - uk privacy and consumer protection
+    - uk privacy
+    - uk gdpr
+    - uk consumer protection
+    - data protection in the uk
+    - uk unfair trading
+  slide:
+    layout: statement
+    title: "NVIDIA publishes its privacy notice; the rules depend on the service"
+    bullets:
+      - NVIDIA publishes a privacy notice. The relevant controller depends on the service.
+      - Consumer rules apply to the trader and the specific practice.
+      - We would check the service, sales terms and regulator record.
+    sources:
+      - NVIDIA privacy notice
+      - ICO, controller obligations
+      - CMA, unfair commercial practices
+    diagram:
+      kind: map
+      nodes:
+        - Service and data controller
+        - Seller and customer terms
+        - Regulator decision
+  links:
+    - title: NVIDIA privacy notice
+      url: https://www.nvidia.com/en-us/about-nvidia/privacy-policy/
+    - title: ICO, controller obligations
+      url: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/controllers-and-processors/controllers-and-processors/what-does-it-mean-if-you-are-a-controller
+    - title: CMA, unfair commercial practices
+      url: https://www.gov.uk/government/publications/unfair-commercial-practices-cma207
+- id: uk-anti-bribery
+  question: What about the UK Bribery Act?
+  ask:
+    - the uk bribery act
+    - uk bribery act
+    - anti bribery laws
+    - uk anti bribery
+    - british corruption law
+  slide:
+    layout: statement
+    title: NVIDIA has a policy that addresses UK bribery rules
+    bullets:
+      - NVIDIA’s global anti-corruption policy, last updated 1 March 2023, names the UK Bribery Act.
+      - A written policy shows the company’s stated procedures.
+      - For a specific incident we would look for enforcement findings and remediation.
+    sources:
+      - NVIDIA anti-corruption policy
+      - Ministry of Justice, Bribery Act guidance
+    diagram:
+      kind: flow
+      nodes:
+        - Company policy
+        - Procedures in practice
+        - Evidence and findings
+  links:
+    - title: NVIDIA anti-corruption policy
+      url: https://www.nvidia.com/content/dam/en-zz/Solutions/about-us/documents/NVIDIA-Anti-Corruption-Policy.pdf
+    - title: Ministry of Justice, Bribery Act guidance
+      url: https://www.gov.uk/government/publications/bribery-act-2010-guidance
+- id: uk-tax
+  question: Does NVIDIA publish a UK tax strategy?
+  ask:
+    - does nvidia publish a uk tax strategy
+    - uk tax strategy
+    - uk corporation tax
+    - tax transparency
+  slide:
+    layout: statement
+    title: NVIDIA publishes a UK tax strategy
+    bullets:
+      - NVIDIA published a UK tax strategy for the year to 25 January 2026, under the Finance Act 2016 rules.
+      - The document sets out its approach to tax risk.
+      - A question about tax paid needs the relevant entity’s accounts and period.
+    sources:
+      - NVIDIA, FY26 UK Public Tax Strategy
+      - HMRC, tax strategy requirements
+    diagram:
+      kind: flow
+      nodes:
+        - Published UK tax strategy
+        - Identify entity and period
+        - Read the accounts
+  links:
+    - title: NVIDIA, FY26 UK Public Tax Strategy
+      url: https://www.nvidia.com/content/dam/en-zz/NVIDIA-UK-Public-Tax-Strategy-FY26.pdf
+    - title: HMRC, tax strategy requirements
+      url: https://www.gov.uk/guidance/large-businesses-publish-your-tax-strategy
+- id: uk-export
+  question: How do UK export controls apply to NVIDIA?
+  ask:
+    - uk export controls apply
+    - uk export controls
+    - british export controls
+    - uk strategic export controls
+    - trade controls in the uk
+  slide:
+    layout: statement
+    title: "UK export rules apply transfer by transfer, and we would check the licence"
+    bullets:
+      - Start with the exporter, item, destination and end user.
+      - UK and US rules can apply to different parts of the same supply chain.
+      - We would check the licence position before drawing a conclusion.
+    sources:
+      - UK Export Control Joint Unit, strategic controls
+      - NVIDIA, Q3 FY27 earnings release
+    diagram:
+      kind: flow
+      nodes:
+        - Identify the item and exporter
+        - Check destination and end user
+        - Confirm licences
+  links:
+    - title: UK Export Control Joint Unit, strategic controls
+      url: https://www.gov.uk/guidance/uk-strategic-export-controls
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: peer-rankings
+  question: How far ahead is NVIDIA in the rankings?
+  ask:
+    - nvidia in the rankings
+    - how far ahead
+    - fortune rankings
+    - peer rankings
+    - workplace rankings
+    - competitors on the lists
+  slide:
+    layout: statement
+    title: "NVIDIA ranks highly on four separate employer and growth lists"
+    bullets:
+      - "Glassdoor Best Places to Work 2026: #{{research_people | Glassdoor Best Places to Work 2026, US rank | value}} in the US. Fortune 100 Best: #{{research_people | Fortune 100 Best Companies to Work For 2026, rank | value}} in 2026."
+      - "TIME sustainable growth 2026: #{{research_people | TIME Sustainable Growth 2026, world rank | value}}. Corporate Knights Global 100: #{{research_people | Corporate Knights Global 100 2026, rank | value}}, its first year on the list."
+      - Each list measures something different. We have not recorded rivals' places, so we make no head-to-head claim.
+    sources:
+      - Glassdoor, Best Places to Work 2026
+      - Great Place To Work and Fortune, 100 Best Companies to Work For 2026
+      - TIME and Statista, World's Best Companies in Sustainable Growth 2026
+      - Corporate Knights, Global 100, 2026
+  links:
+    - title: Fortune, 2026 US Best Companies to Work For
+      url: https://fortune.com/ranking/best-companies/2026/
+    - title: Great Place To Work, list and methodology
+      url: https://www.greatplacetowork.com/best-workplaces/100-best/2026
+- id: target-revision
+  question: Why did your valuation target change since round one?
+  ask:
+    - valuation target change since round one
+    - why did your target change
+    - target move since round one
+    - previous target
+    - round one valuation
+  slide:
+    layout: split
+    title: Most of the change is new inputs, not the discount rate
+    bullets:
+      - "Today's inputs at round one's {{model_target_bridge | Discount rate | Round-one target}} rate add {{model_target_bridge | Value per share | Updated inputs, same rate}} a share."
+      - "Moving to the {{model_target_bridge | Discount rate | Base case today}} industry rate adds {{model_target_bridge | Value per share | Discount rate change}}."
+      - At Bloomberg's rate the base case is still above our reference price.
+    chart:
+      type: waterfall
+      datasetKey: model_target_bridge
+      series:
+        - Value per share
+      totals:
+        - Round-one target
+        - Base case today
+      highlight: Base case today
+    sources:
+      - Team DCF model (data/model/assumptions.json, app/scripts/model.ts)
+      - Team round-one target, as recorded in docs/PROGRESS.md
+      - NVIDIA, Q3 FY27 earnings release
+  links:
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+- id: huang-key-person
+  question: Jensen said he didn't need a successor, then resigned out of nowhere. Isn't NVIDIA a one-man company?
+  ask:
+    - no successor
+    - a successor
+    - succession plan
+    - out of nowhere
+    - one man company
+    - one man show
+    - key person risk
+    - depends on jensen
+    - relies on jensen
+    - jensen credibility
+    - credibility of jensen
+    - cult of personality
+  slide:
+    layout: split
+    title: The market prices the chips and demand, not one person
+    bullets:
+      - "NVIDIA runs flat on purpose: dozens of leaders report to the CEO, so know-how is spread across the team."
+      - "The test already happened: with Huang out, NVIDIA reported {{nvda_revenue_quarterly | Revenue | FY27 Q3}} for the quarter, {{nvda_revenue_surprise | Revenue surprise | FY27 Q3}} above expectations."
+      - "One share class, no controlling owner: the board can replace any CEO."
+    chart:
+      type: line
+      datasetKey: nvda_revenue_quarterly
+      series:
+        - Revenue
+        - Consensus
+      highlight: FY27 Q3
+    sources:
+      - Bloomberg FA, 20 Nov 2026; NVIDIA Q3 FY27 release, 17 Nov 2026
+      - NVIDIA, CEO transition (12 Nov) and reinstatement (23 Nov); team research on bylaws and structure
+  links:
+    - title: NVIDIA, Q3 FY27 earnings release
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx
+    - title: NVIDIA, CEO transition, 12 November
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000082/nvidiaannouncesceotransiti.htm
+    - title: NVIDIA, board reinstatement statement
+      url: https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/default.aspx
+- id: ai-build-out
+  question: How big is the AI build-out compared with past infrastructure booms?
+  ask:
+    - past booms
+    - infrastructure boom
+    - infrastructure booms
+    - railroads
+    - highways
+    - share of gdp
+    - how big is the build out
+  slide:
+    layout: split
+    title: America's great infrastructure booms, as a share of GDP each year
+    bullets:
+      - "Highways took {{research_infra_gdp | Average yearly spend | Highways 1956–73}} a year, fibre {{research_infra_gdp | Average yearly spend | Fibre 1996–2003}} and railroads {{research_infra_gdp | Average yearly spend | Railroads 1870–90}}."
+      - "The AI build-out is projected at {{research_infra_gdp | Average yearly spend | AI 2025–32}}: a projection, set against booms that already happened."
+      - Every one of those booms left lasting infrastructure behind. AI's is being built on NVIDIA chips.
+    chart:
+      type: bar
+      datasetKey: research_infra_gdp
+      series:
+        - Average yearly spend
+      highlight: AI 2025–32
+    sources:
+      - See the research_infra_gdp dataset sources (data/clean)
+- id: fcf-forecast
+  question: What free cash flow do you forecast?
+  ask:
+    - free cash flow forecast
+    - cash flow forecast
+    - forecast free cash flow
+    - how much free cash
+    - fcf
+  slide:
+    layout: split
+    title: "Free cash flow: what NVIDIA made, then our base case"
+    bullets:
+      - "Free cash flow is the cash left after running the business and investing in it. Last year NVIDIA made {{model_fcf_forecast | Actual | FY26}}."
+      - "On consensus revenue, our base case reaches {{model_fcf_forecast | Base-case forecast | FY32}} by FY32."
+      - "Revenue is the analyst consensus; the margin is NVIDIA's own FY24 to FY26 average."
+    chart:
+      type: stackedBar
+      datasetKey: model_fcf_forecast
+      series:
+        - Actual
+        - Base-case forecast
+      range: [FY22, FY32]
+      highlight: FY26
+    sources:
+      - Team valuation model on Bloomberg FA and consensus data
+- id: dcf-drivers
+  question: What drives your valuation?
+  ask:
+    - drives your valuation
+    - valuation drivers
+    - key assumptions
+    - base case assumptions
+    - revenue growth assumption
+    - what margin do you assume
+  slide:
+    layout: statement
+    title: Our base case in three numbers
+    bullets:
+      - "The forecast runs from FY28 to FY32."
+      - "Revenue grows {{model_dcf_summary | Revenue CAGR, FY27–32 | value}} a year, compounded, from FY27 to FY32."
+      - "From each dollar of sales: {{model_dcf_summary | EBIT margin, FY26 | value}} operating profit (EBIT) in FY26, and {{model_dcf_summary | Free-cash-flow margin | value}} kept as cash."
+    sources:
+      - Team valuation model (data/model/assumptions.json) on Bloomberg FA and consensus data
+- id: dcf-bridge
+  question: How do you get from cash flow to a share price?
+  ask:
+    - cash flow to a share price
+    - enterprise value
+    - equity value
+    - terminal value
+    - net debt
+    - net cash
+    - diluted shares
+  slide:
+    layout: statement
+    title: "From cash flow to value per share, at {{model_dcf_inputs | WACC, US semiconductor industry average | value}}"
+    bullets:
+      - "Five years of cash, in today's money: {{model_dcf_summary | PV of FCFs | value}}. Everything after FY32: {{model_dcf_summary | PV of terminal value | value}}, or {{model_dcf_summary | Terminal value share of EV | value}} of the total."
+      - "Enterprise value {{model_dcf_summary | Enterprise value | value}}. No net debt: {{model_dcf_inputs | Net cash | value}} of net cash is added, for {{model_dcf_summary | Equity value | value}} of equity."
+      - "÷ {{model_dcf_inputs | Diluted shares | value}} diluted shares = {{model_dcf_summary | Implied share price | value}} a share, against {{model_dcf_summary | Share price | value}} today."
+    sources:
+      - Team valuation model (data/model/assumptions.json) on Bloomberg FA, DES and consensus data
+- id: ai-race
+  question: Is the AI race worth it?
+  ask:
+    - space race
+    - ai race
+    - arms race
+    - race worth it
+    - leave behind
+  slide:
+    layout: statement
+    title: A race can change the world
+    bullets:
+      - The space race began with Sputnik in 1957 and landed people on the Moon in 1969.
+      - "Its by-product we still use every day: Earth-observation satellites that track our climate and forests."
+      - AI is a race now too. It is already leaving tools behind, from protein design to crops sprayed only where weeds grow.
+    sources:
+      - NASA, The Dawn of the Space Age; NASA, Apollo 11; NASA Earth Observatory, Space-based Observations of the Earth
+    diagram:
+      kind: flow
+      nodes:
+        - "1957: Sputnik"
+        - "1969: Moon landing"
+        - "By-product: Earth observation"
+        - "AI race: what will it leave?"
+- id: open-models
+  question: Who else does NVIDIA back besides the AI giants?
+  ask:
+    - open models
+    - open source models
+    - hugging face
+    - mistral
+    - smaller ai companies
+    - ai startups
+    - who else does nvidia back
+    - competition is capitalism
+  slide:
+    layout: statement
+    title: NVIDIA is funding competition to the AI giants
+    bullets:
+      - "Sharing open models: Hugging Face, which NVIDIA agreed to buy in September 2026, pending approval."
+      - "Building them: Mistral, Black Forest Labs and AI21 Labs. Running them: Fireworks AI, Together AI and Replicate."
+      - More choice keeps the giants' prices and lock-in in check, and whichever model wins still needs chips. Competition is capitalism.
+    sources:
+      - NVIDIA blog, 3 Sep 2026 (Hugging Face, pending approval)
+      - "Funding announcements: Mistral 2024, AI21 Labs 2023, Black Forest Labs 2025, Fireworks AI 2024, Replicate 2023, Together AI (Reuters) 2024"
+    diagram:
+      kind: flow
+      nodes:
+        - Share open models
+        - Build them
+        - Run them
+        - More choice, more chips

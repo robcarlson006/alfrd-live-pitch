@@ -1,0 +1,24 @@
+{
+  "key": "peers_emissions_intensity",
+  "title": "Carbon per $1m of sales, from each company's own buildings and power (Scope 1 + 2)",
+  "unit": "tonnes CO2",
+  "source": "Bloomberg FA (ESG Environmental, Adj Highlights), latest fiscal year: NVIDIA FY26, others FY25",
+  "asOf": "2026-11-20",
+  "placeholder": false,
+  "x": [
+    "NVIDIA",
+    "AMD",
+    "Intel",
+    "Broadcom",
+    "TSMC"
+  ],
+  "series": {
+    "Emissions intensity": [
+      0.048,
+      1.241,
+      25.032,
+      2.82,
+      108.743
+    ]
+  }
+}

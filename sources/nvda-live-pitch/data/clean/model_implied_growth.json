@@ -1,0 +1,18 @@
+{
+  "key": "model_implied_growth",
+  "title": "Yearly revenue growth FY28–FY32",
+  "unit": "%",
+  "source": "Team valuation model (data/model/assumptions.json) on Bloomberg FA, DES and consensus data. Reverse DCF at $152.85",
+  "asOf": "2026-11-24",
+  "placeholder": false,
+  "x": [
+    "Priced in today",
+    "Base case (consensus, then slowing)"
+  ],
+  "series": {
+    "Growth per year": [
+      11.56,
+      35.55
+    ]
+  }
+}

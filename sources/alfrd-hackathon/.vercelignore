@@ -1,0 +1,17 @@
+demo/
+ios/
+docs/
+.worktrees/
+tests/
+.local/
+.env
+.pytest_cache/
+.git/
+frontend/node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+.codex/
+.devin/
+.memory/

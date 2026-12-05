@@ -1,0 +1,52 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS & Editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+.next/
+dist/
+build/
+.turbo/
+
+# Databases & Local State
+*.db
+*.sqlite
+*.sqlite3
+.worktrees/
+.local/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Stress loop state (worktree, venv, logs)
+.stress/
+
+# Demo pipeline build & output artifacts
+demo/build/
+demo/out/
+demo/remotion/node_modules/
+
+# Xcode / iOS
+DerivedData/
+xcuserdata/
+.vercel
