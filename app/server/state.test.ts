@@ -190,12 +190,75 @@ test('demo mode pauses speech cues, keeps manual navigation and ignores the trai
   assert.equal(run(demo, { type: 'backup', on: true }).demoMode, false);
 });
 
-test('a live-demo slide suppresses speech cues without a mode toggle', () => {
+test('a live-demo slide keeps speech cues active without a mode toggle', () => {
   const demo = { ...spine[1], id: 'live-demo' };
   const context = { ...ctx, spine: [spine[0], demo, ...spine.slice(2)] };
   const start = runWith(context, emptyState(), { type: 'goto', index: 1 });
-  assert.equal(runWith(context, start, say('HMRC exact penny match')).live?.id, demo.id);
+  assert.equal(runWith(context, start, say('HMRC exact penny match')).live?.id, calibration.id);
   assert.equal(runWith(context, start, { type: 'next' }).live?.id, calibration.id);
+});
+
+test('the built-in CloseOS walkthrough dispatches entry commands and the two PQC beats in order', () => {
+  const commands = (state: ShowState) => state.demoDispatches?.flatMap((batch) => batch.commands.map(({ command }) => command)) ?? [];
+  const action = (action: string, fields = {}) => ({ type: 'CLOSEOS_DEMO_ACTION', action, ...fields });
+  for (const [id, expected] of [
+    ['q2-calibration', [action('navigate', { tab: 'close' }), action('show_calibration', { open: true })]],
+    ['q3-reconciliation', [action('show_calibration', { open: false }), action('select_vat_box', { box: 5 })]],
+    ['this-week-chase', [action('navigate', { tab: 'close' }), action('ingest_this_week')]],
+    ['trust-shield', [action('navigate', { tab: 'shield' })]],
+    ['pocket-fd', [action('navigate', { tab: 'advise' })]],
+    ['practice-triage', [action('navigate', { tab: 'practice' })]],
+  ] as const) {
+    assert.deepEqual(commands(go(id)), expected, id);
+  }
+
+  const pqc = SpineSchema.parse({
+    id: 'pqc-seal', title: 'Audit trail', layout: 'statement', cues: ['audit trail'],
+    bullets: ['Hash chain', 'Partner signs', 'One penny'],
+    elementCues: [['hash chain'], ['partner signs'], ['one penny']],
+  });
+  const context = { ...ctx, spine: [pqc] };
+  const entry = runWith(context, emptyState(), say('audit trail'));
+  const audit = action('navigate', { tab: 'audit' });
+  const verify = action('verify_pqc');
+  const tamper = action('tamper_test');
+  assert.deepEqual(commands(entry), [audit]);
+  const beatOne = runWith(context, entry, { type: 'next' });
+  assert.deepEqual(commands(beatOne), [audit]);
+  const beatTwo = runWith(context, beatOne, { type: 'next' });
+  assert.deepEqual(commands(beatTwo), [audit, verify]);
+  assert.deepEqual(commands(runWith(context, beatTwo, { type: 'next' })), [audit, verify, tamper]);
+  assert.deepEqual(commands(runWith(context, entry, say('one penny'))), [audit, verify, tamper]);
+  assert.deepEqual(commands(runWith(context, emptyState(), say('audit trail, hash chain, partner signs, one penny'))), [audit, verify, tamper]);
+  assert.deepEqual(commands(runWith(context, beatOne, { type: 'demoMode', on: true }, say('one penny'))), [audit]);
+});
+
+test('spine metadata can assign actions to a spoken beat and operator ACKs match their request', () => {
+  const custom = SpineSchema.parse({
+    ...spine[1], demoActions: [{ beat: 1, action: 'navigate', tab: 'shield' }],
+    bullets: ['Check evidence'], steps: [{ bullet: 0 }], elementCues: [['check evidence']],
+  });
+  const invalid = { ...custom, demoActions: [{ beat: 1, action: 'select_vat_box', box: 10 }] };
+  assert.equal(SpineSchema.safeParse(invalid).success, false);
+  const context = { ...ctx, spine: [custom] };
+  const entry = runWith(context, emptyState(), { type: 'next' });
+  assert.equal(entry.demoDispatches, undefined);
+  const built = runWith(context, entry, say('check evidence'));
+  assert.deepEqual(built.demoDispatches?.[0].commands[0].command, { type: 'CLOSEOS_DEMO_ACTION', action: 'navigate', tab: 'shield' });
+
+  const command = { type: 'CLOSEOS_DEMO_ACTION', action: 'reset_demo' };
+  const manual = run(built, { type: 'demoActions', commands: [command] });
+  assert.ok(manual.demoPreview);
+  assert.equal(manual.demoMode, undefined);
+  assert.equal(manual.autoCue, true);
+  const { requestId } = manual.demoDispatches!.at(-1)!.commands[0];
+  const ack = { type: 'CLOSEOS_DEMO_ACK', action: 'reset_demo', requestId, ok: true };
+  assert.equal(run(manual, { ...ack, requestId: 'unknown' }), manual);
+  assert.equal(run(manual, { ...ack, action: 'verify_pqc' }), manual);
+  const acknowledged = run(manual, ack);
+  assert.deepEqual(acknowledged.demoDispatches!.at(-1)!.commands[0].ack, ack);
+  assert.equal(run(acknowledged, ack), acknowledged);
+  assert.equal(run(acknowledged, { type: 'clear' }).demoDispatches, undefined);
 });
 
 test('rehearsal records cue latency and ignores receipt timestamps outside the valid window', () => {

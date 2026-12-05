@@ -7,7 +7,7 @@ import { sceneFor } from './scenes/index.tsx';
 import { SceneGallery, galleryRequested } from './scenes/Gallery.tsx';
 import { BUILD, BUILD_KEY, val } from './scenes/closeos-data.ts';
 import { LiveFrame } from './scenes/LiveDemo.tsx';
-import { lookup, resolveText, slideSources, stepsOf, zoomAt, type Dataset, type Slide } from '../shared/schema.ts';
+import { hasScriptedDemo, isDemoMode, lookup, resolveText, slideSources, stepsOf, zoomAt, type Dataset, type Slide } from '../shared/schema.ts';
 import { Chart, DataTable } from './Chart.tsx';
 import { CoreArray } from './CoreArray.tsx';
 import { useDatasets, useNavKeys, useShow } from './useShow.ts';
@@ -69,14 +69,15 @@ function LiveStage() {
   const { state, send, spine } = useShow();
   useNextVisual(state, spine); // warms the next slide's video or backup page
   const [forcedOff] = useState(urlMotionOff);
-  const motion = !forcedOff && state?.motion !== false;
+  const [closeOsReady, setCloseOsReady] = useState(false);
+  const motion = !forcedOff && state?.motion !== false && !state?.backup;
   const datasets = useDatasets();
   useNavKeys(send, state);
   const slide = state?.live ?? null;
   // The DCF run, or a slide called up in Q&A: everything appears at once, with short animations.
   const quick = !!slide?.quick || !!state?.instant;
-  // Optional show-state flag (set by the operator lane); absent → never shown.
-  const demo = !!(state as { demoMode?: boolean } | null)?.demoMode;
+  const demo = !state?.backup && Boolean(isDemoMode(state) || state?.demoPreview || slide?.id === 'live-demo'
+    || (closeOsReady && slide && hasScriptedDemo(slide)));
 
   // Section opener: decided once per slide change, and only moving forward into a section's first slide.
   const lastIndex = useRef(-1);
@@ -111,18 +112,15 @@ function LiveStage() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  if (state?.backup) {
-    const page = String(Math.max(1, state.index + 1)).padStart(2, '0');
-    return <div className="stage no-motion" style={{ background: '#000' }}><img src={`/fallback/slide-${page}.jpg`} alt={slide?.title ?? 'Static backup'} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} /></div>;
-  }
+  const page = String(Math.max(1, (state?.index ?? 0) + 1)).padStart(2, '0');
 
-  return (
-    <div className={`stage${motion ? ' motion' : ' no-motion'}${quick ? ' quick' : ''}${slide?.effect === 'dark' && (state?.reveal ?? 0) > 1 ? ' fx-dark' : ''}`}>
+  const deck = (
+    <>
       <CoreArray buildKey={carding ? -1 : state?.liveSince ?? 0} glyph={glyph} compact={!!slide?.bullets.length || !!slide?.groups} effect={slide?.effect === 'dark' || (slide && sceneFor(slide.id)) ? undefined : slide?.effect} reveal={state?.reveal ?? 0} />
       {/* Slide to slide: the old slide flies past the camera, then the new one settles in from just behind it.
           "wait" keeps the two from overlapping (two sets of text on screen at once read as a glitch). */}
       <AnimatePresence initial={false} mode="wait">
-        {slide && (
+        {slide && slide.id !== 'live-demo' && (
           <m.div
             key={carding ? `card-${state!.liveSince}` : state!.liveSince}
             className="slide-shell"
@@ -137,21 +135,15 @@ function LiveStage() {
       {/* Carried over across a run of slides, so it lives outside the slide shell and never fades between them. */}
       <AnimatePresence>{chapter && <ChapterRail key={chapter.key} labels={chapter.labels} active={chapter.active} motion={motion} />}</AnimatePresence>
       {!carding && <StatusPill online={!!state} datasets={datasets} />}
-      {/* demoMode: the operator pops the live CloseOS app over whatever slide is up. The flag is read from show state when
-          the backend sends it (state.demoMode), so this needs no change on the stage to switch on. */}
-      <AnimatePresence>
-        {demo && (
-          <m.div
-            key="demo"
-            className="demo-overlay"
-            initial={motion ? { opacity: 0, scale: 0.92, filter: 'blur(8px)' } : false}
-            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: motion ? 0.7 : 0, ease: [0.16, 1, 0.3, 1] } }}
-            exit={{ opacity: 0, scale: motion ? 0.96 : 1, transition: { duration: motion ? 0.35 : 0, ease: [0.7, 0, 0.84, 0] } }}
-          >
-            <LiveFrame />
-          </m.div>
-        )}
-      </AnimatePresence>
+    </>
+  );
+
+  return (
+    <div className={`stage${motion ? ' motion' : ' no-motion'}${quick ? ' quick' : ''}${slide?.effect === 'dark' && (state?.reveal ?? 0) > 1 ? ' fx-dark' : ''}`}>
+      {state?.backup ? <img src={`/fallback/slide-${page}.jpg`} alt={slide?.title ?? 'Static backup'} className="stage-backup-page" /> : deck}
+      <div className="demo-overlay" data-active={demo} inert={!demo} aria-hidden={!demo}>
+        <LiveFrame active={demo} onReady={setCloseOsReady} state={state} send={send} />
+      </div>
     </div>
   );
 }
