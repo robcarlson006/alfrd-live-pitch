@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { isDemoMode, PITCH_TARGET_SECONDS, resolveText, type AiInfo, type ClientMsg, type ShowState, type SpineSlide } from '../shared/schema.ts';
+import { isDemoMode, PITCH_TARGET_SECONDS, resolveText, type AiInfo, type ClientMsg, type Rehearsal, type ShowState, type SpineSlide } from '../shared/schema.ts';
 import { cueMarks, type CueMark } from '../shared/cueMarks.ts';
 import { useDatasets, useNavKeys, useShow } from './useShow.ts';
 
 // Up/Down/Space scroll the script. Left/Right and the clicker's PageUp/PageDown are left to move the slides.
 const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'Home', 'End', ' ']);
-const SPEAKER_FILTERS = ['All', 'Panshul', 'Gabriel', 'Clinton', 'Rob'] as const;
+const SPEAKERS = ['Panshul', 'Gabriel', 'Clinton', 'Rob'] as const;
+const SPEAKER_FILTERS = ['All', ...SPEAKERS] as const;
 type SpeakerFilter = (typeof SPEAKER_FILTERS)[number];
 
 const speakerKey = (name?: string) => name?.trim().toLowerCase().split(/\s+/)[0];
@@ -25,12 +26,19 @@ export function isQaPaused(state: ShowState | null, ai: AiInfo | null) {
     || ai?.busy === 'answer' || ai?.busy === 'research';
 }
 
-function Pacing({ startedAt, connected, readOnly, send }: {
-  startedAt: number | null;
+const formatClock = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+function Pacing({ rehearsal, spine, skipped, activeSpeaker, connected, readOnly, send }: {
+  rehearsal: Rehearsal | null;
+  spine: SpineSlide[];
+  skipped: string[];
+  activeSpeaker?: string;
   connected: boolean;
   readOnly: boolean;
   send: (m: ClientMsg) => void;
 }) {
+  const startedAt = rehearsal?.startedAt ?? null;
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (startedAt === null) return;
@@ -41,12 +49,28 @@ function Pacing({ startedAt, connected, readOnly, send }: {
 
   const elapsed = startedAt === null ? 0 : Math.max(0, (now - startedAt) / 1000);
   const remaining = Math.max(0, PITCH_TARGET_SECONDS - Math.floor(elapsed));
-  const clock = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+  const expiring = startedAt !== null && remaining <= 30;
+  const slides = new Map(spine.map((slide) => [slide.id, speakerKey(slide.speaker)]));
+  const words = SPEAKERS.map((speaker) => spine.reduce((sum, slide) => {
+    if (speakerKey(slide.speaker) !== speakerKey(speaker) || skipped.includes(slide.id)) return sum;
+    return sum + (slide.say?.match(/\S+/g)?.length ?? 0);
+  }, 0));
+  const totalWords = words.reduce((sum, count) => sum + count, 0);
+  const spent = new Map<string, number>();
+  if (rehearsal) {
+    const end = Math.min(now, rehearsal.startedAt + PITCH_TARGET_SECONDS * 1000);
+    rehearsal.entries.forEach(({ id, at }, index, entries) => {
+      const speaker = slides.get(id);
+      if (!speaker) return;
+      const duration = Math.max(0, Math.min(end, entries[index + 1]?.at ?? end) - at);
+      spent.set(speaker, (spent.get(speaker) ?? 0) + duration);
+    });
+  }
   return (
     <div className="tp-pacing">
-      <div className="tp-time" data-expiring={startedAt !== null && remaining <= 20}>
-        <time dateTime={`PT${remaining}S`}>{clock}</time>
-        <span>{remaining === 0 ? 'Time up' : 'Pitch time left'}</span>
+      <div className="tp-time" data-expiring={expiring}>
+        <time dateTime={`PT${remaining}S`}>{formatClock(remaining)}</time>
+        <span>{remaining === 0 ? 'Time up' : expiring ? 'Final 30 seconds' : 'Pitch time left'}</span>
       </div>
       <progress aria-label="Pitch time elapsed" value={Math.min(elapsed, PITCH_TARGET_SECONDS)} max={PITCH_TARGET_SECONDS} />
       {!readOnly && (
@@ -54,6 +78,20 @@ function Pacing({ startedAt, connected, readOnly, send }: {
           {startedAt === null ? 'Start pitch clock' : 'Stop & save run'}
         </button>
       )}
+      <div className="tp-speaker-pacing" role="group" aria-label="Speaker time used and planned">
+        {SPEAKERS.map((speaker, index) => {
+          const key = speakerKey(speaker)!;
+          const wordsBefore = words.slice(0, index).reduce((sum, count) => sum + count, 0);
+          const budget = totalWords ? Math.round((wordsBefore + words[index]) / totalWords * PITCH_TARGET_SECONDS)
+            - Math.round(wordsBefore / totalWords * PITCH_TARGET_SECONDS) : 0;
+          const used = Math.floor((spent.get(key) ?? 0) / 1000);
+          const active = key === activeSpeaker;
+          return <div key={speaker} data-speaker={key} data-speaking={active} data-over={used > budget}>
+            <span>{speaker}{active && <strong className="sr-only"> speaking</strong>}</span>
+            <span aria-label={`${formatClock(used)} used of ${formatClock(budget)} planned`}>{formatClock(used)} / {formatClock(budget)}</span>
+          </div>;
+        })}
+      </div>
     </div>
   );
 }
@@ -116,7 +154,7 @@ function scrollToBeat(area: HTMLDivElement, target: HTMLElement | null, animate:
  * manual control: click any slide's script to jump there, or use ←/→ (or the clicker) when a cue isn't heard.
  * Cue listening carries on whatever is pressed. Full screen puts it on the presenter's laptop, big.
  */
-export function Teleprompter({ spine, index, reveal, onScript, skipped, paused, cueActive, startedAt, connected, demoMode = false, readOnly = false, standalone = false, resolve, send }: {
+export function Teleprompter({ spine, index, reveal, onScript, skipped, paused, cueActive, rehearsal, connected, demoMode = false, readOnly = false, standalone = false, resolve, send }: {
   spine: SpineSlide[];
   index: number;
   reveal: number; // elements built on the live slide
@@ -124,7 +162,7 @@ export function Teleprompter({ spine, index, reveal, onScript, skipped, paused, 
   skipped: string[];
   paused: boolean;
   cueActive: boolean;
-  startedAt: number | null;
+  rehearsal: Rehearsal | null;
   connected: boolean;
   demoMode?: boolean;
   readOnly?: boolean;
@@ -225,7 +263,8 @@ export function Teleprompter({ spine, index, reveal, onScript, skipped, paused, 
           <button type="button" onKeyDown={noSpace} onClick={toggleFull}>{full ? 'Exit full screen' : 'Full screen'}</button>
         </div>
       </header>
-      <Pacing startedAt={startedAt} connected={connected} readOnly={readOnly} send={send} />
+      <Pacing rehearsal={rehearsal} spine={spine} skipped={skipped} activeSpeaker={onScript && !paused ? speakerKey(current?.speaker) : undefined}
+        connected={connected} readOnly={readOnly} send={send} />
       <div className="tp-people">
         <div className="tp-filter" role="group" aria-label="Highlight My Lines">
           <span>Highlight My Lines</span>
@@ -240,7 +279,7 @@ export function Teleprompter({ spine, index, reveal, onScript, skipped, paused, 
           <span>UP NEXT:</span><span className="tp-speaker" data-speaker={speakerKey(handoff)}>{handoff}</span>
         </div>}
       </div>
-      {demoMode && <div className="tp-demo-banner" role="status">LIVE DEMO IN PROGRESS</div>}
+      {demoMode && <div className="tp-demo-banner" role="status">FREE-DRIVE DEMO MODE</div>}
       <div
         className="teleprompter-scroll"
         ref={viewport}
@@ -306,7 +345,7 @@ export function TeleprompterRoute() {
         onScript={Boolean(state?.live && state.live.id === spine[index]?.id)}
         skipped={state?.skipped ?? []} paused={isQaPaused(state, ai)}
         cueActive={Boolean(state?.autoCue && !state.backup)} demoMode={isDemoMode(state)}
-        startedAt={state?.rehearsal?.startedAt ?? null} connected={connected}
+        rehearsal={state?.rehearsal ?? null} connected={connected}
         resolve={resolve} send={send}
       />
     </main>

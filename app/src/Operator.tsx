@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { judgeAnswers, JUDGE_TOPICS } from '../shared/judges.ts';
-import { elementCount, isDemoMode, isUnverified, resolveText, type ShowState, type SpineSlide } from '../shared/schema.ts';
+import { CLOSEOS_DEMO_TRIGGERS, elementCount, isDemoMode, isUnverified, resolveText, type ShowState, type SpineSlide } from '../shared/schema.ts';
 import { LivePanel } from './LivePanel.tsx';
 import { ChartLibrary } from './ChartLibrary.tsx';
 import { isQaPaused, Teleprompter, TeleprompterRoute } from './Teleprompter.tsx';
@@ -149,6 +149,14 @@ function ControlDesk() {
   const qaPaused = isQaPaused(state, ai);
   const demoMode = isDemoMode(state);
   const ready = connected && Boolean(state);
+  const latestDemo = state?.demoDispatches?.at(-1);
+  const demoFailure = latestDemo?.commands.find(({ ack }) => ack?.ok === false)?.ack;
+  const demoDone = latestDemo?.commands.every(({ ack }) => ack?.ok);
+  const demoStatus = !connected ? 'Server offline'
+    : !latestDemo ? 'Ready'
+    : demoFailure ? demoFailure.error || `Failed to run ${demoFailure.action.replaceAll('_', ' ')}`
+    : demoDone ? 'Acknowledged'
+    : 'Waiting for CloseOS';
 
   return (
     <div className="operator">
@@ -163,9 +171,9 @@ function ControlDesk() {
           onClick={() => send({ type: 'autoCue', on: !state?.autoCue })}>
           {state?.autoCue ? 'Pause listening' : 'Resume listening'}
         </button>
-        <button type="button" disabled={!ready || state?.live?.id === 'live-demo'} aria-pressed={demoMode}
-          onClick={() => send({ type: 'demoMode', on: !state?.demoMode })}>
-          {demoMode ? 'End live demo' : 'Start live demo'}
+        <button type="button" disabled={!ready || state?.backup} aria-pressed={demoMode}
+          onClick={() => send({ type: 'demoMode', on: !demoMode })}>
+          Free-Drive Demo Mode
         </button>
         <a className="pill link" href="/stage" target="_blank" rel="noreferrer">Open stage</a>
         <a className="pill link" href="/teleprompter" target="_blank" rel="noreferrer">Open teleprompter</a>
@@ -213,6 +221,20 @@ function ControlDesk() {
           <button disabled={!ready} onClick={() => send({ type: 'clear' })}>Standby</button>
           <button disabled={!ready} className={state?.backup ? 'primary' : 'danger'} onClick={() => send({ type: 'backup', on: !state?.backup })}>{state?.backup ? 'Resume live deck' : 'Panic fallback (B)'}</button>
           <div className="op-meta">→ or Space for next. ← for back.</div>
+        </div>
+      </section>
+
+      <section className="op-judge op-autopilot" aria-label="CloseOS Autopilot">
+        <div className="op-judge-talk">
+          <strong className="op-judge-label">CloseOS Autopilot</strong>
+          <span className={`pill ${demoFailure || !connected ? 'bad' : demoDone ? 'ok' : ''}`} role="status"
+            aria-label={`CloseOS demo acknowledgement: ${demoStatus}`}>{demoStatus}</span>
+        </div>
+        <div className="op-judge-buttons">
+          {CLOSEOS_DEMO_TRIGGERS.map(({ label, commands }) => (
+            <button type="button" key={label} disabled={!ready || state?.backup}
+              onClick={() => send({ type: 'demoActions', commands })}>{label}</button>
+          ))}
         </div>
       </section>
 
@@ -310,7 +332,7 @@ function ControlDesk() {
       </div>
       <Teleprompter spine={spine} index={state?.index ?? -1} reveal={state?.reveal ?? 0} onScript={Boolean(onScript)}
         skipped={skipped} paused={qaPaused} cueActive={Boolean(state?.autoCue && !state.backup)} demoMode={demoMode}
-        startedAt={state?.rehearsal?.startedAt ?? null} connected={ready} resolve={text} send={send} />
+        rehearsal={state?.rehearsal ?? null} connected={ready} resolve={text} send={send} />
       </div>
     </div>
   );

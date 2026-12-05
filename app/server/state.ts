@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
-import { ClientMsg, CloseOsHealth, Dataset, PITCH_TARGET_SECONDS, elementCount, isDemoMode, lookup, resolveText, slideTexts, SpineSlide, tokenRefs, type CloseOsLiveStatus, type Draft, type Rehearsal, type RunEntry, type ShowState, type Slide, type Step } from '../shared/schema.ts';
+import { ClientMsg, CloseOsHealth, Dataset, PITCH_TARGET_SECONDS, demoActionsBetween, elementCount, isDemoMode, lookup, resolveText, slideTexts, SpineSlide, tokenRefs, type CloseOsDemoCommand, type CloseOsLiveStatus, type Draft, type Rehearsal, type RunEntry, type ShowState, type Slide, type Step } from '../shared/schema.ts';
 import { judgeAnswers } from '../shared/judges.ts';
 import { findCue, findInterimCue, words, type Candidate } from './cues.ts';
 
@@ -181,7 +181,7 @@ export function emptyState(): ShowState {
 
 export function loadState(): ShowState {
   try {
-    return { ...emptyState(), ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')), mode: 'script', question: '', questionTail: '', heard: '', consumed: 0, stray: '', drafts: [] };
+    return { ...emptyState(), ...JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')), mode: 'script', question: '', questionTail: '', heard: '', consumed: 0, stray: '', drafts: [], demoDispatches: undefined, demoPreview: false };
   } catch {
     return emptyState();
   }
@@ -189,7 +189,7 @@ export function loadState(): ShowState {
 
 export function saveState(s: ShowState) {
   // write-then-rename so a crash mid-write never leaves a corrupt state file
-  fs.writeFileSync(STATE_FILE + '.tmp', JSON.stringify(s));
+  fs.writeFileSync(STATE_FILE + '.tmp', JSON.stringify({ ...s, demoDispatches: undefined, demoPreview: undefined }));
   fs.renameSync(STATE_FILE + '.tmp', STATE_FILE);
 }
 
@@ -212,7 +212,7 @@ function resume(state: ShowState, spine: SpineSlide[]): ShowState {
   if (!isCovered(state)) return state;
   const s = spine[state.index];
   if (!s) return { ...state, index: -1, live: null, reveal: 0, liveSince: Date.now(), heard: '', stray: '' };
-  return { ...show(state, s, state.index), reveal: Math.max(1, Math.min(state.under, elementCount(s))) };
+  return show(state, s, state.index, Math.max(1, Math.min(state.under, elementCount(s))));
 }
 
 /** Hold the finished slide in the approval queue. */
@@ -248,16 +248,33 @@ function revealFrom(slide: SpineSlide | Slide, from: number): number {
   return r;
 }
 
-function show(state: ShowState, slide: Slide, index: number): ShowState {
+function dispatchDemo(state: ShowState, commands: CloseOsDemoCommand[], manual = false): ShowState {
+  if (!commands.length) return state;
+  const id = crypto.randomUUID();
+  const dispatch = {
+    id, liveSince: state.liveSince, manual,
+    commands: commands.map((command, index) => ({ command, requestId: `${id}:${index}` })),
+  };
+  // State snapshots can coalesce in the browser. Keep recent batches so each crossed beat gets delivered.
+  return { ...state, demoDispatches: [...(state.demoDispatches ?? []), dispatch].slice(-64) };
+}
+
+function scriptedDemo(state: ShowState, before: number): ShowState {
+  if (state.backup || isDemoMode(state) || !state.live || state.live.answer) return state;
+  return dispatchDemo(state, demoActionsBetween(state.live, before, state.reveal));
+}
+
+function show(state: ShowState, slide: Slide, index: number, reveal = slide.quick ? elementCount(slide) : revealFrom(slide, 0), instant = false): ShowState {
   // liveSince always moves on, even within the same millisecond, so the stage rebuilds and the log sees every change.
   // A quick slide (the DCF run) arrives fully built, so its numbers are on screen at once.
-  return { ...state, index, live: slide, reveal: slide.quick ? elementCount(slide) : revealFrom(slide, 0), instant: false, liveSince: Math.max(Date.now(), state.liveSince + 1), history: [...state.history, slide].slice(-50), heard: '', stray: '', seen: /^(gen|qa)-/.test(slide.id) || state.seen.includes(slide.id) ? state.seen : [...state.seen, slide.id] };
+  const next = { ...state, index, live: slide, reveal, instant, demoPreview: false, liveSince: Math.max(Date.now(), state.liveSince + 1), history: [...state.history, slide].slice(-50), heard: '', stray: '', seen: /^(gen|qa)-/.test(slide.id) || state.seen.includes(slide.id) ? state.seen : [...state.seen, slide.id] };
+  return scriptedDemo(next, 0);
 }
 
 /** A script slide called up in Q&A: fully built at once, with the stage's short animations. */
 export function showFull(state: ShowState, spine: SpineSlide[], index: number): ShowState {
   const s = spine[index];
-  return { ...show(state, s, index), reveal: elementCount(s), instant: true };
+  return show(state, s, index, elementCount(s), true);
 }
 
 /** Live mode: go to a script slide (or back to the one under a tangent) with that many of its points built. */
@@ -274,7 +291,7 @@ export function livePoints(state: ShowState, spine: SpineSlide[], covered: numbe
   if (!s || state.live?.id !== s.id || covered < 1) return state;
   const want = Math.min(elementCount(s), covered + 1);
   if (want <= state.reveal) return state;
-  return { ...state, reveal: revealFrom(s, want - 1), heard: '', stray: '' };
+  return scriptedDemo({ ...state, reveal: revealFrom(s, want - 1), heard: '', stray: '' }, state.reveal);
 }
 
 /** The next/previous slide the operator hasn't switched off. */
@@ -289,7 +306,9 @@ function next(state: ShowState, spine: SpineSlide[]): ShowState {
     const i = step(spine, state.skipped, state.index, 1);
     return i >= 0 ? { ...show(state, spine[i], i), reveal: elementCount(spine[i]) } : state;
   }
-  if (state.live && state.reveal < elementCount(state.live)) return { ...state, reveal: revealFrom(state.live, state.reveal), heard: '', stray: '' };
+  if (state.live && state.reveal < elementCount(state.live)) {
+    return scriptedDemo({ ...state, reveal: revealFrom(state.live, state.reveal), heard: '', stray: '' }, state.reveal);
+  }
   const i = step(spine, state.skipped, state.index, 1);
   return i >= 0 ? show(state, spine[i], i) : state;
 }
@@ -385,32 +404,48 @@ function reduce(state: ShowState, msg: z.output<typeof ClientMsg>, { datasets, s
   switch (msg.type) {
     case 'dismissStuck': // the server's own alert, not show state
       return state;
-    case 'backup':
-      return {
+    case 'backup': {
+      const next = {
         ...state, backup: msg.on, heard: '', stray: '',
         ...(msg.on ? {
-          demoMode: false, mode: 'script', question: '', questionTail: '',
+          demoMode: false, demoPreview: false, demoDispatches: undefined, mode: 'script' as const, question: '', questionTail: '',
           consumed: state.mode === 'question' && state.questionTail ? IGNORE_UTTERANCE : state.consumed,
         } : {}),
       };
-    case 'demoMode':
+      return !msg.on && state.backup ? scriptedDemo(next, 0) : next;
+    }
+    case 'demoMode': {
       if (msg.on && state.backup) return 'Resume the live deck before starting a demo';
-      return { ...state, demoMode: msg.on, heard: '', stray: '' };
+      const next = { ...state, demoMode: msg.on, demoPreview: false, heard: '', stray: '' };
+      return !msg.on && state.demoMode ? scriptedDemo(next, 0) : next;
+    }
+    case 'demoActions':
+      if (state.backup) return 'Resume the live deck before starting a demo';
+      return dispatchDemo({ ...state, demoPreview: true }, msg.commands, true);
+    case 'CLOSEOS_DEMO_ACK': {
+      const dispatches = state.demoDispatches;
+      const batch = dispatches?.find((entry) => entry.commands.some(({ requestId }) => requestId === msg.requestId));
+      const pending = batch?.commands.find(({ requestId }) => requestId === msg.requestId);
+      if (!dispatches || !batch || !pending || pending.ack || pending.command.action !== msg.action) return state;
+      return { ...state, demoDispatches: dispatches.map((entry) => entry === batch
+        ? { ...entry, commands: entry.commands.map((command) => command === pending ? { ...command, ack: msg } : command) }
+        : entry) };
+    }
     case 'clear':
-      return { ...state, seen: [], index: -1, live: null, reveal: 0, liveSince: Date.now(), heard: '' };
+      return { ...state, seen: [], index: -1, live: null, reveal: 0, liveSince: Date.now(), heard: '', demoMode: false, demoPreview: false, demoDispatches: undefined };
     case 'push': {
       if (msg.slide.answer || /^(gen|qa)-/.test(msg.slide.id)) return 'Use the approval queue to show a live answer';
       const problem = checkSlide(msg.slide, datasets);
       if (problem) return problem;
-      return { ...show(state, msg.slide, -1), reveal: elementCount(msg.slide) }; // ad-hoc slides build all at once
+      return show(state, msg.slide, -1, elementCount(msg.slide)); // ad-hoc slides build all at once
     }
     case 'next':
       return next(state, spine);
     case 'back': {
       if (isCovered(state)) return resume(state, spine);
       const i = step(spine, state.skipped, state.index, -1);
-      if (i < 0) return { ...state, index: -1, live: null, reveal: 0, liveSince: Date.now(), heard: '' };
-      return { ...show(state, spine[i], i), reveal: elementCount(spine[i]) };
+      if (i < 0) return { ...state, index: -1, live: null, reveal: 0, liveSince: Date.now(), heard: '', demoPreview: false, demoDispatches: undefined };
+      return show(state, spine[i], i, elementCount(spine[i]));
     }
     case 'goto':
       if (msg.index < 0 || msg.index >= spine.length) return `No slide ${msg.index + 1}`;

@@ -26,7 +26,64 @@ export type CloseOsLiveStatus = {
   thisWeekIngested?: boolean;
 };
 
-export const PITCH_TARGET_SECONDS = 120;
+export const PITCH_TARGET_SECONDS = 180;
+
+const DemoAction = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('navigate'), tab: z.enum(['close', 'shield', 'audit', 'advise', 'practice']) }),
+  z.object({ action: z.literal('show_calibration'), open: z.boolean() }),
+  z.object({ action: z.literal('select_vat_box'), box: z.number().int().min(1).max(9) }),
+  z.object({ action: z.enum(['ingest_this_week', 'verify_pqc', 'tamper_test', 'reset_demo']) }),
+]);
+export const CloseOsDemoCommand = DemoAction.and(z.object({ type: z.literal('CLOSEOS_DEMO_ACTION') }));
+export type CloseOsDemoCommand = z.infer<typeof CloseOsDemoCommand>;
+const DemoActionName = z.enum(['navigate', 'show_calibration', 'select_vat_box', 'ingest_this_week', 'verify_pqc', 'tamper_test', 'reset_demo']);
+export const CloseOsDemoAck = z.object({
+  type: z.literal('CLOSEOS_DEMO_ACK'),
+  action: DemoActionName,
+  requestId: z.string().max(80).optional(),
+  ok: z.boolean(),
+  error: z.string().max(300).optional(),
+});
+export type CloseOsDemoAck = z.infer<typeof CloseOsDemoAck>;
+
+// Beat 0 is slide entry. Later beats count spoken bullets, as the stage scenes do.
+const DemoBeat = DemoAction.and(z.object({ beat: z.number().int().min(0).max(4).default(0) }));
+type DemoBeat = z.infer<typeof DemoBeat>;
+
+const close = { action: 'navigate', tab: 'close' } as const;
+const audit = { action: 'navigate', tab: 'audit' } as const;
+const openCalibration = { action: 'show_calibration', open: true } as const;
+const ingest = { action: 'ingest_this_week' } as const;
+const verify = { action: 'verify_pqc' } as const;
+const tamper = { action: 'tamper_test' } as const;
+const shield = { action: 'navigate', tab: 'shield' } as const;
+const advise = { action: 'navigate', tab: 'advise' } as const;
+const practice = { action: 'navigate', tab: 'practice' } as const;
+
+const SCRIPTED_DEMOS = new Map<string, DemoBeat[]>([
+  ['q2-calibration', [{ ...close, beat: 0 }, { ...openCalibration, beat: 0 }]],
+  ['q3-reconciliation', [{ action: 'show_calibration', open: false, beat: 0 }, { action: 'select_vat_box', box: 5, beat: 0 }]],
+  ['this-week-chase', [{ ...close, beat: 0 }, { ...ingest, beat: 0 }]],
+  ['trust-shield', [{ ...shield, beat: 0 }]],
+  ['pqc-seal', [{ ...audit, beat: 0 }, { ...verify, beat: 2 }, { ...tamper, beat: 3 }]],
+  ['pocket-fd', [{ ...advise, beat: 0 }]],
+  ['practice-triage', [{ ...practice, beat: 0 }]],
+]);
+
+function demoCommand(action: z.infer<typeof DemoAction>): CloseOsDemoCommand {
+  return { type: 'CLOSEOS_DEMO_ACTION', ...action };
+}
+
+export const CLOSEOS_DEMO_TRIGGERS: { label: string; commands: CloseOsDemoCommand[] }[] = [
+  { label: 'Q2 Proof', commands: [close, openCalibration].map(demoCommand) },
+  { label: 'Ingest This Week', commands: [close, ingest].map(demoCommand) },
+  { label: 'Trust Shield', commands: [demoCommand(shield)] },
+  { label: 'Verify PQC', commands: [audit, verify].map(demoCommand) },
+  { label: '1p Tamper Test', commands: [audit, tamper].map(demoCommand) },
+  { label: 'Pocket FD', commands: [demoCommand(advise)] },
+  { label: 'Practice Queue', commands: [demoCommand(practice)] },
+  { label: 'Reset Demo', commands: [demoCommand({ action: 'reset_demo' })] },
+];
 
 // The one slide format used everywhere: script spine, Q&A bank and Claude output.
 // Charts carry only a dataset key + series names; the numbers are always looked up in code.
@@ -107,6 +164,8 @@ export const Slide = z.object({
   sources: z.array(z.string()).default([]),
   // Builds all at once with short animations (the DCF run), so the numbers are readable as soon as the slide is up.
   quick: z.boolean().optional(),
+  // Script slides may supply their own timed CloseOS commands.
+  demoActions: z.array(DemoBeat).max(20).optional(),
 });
 export type Slide = z.infer<typeof Slide>;
 
@@ -233,6 +292,29 @@ export type SpineSlide = z.infer<typeof SpineSlide>;
 /** Elements build in this order: title (with the figure, for number slides), then each step (by default each bullet, then the chart). */
 export const elementCount = (s: Slide) => 1 + stepsOf(s).length;
 
+export function hasScriptedDemo(slide: Slide): boolean {
+  return Boolean((slide.demoActions ?? SCRIPTED_DEMOS.get(slide.id))?.length);
+}
+
+export function demoActionsBetween(slide: Slide, before: number, reveal: number): CloseOsDemoCommand[] {
+  const actions = slide.demoActions ?? SCRIPTED_DEMOS.get(slide.id);
+  if (!actions?.length || reveal <= before) return [];
+  const beatAt = (count: number) => count === 0 ? -1
+    : stepsOf(slide).slice(0, count - 1).filter((step) => 'bullet' in step).length;
+  const from = beatAt(before);
+  const through = beatAt(reveal);
+  return actions.filter(({ beat }) => beat > from && beat <= through)
+    .sort((a, b) => a.beat - b.beat)
+    .map(({ beat, ...action }) => demoCommand(action));
+}
+
+export type DemoDispatch = {
+  id: string;
+  liveSince: number;
+  manual: boolean;
+  commands: { requestId: string; command: CloseOsDemoCommand; ack?: CloseOsDemoAck }[];
+};
+
 export type RunEntry = { id: string; index: number; at: number; via: 'cue' | 'next' | 'back' | 'goto' | 'live'; cue?: string; cueDispatchMs?: number };
 export type Rehearsal = { startedAt: number; entries: RunEntry[] };
 
@@ -268,10 +350,12 @@ export type ShowState = {
   motion: boolean; // camera moves and slide morphs. false = the plain pre-v2 behaviour (kill-switch: operator toggle, key m, or ?motion=off on the stage)
   liveStatus?: CloseOsLiveStatus;
   demoMode?: boolean;
+  demoPreview?: boolean;
+  demoDispatches?: DemoDispatch[];
 };
 
 export const isDemoMode = (state: ShowState | null): boolean =>
-  Boolean(state?.demoMode || state?.live?.id === 'live-demo');
+  Boolean(state?.demoMode);
 
 /** What the operator panel shows about Claude. Not saved with the show. */
 export type AiInfo = { follow: { text: string; ms: number; error: string | null }; busy: 'answer' | 'riff' | 'research' | 'visual' | null; note: string | null; spent: number; cap: number; model: string; hasKey: boolean; bankError: string | null; activeDraftId?: string; activeQuestion?: string; stuck?: Stuck | null };
@@ -284,6 +368,8 @@ export const ClientMsg = z.discriminatedUnion('type', [
   z.object({ type: z.literal('dismissStuck') }), // handled by the server before apply(): clears the operator's "couldn't answer" alert
   z.object({ type: z.literal('backup'), on: z.boolean() }),
   z.object({ type: z.literal('demoMode'), on: z.boolean() }),
+  z.object({ type: z.literal('demoActions'), commands: z.array(CloseOsDemoCommand).min(1).max(4) }),
+  CloseOsDemoAck.required({ requestId: true }),
   z.object({ type: z.literal('next') }),
   z.object({ type: z.literal('back') }),
   z.object({ type: z.literal('goto'), index: z.number().int(), full: z.boolean().optional() }), // full: fully built at once (Q&A)
