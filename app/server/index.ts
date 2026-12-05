@@ -431,16 +431,22 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ noServer: true });
 const prompters = new WebSocketServer({ noServer: true, maxPayload: 1024 });
 const audio = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
+const remoteClients = new WeakSet<WebSocket>();
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 
 server.on('upgrade', (req, socket, head) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
-  // Presenter devices can read their script on the LAN. Commands and audio stay on the operator laptop.
+  // Presenter devices can read their script on the LAN, and a second /stage laptop can connect read-only.
   const ours = req.headers.origin === `http://${req.headers.host}`;
   if (!ours) return socket.destroy();
   const local = LOOPBACK.has(req.socket.remoteAddress ?? '');
   if (url.pathname === '/prompter-ws' && !local)
     return prompters.handleUpgrade(req, socket, head, (ws) => prompters.emit('connection', ws));
+  if (url.pathname === '/ws' && !local)
+    return wss.handleUpgrade(req, socket, head, (ws) => {
+      remoteClients.add(ws);
+      wss.emit('connection', ws, req);
+    });
   if (!local) return socket.destroy();
   if (url.pathname === '/ws' || url.pathname === '/prompter-ws')
     return wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
@@ -457,7 +463,7 @@ function broadcast() {
   const clients = wss.clients.size + prompters.clients.size;
   const info = aiInfo();
   const frame = { type: 'state' as const, state: { ...state, liveStatus }, spine, spineError, clients };
-  wss.clients.forEach((ws) => send(ws, { ...frame, readOnly: false, ai: info, bank: bank.map(({ id, question, ask }) => ({ id, question, ask })), answers: [...recentAnswers.values()] }));
+  wss.clients.forEach((ws) => send(ws, { ...frame, readOnly: remoteClients.has(ws), ai: info, bank: bank.map(({ id, question, ask }) => ({ id, question, ask })), answers: [...recentAnswers.values()] }));
   prompters.clients.forEach((ws) => send(ws, {
     ...frame,
     readOnly: true,
@@ -493,6 +499,12 @@ wss.on('connection', (ws) => {
       raw = JSON.parse(String(data));
     } catch {
       return send(ws, { type: 'error', message: 'Bad JSON' });
+    }
+    if (remoteClients.has(ws)) {
+      const msgType = (raw as { type?: unknown })?.type;
+      if (msgType !== 'CLOSEOS_DEMO_ACK' && msgType !== 'demoAck') {
+        return send(ws, { type: 'error', message: 'Read-only LAN stage connection' });
+      }
     }
     if ((raw as { type?: string })?.type === 'dismissStuck') {
       stuck = null;
