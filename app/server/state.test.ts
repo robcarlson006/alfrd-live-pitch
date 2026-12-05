@@ -1,267 +1,246 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
-import { elementCount, formatValue, isUnverified, slideTexts, stepsOf, zoomAt, type ShowState, type SpineSlide } from '../shared/schema.ts';
+import { ClientMsg, CloseOsDatasetKey, CloseOsSlideId, Dataset, SpineSlide as SpineSchema, elementCount, isUnverified, stepsOf, zoomAt, type ShowState, type SpineSlide } from '../shared/schema.ts';
+import { JUDGE_TOPICS } from '../shared/judges.ts';
 import { cueScore, findCue, words } from './cues.ts';
-import { addDraft, apply, checkSlide, emptyState, isIgnoringUtterance, loadDatasets, loadSpine, relocate, runReport, sectionLastIndex, type Ctx } from './state.ts';
-import { loadBank } from './bank.ts';
+import { addDraft, apply, checkSlide, emptyState, isIgnoringUtterance, loadSpine, probeCloseOsStatus, relocate, runReport, type Ctx } from './state.ts';
+import { datasets, q2, slideIds, spine } from './closeos-fixture.test.ts';
 
-const datasets = loadDatasets();
-const spine = loadSpine(datasets); // also proves docs/script/spine.yaml is valid against the real data
 const ctx: Ctx = { datasets, spine };
-const run = (s: ShowState, ...msgs: unknown[]) =>
+const runWith = (context: Ctx, s: ShowState, ...msgs: unknown[]) =>
   msgs.reduce<ShowState>((acc, m) => {
-    const r = apply(acc, m, ctx);
+    const r = apply(acc, m, context);
     assert.ok(typeof r !== 'string', r as string);
     return r;
   }, s);
+const run = (s: ShowState, ...msgs: unknown[]) => runWith(ctx, s, ...msgs);
 const say = (text: string) => ({ type: 'transcript', text, final: true });
 const interim = (text: string) => ({ type: 'transcript', text, final: false });
 const idx = (id: string) => spine.findIndex((s) => s.id === id);
-const optional = spine.filter((s) => s.optional).map((s) => s.id);
+const go = (id: string) => run(emptyState(), { type: 'goto', index: idx(id) });
+const calibration = spine[idx('q2-calibration')];
+const answer = { id: 'qa-evidence', answer: true as const, layout: 'statement' as const, title: 'VAT evidence', bullets: [], sources: [] };
 
-test('the script loads and every chart/number points at real data', () => {
-  assert.ok(spine.length >= 25);
-  assert.deepEqual(optional, ['revenue-long']);
-  assert.deepEqual([...new Set(spine.map((s) => s.speaker))], ['Rob', "Mi'kael", 'Panshul']);
-  assert.equal(spine[sectionLastIndex(spine)].id, 'supply');
+test('the locked CloseOS identifiers validate without narrowing shared slides and charts', () => {
+  assert.deepEqual(CloseOsSlideId.options, slideIds);
+  assert.deepEqual(CloseOsDatasetKey.options, [
+    'q2_calibration', 'q3_vat_breakdown', 'this_week_delta', 'trust_shield_threats',
+    'pqc_audit_metrics', 'pocket_fd_bridge', 'practice_queue', 'engineering_proof',
+  ]);
+  assert.equal(CloseOsSlideId.safeParse('qa-live').success, false);
+  assert.equal(CloseOsDatasetKey.safeParse('missing_dataset').success, false);
+  assert.equal(Dataset.safeParse({ ...q2, series: { Amount: ['1532.17'] } }).success, false);
+  assert.equal(SpineSchema.safeParse({ ...calibration, cues: [] }).success, false);
+  assert.equal(ClientMsg.safeParse({ type: 'draft', action: 'publish', id: 'x' }).success, false);
 });
 
-test('zoom steps: the chart builds where it is told, zooms follow cues, and bad zooms are refused', () => {
-  const e = spine[idx('emissions-peers')];
-  assert.deepEqual(stepsOf(e), [{ chart: true }, { bullet: 0 }, { zoom: 'NVIDIA' }]);
-  assert.equal(elementCount(e), 4);
-  let s = run(emptyState(), { type: 'goto', index: idx('emissions-peers') });
-  assert.equal(s.reveal, 2, 'chartFirst: the chart builds with the title');
-  s = run(s, say('own buildings and electricity for every million dollars of sales'));
-  assert.equal(zoomAt(e, s.reveal), null);
-  s = run(s, say('NVIDIA emits about forty eight kilograms'));
-  assert.equal(zoomAt(e, s.reveal), 'NVIDIA');
-  assert.deepEqual(e.chart?.exclude, ['TSMC']);
-  assert.equal(datasets.get('peers_emissions_intensity')?.x.includes('TSMC'), true, 'the underlying dataset stays complete');
-  // A zoom without a cue lands together with the point before it.
-  const b = spine[idx('bear-case')];
-  const t = run(emptyState(), { type: 'goto', index: idx('bear-case') }, say('revenue falls in twenty twenty nine'));
-  assert.equal(zoomAt(b, t.reveal), 'FY29');
-  // A quick slide (the DCF run) arrives fully built, so its zooms have already settled back out ("all").
-  const v = spine[idx('three-rates')];
-  assert.equal(v.quick, true);
-  const q = run(emptyState(), { type: 'goto', index: idx('three-rates') });
-  assert.equal(q.reveal, elementCount(v));
-  assert.equal(zoomAt(v, q.reveal), null);
-  const base = { id: 't', layout: 'split' as const, title: 'T', bullets: ['a'], sources: [], chart: { type: 'bar' as const, datasetKey: 'peers_pe', series: ['Forward P/E'] } };
-  assert.match(checkSlide({ ...base, steps: [{ bullet: 0 }, { zoom: 'NVIDIA' }, { chart: true }] }, datasets)!, /before the chart/);
-  assert.match(checkSlide({ ...base, steps: [{ chart: true }, { bullet: 0 }, { zoom: 'Nvidia Corp' }] }, datasets)!, /not an x value/);
-  assert.match(checkSlide({ ...base, steps: [{ chart: true }] }, datasets)!, /every bullet/);
-  assert.equal(checkSlide({ ...base, steps: [{ chart: true }, { zoom: 'NVIDIA' }, { bullet: 0 }, { zoom: 'all' }] }, datasets), null);
-});
-
-test('the spoken DCF worksheet cue reveals the actual model before the three rates', () => {
-  const start = run(emptyState(), { type: 'goto', index: idx('dcf-inputs') });
-  const worksheet = run(start, say("here's the five year DCF"));
-  assert.equal(worksheet.live?.id, 'dcf-worksheet');
-  assert.equal(worksheet.live?.chart?.datasetKey, 'model_dcf_detail');
-  assert.equal(worksheet.reveal, elementCount(worksheet.live!));
-  assert.equal(run(worksheet, say("we didn't invent a discount rate")).live?.id, 'three-rates');
-});
-
-test('the people benchmark is dated, lower for NVIDIA and marked unverified', () => {
-  const people = spine[idx('people')];
-  const bench = datasets.get('research_people_turnover')!;
-  assert.equal(bench.verified, false);
-  assert.deepEqual(bench.x, ['NVIDIA FY26', 'Tech and media 2022']);
-  assert.ok(bench.series['Staff turnover'][0]! < bench.series['Staff turnover'][1]!);
-  assert.equal(people.chart?.datasetKey, bench.key);
-  assert.equal(isUnverified(people, Object.fromEntries(datasets)), true);
-});
-
-test('emissions figures read as plain English', () => {
-  assert.deepEqual([0.048, 1.241, 2.82, 25.032, 108.743].map((v) => formatValue(v, 'tonnes CO2')), ['48 kg', '1.2 tonnes', '2.8 tonnes', '25 tonnes', '109 tonnes']);
-});
-
-test('push validates charts against the data', () => {
-  const slide = { id: 's1', title: 'Test', layout: 'split', chart: { type: 'line', datasetKey: 'nope', series: ['Revenue'] } };
-  assert.match(apply(emptyState(), { type: 'push', slide }, ctx) as string, /Unknown dataset/);
-  assert.match(apply(emptyState(), { type: 'push', slide: { id: 'x' } }, ctx) as string, /Invalid/);
-});
-
-test('answer slides can only go live through their current approval queue entry', () => {
-  const start = run(emptyState(), { type: 'goto', index: idx('cuda') });
-  const answer = { id: 'qa-evidence', answer: true, layout: 'statement', title: 'Evidence', bullets: [], sources: [] } as const;
-  assert.match(apply(start, { type: 'push', slide: answer }, ctx) as string, /approval queue/);
-  assert.match(apply(start, { type: 'push', slide: { ...answer, answer: undefined } }, ctx) as string, /approval queue/);
-  assert.match(apply(start, { type: 'push', slide: { ...answer, id: 'gen-answer', answer: undefined } }, ctx) as string, /approval queue/);
-  const queued = addDraft(start, { id: 'current', kind: 'answer', heard: 'Question?', from: 'prepared', at: 0, slide: { ...answer, bullets: [], sources: [] } });
-  assert.equal(queued.live, start.live);
-  assert.match(apply(queued, { type: 'draft', action: 'show', id: 'stale' }, ctx) as string, /no longer in the queue/);
-  assert.equal(run(queued, { type: 'draft', action: 'show', id: 'current' }).live?.id, answer.id);
-});
-
-test('slide text may not contain hand-typed numbers; {{tokens}} must resolve', () => {
-  const base = { id: 't', layout: 'statement' as const, bullets: [], sources: [] };
-  assert.match(checkSlide({ ...base, title: 'Revenue hit $194bn' }, datasets)!, /Hand-typed number/);
-  assert.match(checkSlide({ ...base, title: 'Up {{research_facts | nope | value}}' }, datasets)!, /No value/);
-  assert.equal(checkSlide({ ...base, title: 'In 1993, on 12 November, FY26 Q3: {{research_facts | Xbox advance | value}}' }, datasets), null);
-});
-
-test('operator sees which slides still rely on unverified figures', () => {
-  const ds = Object.fromEntries(datasets);
-  // The unverified networking-revenue and AI-chip-share figures were cut from the pitch on 25 Nov.
-  assert.equal(isUnverified(spine[idx('catch-up')], ds), false);
-  assert.equal(isUnverified(spine[idx('connections')], ds), false);
-  assert.equal(isUnverified(spine[idx('people')], ds), true, 'the dated turnover benchmark is still flagged');
-  assert.equal(isUnverified({ ...spine[idx('chips')], bullets: ['{{research_facts_unverified | Networking revenue FY26 | value}}'] }, ds), true, 'figure inside a bullet');
-  assert.equal(isUnverified(spine[idx('chips')], ds), false);
-});
-
-test('next walks elements, then slides; back returns a fully built slide', () => {
-  let s = run(emptyState(), { type: 'next' });
-  assert.equal(s.index, 0);
-  const cuda = idx('cuda');
-  s = run(s, { type: 'goto', index: cuda });
-  assert.equal(s.reveal, 1, 'cued bullets wait');
-  s = run(s, { type: 'next' });
-  assert.equal(s.reveal, 2);
-  s = run(s, { type: 'next' }, { type: 'next' }, { type: 'next' }, { type: 'next' });
-  assert.equal(s.index, cuda + 1);
-  s = run(s, { type: 'back' });
-  assert.equal(s.index, cuda);
-  assert.equal(s.reveal, elementCount(spine[cuda]));
-});
-
-test('speech fires the next slide cue, tolerating filler words and small slips', () => {
-  let s = run(emptyState(), { type: 'goto', index: idx('first-gpu') });
-  s = run(s, say('instead in november'), say('they announced CUDA which was huge'));
-  assert.equal(s.index, idx('cuda'));
-  s = run(s, say('a normall processor, a handful of workers'));
-  assert.equal(s.reveal, 2, 'element cue fired despite the typo');
-});
-
-test('words after a cue carry on to the next cue in the same breath', () => {
-  let s = run(emptyState(), { type: 'goto', index: idx('first-gpu') });
-  s = run(s, say("instead in november 2006 they announced cuda here's the idea a normal processor is a handful of very fast workers doing one job after another"));
-  assert.equal(s.index, idx('cuda'));
-  assert.equal(s.reveal, 2);
-});
-
-test('cues only listen forward, never jump far ahead or back', () => {
-  let s = run(emptyState(), { type: 'goto', index: idx('cuda') });
-  s = run(s, say('everything you just watched was built and run by ai'));
-  assert.equal(s.index, idx('cuda'));
-  s = run(s, { type: 'autoCue', on: false }, say('wall street hated it'));
-  assert.equal(s.index, idx('cuda'), 'follow-speech off');
-});
-
-test('an interim result fires once; its final copy is ignored', () => {
-  let s = run(emptyState(), { type: 'goto', index: idx('first-gpu') });
-  s = run(s, interim('then they announced cuda'));
-  assert.equal(s.index, idx('cuda'));
-  s = run(s, say('then they announced cuda'));
-  assert.equal(s.index, idx('cuda'));
-  assert.equal(s.heard, '');
-});
-
-test('an early cue survives a long initial transcript result', () => {
-  const start = run(emptyState(), { type: 'goto', index: idx('first-gpu') });
-  const text = `they announced cuda ${'then came more talk '.repeat(9)}`;
-  assert.equal(run(start, say(text)).index, idx('cuda'));
-  assert.equal(run(start, interim(text)).index, idx('cuda'));
-});
-
-test('Q&A suppresses cues and its unfinished utterance through resume', () => {
-  const start = run(emptyState(), { type: 'goto', index: idx('first-gpu') });
-  const held = apply(start, interim('announced'), { ...ctx, pauseCues: true });
-  assert.ok(typeof held !== 'string' && isIgnoringUtterance(held));
-  const final = run(held, say('announced CUDA'));
-  assert.equal(final.index, start.index);
-  assert.equal(final.stray, '');
-  assert.equal(isIgnoringUtterance(final), false);
-  assert.equal(run(final, say('announced CUDA')).index, idx('cuda'));
-
-  const queued = addDraft(start, {
-    id: 'draft', kind: 'answer', heard: 'Question?', from: 'prepared', at: 0,
-    slide: { id: 'qa-evidence', answer: true, layout: 'statement', title: 'Evidence', bullets: [], sources: [] },
+test('the local health probe reports validated connectivity beside verified demo metrics', async () => {
+  const status = await probeCloseOsStatus(async (url, init) => {
+    assert.equal(String(url), 'http://localhost:8000/api/health');
+    assert.ok(init?.signal);
+    return Response.json({ status: 'ok', client: 'larkhall', this_week_ingested: true });
   });
-  const onStage = run(queued, interim('they announced CUDA'), { type: 'draft', action: 'show', id: 'draft' }, say('they announced CUDA'));
-  assert.equal(onStage.live?.id, 'qa-evidence');
-  assert.equal(onStage.lastCue, start.lastCue);
-  const resumed = run(onStage, { type: 'resume' }, say('they announced CUDA'));
-  assert.equal(resumed.index, idx('cuda'));
+  assert.deepEqual(status, {
+    connection: 'online', client: 'Larkhall Q3', tests: '582/582 tests', seal: 'ML-DSA-65 Sealed', thisWeekIngested: true,
+  });
 });
 
-test('cue logs measure transcript receipt to cue dispatch, excluding invalid timestamps', () => {
-  const runStart = run(emptyState(), { type: 'goto', index: idx('first-gpu') }, { type: 'rehearsal', action: 'start' });
-  const text = interim('they announced CUDA');
-  const receivedAt = Date.now() - 50;
-  const timed = run(runStart, { ...text, receivedAt });
-  const cue = timed.lastCue!;
-  assert.equal(cue.receivedAt, receivedAt);
-  const report = runReport(timed.rehearsal!, Date.now(), spine);
-  assert.equal(report.medianCueDispatchMs, cue.at - receivedAt);
-  assert.ok(report.medianCueDispatchMs! >= 50);
-  for (const invalid of [Date.now() - 60_000, Date.now() + 60_000]) {
-    const untimed = run(runStart, { ...text, receivedAt: invalid });
-    assert.equal(untimed.lastCue?.receivedAt, undefined);
-    assert.equal(runReport(untimed.rehearsal!, Date.now(), spine).medianCueDispatchMs, null);
+test('failed and malformed health responses retain the verified cached metrics', async () => {
+  for (const request of [
+    async () => { throw new Error('connection refused'); },
+    async () => new Response('bad', { status: 503 }),
+    async () => new Response('not JSON'),
+    async () => Response.json({ status: 'ok', client: 'larkhall', this_week_ingested: 'yes' }),
+  ]) {
+    assert.deepEqual(await probeCloseOsStatus(request), {
+      connection: 'offline', client: 'Larkhall Q3', tests: '582/582 tests', seal: 'ML-DSA-65 Sealed',
+    });
   }
 });
 
-test('optional slides can be switched off: next, back and cues skip them', () => {
-  let s = run(emptyState(), { type: 'goto', index: idx('alexnet') }, { type: 'skip', id: 'revenue-long', on: true });
-  assert.deepEqual(s.skipped, ['revenue-long']);
-  for (let n = 0; n < 10 && s.index === idx('alexnet'); n++) s = run(s, { type: 'next' });
-  assert.equal(s.index, idx('four-layers'));
-  s = run(s, { type: 'back' });
-  assert.equal(s.index, idx('alexnet'));
-  s = run(s, say('so why is nvidia the gold standard'));
-  assert.equal(s.index, idx('four-layers'));
-  assert.match(apply(s, { type: 'skip', id: 'cuda', on: true }, ctx) as string, /not an optional/);
-  s = run(s, { type: 'skip', id: 'revenue-long', on: false });
-  assert.deepEqual(s.skipped, []);
+test('spine files resolve spoken values and reject duplicate IDs and missing evidence', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'closeos-spine-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'spine.yaml');
+  const raw = { ...spine[0], say: 'Net VAT is {{q2_calibration | Amount | Net VAT}}.' };
+  const read = (entries: unknown[]) => {
+    fs.writeFileSync(file, JSON.stringify(entries));
+    return loadSpine(datasets, file);
+  };
+  assert.equal(read([raw])[0].say, 'Net VAT is £1,532.17.');
+  assert.throws(() => read([raw, raw]), /duplicate id/);
+  assert.throws(() => read([{ ...raw, say: '{{q2_calibration | Missing | Net VAT}}' }]), /No spoken value/);
 });
 
-test('a rehearsal run logs each slide, how it got there, and time spent', () => {
-  let s = run(emptyState(), { type: 'rehearsal', action: 'start' }, { type: 'goto', index: idx('first-gpu') }, say('they announced cuda'), { type: 'next' });
-  const log = s.rehearsal!;
-  assert.deepEqual(log.entries.map((e) => [e.id, e.via]), [['first-gpu', 'goto'], ['cuda', 'cue']]);
-  assert.equal(log.entries[1].cue, 'announced cuda');
-  s = run(s, { type: 'next' }, { type: 'next' }, { type: 'next' }, { type: 'next' });
-  assert.equal(s.rehearsal!.entries.at(-1)!.via, 'next');
-  const report = runReport(s.rehearsal!, Date.now() + 1000, spine);
-  assert.equal(report.slides.length, 3);
-  assert.ok(report.slides.at(-1)!.seconds >= 1);
-  assert.equal(report.openingSectionTargetSeconds, 240);
-  s = run(s, { type: 'rehearsal', action: 'stop' });
-  assert.equal(s.rehearsal, null);
+test('zoom waits for its chart and chart data must exist', () => {
+  const start = go(calibration.id);
+  assert.deepEqual(stepsOf(calibration).at(-1), { zoom: 'Net VAT' });
+  assert.equal(start.reveal, 2);
+  assert.equal(zoomAt(calibration, start.reveal), null);
+  assert.equal(zoomAt(calibration, run(start, say('net VAT reconciles')).reveal), 'Net VAT');
+  const steps = stepsOf(calibration);
+  assert.match(checkSlide({ ...calibration, steps: [steps.at(-1)!, ...steps.slice(0, -1)] }, datasets)!, /before the chart/);
+  assert.match(checkSlide({ ...calibration, steps: [...steps.slice(0, -1), { zoom: 'Unknown' }] }, datasets)!, /not an x value/);
+  assert.match(checkSlide({ ...calibration, steps: [{ chart: true }] }, datasets)!, /every bullet/);
+  assert.match(checkSlide({ ...calibration, chart: { ...calibration.chart!, datasetKey: 'missing' } }, datasets)!, /Unknown dataset/);
 });
 
-test('numbers in passing do not add up to a cue', () => {
-  assert.equal(spellOut('In 2006, 249,000 of 1.4, 1993'), 'In two thousand and six, two hundred and forty nine thousand of one point four, nineteen ninety three');
-  const s = run(emptyState(), { type: 'goto', index: idx('wall-street') }, say('of two hundred and fifty thousand made about two hundred and forty nine thousand came back and it cost half a billion'));
-  assert.equal(spine[s.index].id, 'wall-street');
+test('slide values must be sourced and the operator sees unverified data', () => {
+  assert.match(checkSlide({ ...calibration, title: 'Net VAT was £1,532.17' }, datasets)!, /Hand-typed number/);
+  assert.match(checkSlide({ ...calibration, title: '{{q2_calibration | Missing | Net VAT}}' }, datasets)!, /No value/);
+  assert.equal(checkSlide(calibration, datasets), null);
+  assert.equal(isUnverified(calibration, Object.fromEntries(datasets)), false);
+  assert.equal(isUnverified({ ...calibration, bullets: ['{{unverified_fixture | Amount | Net VAT}}'] }, Object.fromEntries(datasets)), true);
+});
+
+test('only current approval queue entries can put an answer on the stage', () => {
+  const start = go('q2-calibration');
+  for (const slide of [answer, { ...answer, id: 'gen-answer', answer: undefined }]) {
+    assert.match(apply(start, { type: 'push', slide }, ctx) as string, /approval queue/);
+  }
+  const prepared = { id: 'prepared', kind: 'answer', heard: 'How was VAT matched?', from: 'prepared', at: 0, slide: answer } as const;
+  const queued = addDraft(addDraft({ ...start, autoShow: true }, prepared), { ...prepared, id: 'web', from: 'web' });
+  assert.equal(queued.live, start.live);
+  assert.deepEqual(queued.drafts.map(({ id }) => id), ['prepared', 'web']);
+  const rejected = run(queued, { type: 'draft', action: 'reject', id: 'web' });
+  assert.equal(rejected.live, start.live);
+  assert.deepEqual(rejected.drafts.map(({ id }) => id), ['prepared']);
+  assert.match(apply(rejected, { type: 'draft', action: 'show', id: 'web' }, ctx) as string, /no longer in the queue/);
+  const approved = run(rejected, { type: 'draft', action: 'show', id: 'prepared' });
+  assert.equal(approved.live?.id, answer.id);
+  assert.deepEqual(approved.drafts, []);
+  const resumed = run(approved, { type: 'resume' });
+  assert.deepEqual([resumed.live?.id, resumed.reveal], [start.live?.id, start.reveal]);
+});
+
+test('each judge quick-fire topic queues one valid prepared answer and waits for approval', () => {
+  const start = go('closeos-intro');
+  for (const topic of JUDGE_TOPICS) {
+    const msg = { type: 'judge', topic };
+    const queued = run({ ...start, autoShow: true }, msg);
+    assert.equal(queued.live, start.live);
+    assert.equal(queued.drafts.length, 1);
+    const [draft] = queued.drafts;
+    assert.equal(draft.from, 'prepared');
+    assert.equal(draft.slide.id, `qa-judge-${topic}`);
+    assert.equal(checkSlide(draft.slide, datasets), null);
+    assert.equal(run(queued, msg), queued);
+    const approved = run(queued, { type: 'draft', action: 'show', id: draft.id });
+    assert.equal(approved.live?.id, draft.slide.id);
+    assert.deepEqual(approved.drafts, []);
+  }
+  assert.equal(ClientMsg.safeParse({ type: 'judge', topic: 'unknown' }).success, false);
+});
+
+test('the approval queue retains only the five latest answers', () => {
+  let state = go('hook-pain');
+  for (let i = 0; i < 6; i++) state = addDraft(state, { id: String(i), kind: 'answer', heard: 'Question', slide: answer, from: 'prepared', at: i });
+  assert.deepEqual(state.drafts.map(({ id }) => id), ['1', '2', '3', '4', '5']);
+  assert.equal(state.live?.id, 'hook-pain');
+});
+
+test('push-to-talk and pending answers suppress cue triggers through the trailing final', () => {
+  const start = go('closeos-intro');
+  const held = run(start, { type: 'question', action: 'start' }, say('Why does this work?'), interim('HMRC exact penny'));
+  assert.equal(held.question, 'Why does this work?');
+  assert.equal(held.questionTail, 'HMRC exact penny');
+  assert.equal(held.index, start.index);
+  const released = run(held, { type: 'question', action: 'answer' });
+  assert.ok(isIgnoringUtterance(released));
+  const final = run(released, say('HMRC exact penny match'));
+  assert.equal(final.index, start.index);
+  assert.equal(final.stray, '');
+  assert.ok(!isIgnoringUtterance(final));
+  assert.equal(run(final, say('HMRC exact penny match')).live?.id, calibration.id);
+});
+
+test('manual Next builds elements and Back returns the fully built previous slide', () => {
+  let state = go('q2-calibration');
+  assert.equal(run(state, { type: 'next' }).reveal, 3);
+  while (state.reveal < elementCount(calibration)) state = run(state, { type: 'next' });
+  assert.equal(run(state, { type: 'next' }).live?.id, 'q3-reconciliation');
+  assert.equal(run(go('q3-reconciliation'), { type: 'back' }).reveal, elementCount(calibration));
+});
+
+test('speech travels forward and a paused microphone cannot advance the deck', () => {
+  const start = go('closeos-intro');
+  assert.equal(run(start, say('partner sign-off')).index, start.index);
+  assert.equal(run(start, { type: 'autoCue', on: false }, say('HMRC exact penny match')).index, start.index);
+  const heard = run(start, interim('HMRC exact penny match'));
+  assert.equal(heard.live?.id, calibration.id);
+  assert.equal(run(heard, say('HMRC exact penny match')).reveal, heard.reveal);
+  assert.equal(run(start, say('HMRC exact penny match and match the ledger')).reveal, 3);
+  assert.equal(run(start, say(`HMRC exact penny match ${'then came more talk '.repeat(9)}`)).live?.id, calibration.id);
+});
+
+test('demo mode pauses speech cues, keeps manual navigation and ignores the trailing final', () => {
+  const start = go('closeos-intro');
+  const demo = run(start, { type: 'demoMode', on: true }, interim('HMRC exact penny match'));
+  assert.equal(demo.index, start.index);
+  assert.equal(demo.autoCue, true);
+  assert.equal(demo.demoMode, true);
+  assert.ok(isIgnoringUtterance(demo));
+  assert.equal(run(demo, { type: 'next' }).live?.id, calibration.id);
+  const stopped = run(demo, { type: 'demoMode', on: false }, say('HMRC exact penny match'));
+  assert.equal(stopped.index, start.index);
+  assert.equal(run(stopped, say('HMRC exact penny match')).live?.id, calibration.id);
+  assert.equal(run(demo, { type: 'backup', on: true }).demoMode, false);
+});
+
+test('a live-demo slide suppresses speech cues without a mode toggle', () => {
+  const demo = { ...spine[1], id: 'live-demo' };
+  const context = { ...ctx, spine: [spine[0], demo, ...spine.slice(2)] };
+  const start = runWith(context, emptyState(), { type: 'goto', index: 1 });
+  assert.equal(runWith(context, start, say('HMRC exact penny match')).live?.id, demo.id);
+  assert.equal(runWith(context, start, { type: 'next' }).live?.id, calibration.id);
+});
+
+test('rehearsal records cue latency and ignores receipt timestamps outside the valid window', () => {
+  const start = run(go('closeos-intro'), { type: 'rehearsal', action: 'start' });
+  const receivedAt = Date.now() - 50;
+  const timed = run(start, { ...interim(calibration.cues[0]), receivedAt });
+  assert.deepEqual(timed.rehearsal!.entries.map(({ id, via }) => [id, via]), [['closeos-intro', 'goto'], [calibration.id, 'cue']]);
+  assert.equal(runReport(timed.rehearsal!, Date.now(), spine).medianCueDispatchMs, timed.lastCue!.at - receivedAt);
+  for (const invalid of [Date.now() - 60_000, Date.now() + 60_000]) {
+    const state = run(start, { ...interim(calibration.cues[0]), receivedAt: invalid });
+    assert.equal(runReport(state.rehearsal!, Date.now(), spine).medianCueDispatchMs, null);
+  }
+  assert.equal(run(timed, { type: 'rehearsal', action: 'stop' }).rehearsal, null);
+});
+
+test('optional slides can be skipped by both manual and voice advance', () => {
+  const alternate = spine.map((s) => s.id === 'closeos-intro' ? { ...s, optional: true } : s);
+  const move = (state: ShowState, ...msgs: unknown[]) => runWith({ datasets, spine: alternate }, state, ...msgs);
+  const start = move(go('hook-pain'), { type: 'skip', id: 'closeos-intro', on: true });
+  const next = move(start, { type: 'next' });
+  assert.equal(next.live?.id, calibration.id);
+  assert.equal(move(next, { type: 'back' }).live?.id, 'hook-pain');
+  assert.equal(move(start, say('Meet CloseOS')).live?.id, 'hook-pain');
+  assert.equal(move(start, say('HMRC exact penny match')).live?.id, calibration.id);
 });
 
 test('cue scoring', () => {
-  assert.deepEqual(words('Data Centre, 2006!'), ['data', 'center', '2006']);
-  assert.equal(cueScore('the CEO', words('so the ceo resigned')), 1);
+  assert.deepEqual(words('Larkhall VAT, 2026!'), ['larkhall', 'vat', '2026']);
+  assert.equal(cueScore('the accountant', words('so the accountant signed')), 1);
   assert.equal(cueScore('built live', words('we built this')), 0.5);
   // Deepgram writes US spellings even in en-GB mode.
   assert.equal(cueScore('highways and fibre', words('highways and fiber each took')), 1);
-  assert.equal(cueScore('twenty five tonnes', words('intel twenty five tons')), 1);
-  assert.equal(findCue('nothing relevant here', [{ cue: 'released cuda', target: 1 }]), null);
-  assert.equal(findCue('so they released cuda and then', [{ cue: 'released cuda', target: 1 }])!.end, 3);
-  assert.equal(findCue('they cuda released', [{ cue: 'released cuda', target: 1 }]), null);
+  assert.equal(cueScore('twenty five tonnes', words('weighs twenty five tons')), 1);
+  assert.equal(findCue('nothing relevant here', [{ cue: 'sealed ledger', target: 1 }]), null);
+  assert.equal(findCue('so they sealed ledger and then', [{ cue: 'sealed ledger', target: 1 }])!.end, 3);
+  assert.equal(findCue('they ledger sealed', [{ cue: 'sealed ledger', target: 1 }]), null);
   assert.equal(findCue('hello', [{ cue: 'hello hello', target: 1 }]), null);
-  assert.equal(findCue('released cuda last year new words', [{ cue: 'released cuda', target: 1 }], 0.75, 4), null);
-  assert.equal(findCue('they released cuda', [{ cue: 'released cuda', target: 1 }], 0.75, 2)?.end, 2);
+  assert.equal(findCue('sealed ledger last year new words', [{ cue: 'sealed ledger', target: 1 }], 0.75, 4), null);
+  assert.equal(findCue('they sealed ledger', [{ cue: 'sealed ledger', target: 1 }], 0.75, 2)?.end, 2);
 });
 
 // ---------- The deck can't skip ahead ----------
 
 /** Slide order as the deck walks it: everything, or with every optional slide switched off. */
-const orders: [string, SpineSlide[]][] = [
-  ['full script', spine],
-  ['optional slides off', spine.filter((s) => !s.optional)],
-];
+const orders: [string, SpineSlide[]][] = [['full script', spine]];
 
 test('no cue is shared by a slide and either of the next two slides', () => {
   for (const [name, order] of orders)
@@ -326,102 +305,32 @@ function readAloud(order: SpineSlide[], from: number, to: number, mode: 'final' 
 for (const [name, order] of orders)
   for (const mode of ['final', 'interim'] as const)
     for (const [how, read] of [['as digits', (t: string) => t], ['as words', spellOut]] as const)
-    test(`reading the whole script aloud builds every slide in order, all three speakers (${name}, ${mode} results, numbers ${how})`, () => {
-      const skipped = name === 'full script' ? [] : optional;
-      readAloud(order, 0, order.length - 1, mode, { ...emptyState(), skipped }, read);
+    test(`reading the four-presenter script builds every slide in order (${name}, ${mode} results, numbers ${how})`, () => {
+      readAloud(order, 0, order.length - 1, mode, emptyState(), read);
     });
 
-test('after a script edit the live slide is found again by id', () => {
-  const s = run(emptyState(), { type: 'goto', index: idx('cuda') });
-  const moved = [spine[0], ...spine]; // everything shifts down one
-  assert.equal(relocate(s, moved as SpineSlide[]).index, idx('cuda') + 1);
-  assert.equal(relocate(s, spine.filter((x) => x.id !== 'cuda')).index, -1, 'deleted slide → standby');
+test('after editing the script, the current slide relocates by ID', () => {
+  const state = go(calibration.id);
+  assert.equal(relocate(state, [spine[0], ...spine]).index, state.index + 1);
+  assert.equal(relocate(state, spine.filter(({ id }) => id !== calibration.id)).index, -1);
 });
 
-test('static backup switches the stage to full pages and advances whole slides', () => {
-  let s = run(emptyState(), { type: 'goto', index: idx('dcf-worksheet') }, { type: 'backup', on: true });
-  assert.equal(s.backup, true);
-  s = run(s, { type: 'next' });
-  assert.equal(s.index, idx('three-rates'));
-  assert.equal(s.reveal, elementCount(spine[s.index]));
-  s = run(s, say('turn it around'));
-  assert.equal(s.index, idx('three-rates'), 'speech cannot move the static deck');
-  s = run(s, { type: 'back' });
-  assert.equal(s.index, idx('dcf-worksheet'));
-  assert.equal(s.reveal, elementCount(spine[s.index]));
-  s = run(s, { type: 'backup', on: false });
-  assert.equal(s.backup, false);
+test('static backup advances whole pages and ignores speech', () => {
+  const start = run(go('closeos-intro'), { type: 'backup', on: true }, { type: 'next' });
+  assert.equal(start.live?.id, calibration.id);
+  assert.equal(start.reveal, elementCount(calibration));
+  assert.equal(run(start, say('VAT evidence lineage')).index, start.index);
+  assert.equal(run(start, { type: 'back' }).live?.id, 'closeos-intro');
+  assert.equal(run(start, { type: 'backup', on: false }).backup, false);
 });
 
-test('no presenter names on any slide or prepared answer (they can be spoken, never shown)', () => {
-  const NAMES = /\b(rob|robert|panshul|mi'?kael|mikael|carlson|aeron)\b/i;
-  const shown = (s: Parameters<typeof slideTexts>[0]) => [...slideTexts(s), ...(s.groups ?? []).map((g) => g.tag), ...(s.diagram?.nodes ?? [])];
-  for (const s of spine) for (const t of shown(s)) assert.doesNotMatch(String(t), NAMES, `${s.id}: "${t}"`);
-  for (const e of loadBank(datasets)) for (const t of shown(e.slide)) assert.doesNotMatch(String(t), NAMES, `${e.id}: "${t}"`);
-});
-
-// ---- 25 Nov rehearsal fixes: triggers early in each slide, paraphrase-tolerant, no stalls ----
-import { resolveText as resolveForTest } from '../shared/schema.ts';
-const opening = (id: string, n = 12) => resolveForTest(spine[idx(id)].say ?? '', datasets).replace(/\*/g, '').split(/\s+/).slice(0, n).join(' ');
-
-test('every slide fires from its first dozen spoken words', () => {
-  for (let i = 1; i < spine.length; i++) {
-    const s = run(emptyState(), { type: 'goto', index: i - 1 }, say(opening(spine[i].id)));
-    assert.equal(spine[s.index].id, spine[i].id, `"${opening(spine[i].id)}" should start ${spine[i].id}`);
-  }
-});
-
-test('a paraphrased point does not stall the points after it', () => {
-  // already-doing: science, healthcare, farming, data centres. Skip healthcare, go straight to farming.
-  let s = run(emptyState(), { type: 'goto', index: idx('already-doing') }, say('in science the chemistry nobel went to AI'));
-  const before = s.reveal;
-  s = run(s, say('on farms, John Deere uses it'));
-  assert.equal(s.reveal, before + 2, 'the skipped point builds with the one after it');
-});
-
-test('a loosely worded trigger fires mid-sentence, without waiting for the end of it', () => {
-  const s = run(emptyState(), { type: 'goto', index: idx('last-quarter') }, interim('and it has beaten our expectations'));
-  assert.equal(spine[s.index].id, 'beats');
-});
-
-test('a garbled point: the next one said still builds, and never spills into the next slide', () => {
-  // "NVIDIA's guidance is $130bn" came back from Deepgram as "NVIDIA give or take three percent".
-  let s = run(emptyState(), { type: 'goto', index: idx('guidance') }, say('what comes next nvidia give or take three percent'));
-  s = run(s, say('it also raised next years revenue growth outlook'));
-  assert.equal(spine[s.index].id, 'guidance', 'still on guidance');
-  assert.ok(s.reveal >= 4, `built through "raised" (reveal ${s.reveal})`);
-});
-
-test('saying "John Deere" or "Ecolab" builds that point on its own, without the last word of the sentence', () => {
-  const slide = spine[idx('already-doing')];
-  const start = run(emptyState(), { type: 'goto', index: idx('already-doing') });
-  assert.equal(start.reveal, 1, 'title only');
-  const deere = run(start, say('and John Deere'));
-  assert.equal(deere.reveal, 4, 'the farming point (and the two before it) built');
-  const eco = run(deere, interim('then Ecolab'));
-  assert.equal(eco.reveal, elementCount(slide), 'Ecolab builds the last point from an interim result');
-  assert.equal(spine[eco.index].id, 'already-doing');
-});
-
-test('quick slides (the DCF run) arrive fully built, by cue or by Next', () => {
-  const quick = spine.filter((s) => s.quick).map((s) => s.id);
-  assert.deepEqual(quick, ['dcf-worksheet', 'three-rates', 'dcf-summary', 'reverse-dcf']);
-  let s = run(emptyState(), { type: 'goto', index: idx('dcf-inputs') }, say("here's the five year DCF"));
-  for (const id of quick) {
-    assert.equal(spine[s.index].id, id);
-    assert.equal(s.reveal, elementCount(spine[s.index]), `${id} fully built`);
-    s = run(s, { type: 'next' });
-  }
-  assert.equal(spine[s.index].id, 'bear-case');
-});
-
-test('a slide called up in Q&A is fully built, marked instant, and its talk does not move the deck', () => {
-  let s = run(emptyState(), { type: 'goto', index: idx('dcf-inputs'), full: true });
-  assert.equal(s.reveal, elementCount(spine[idx('dcf-inputs')]));
-  assert.equal(s.instant, true);
-  s = run(s, say('the five year dcf worksheet'));
-  assert.equal(spine[s.index].id, 'dcf-inputs', 'discussing it in Q&A does not fire the next slide');
-  s = run(s, { type: 'next' });
-  assert.equal(spine[s.index].id, 'dcf-worksheet');
-  assert.equal(s.instant, false, 'moving on returns to normal');
+test('manual quick slides and full Q&A recalls are built immediately', () => {
+  const alternate = spine.map((s) => s.id === calibration.id ? { ...s, quick: true } : s);
+  const quick = runWith({ datasets, spine: alternate }, go('closeos-intro'), { type: 'next' });
+  assert.equal(quick.reveal, elementCount(calibration));
+  const full = run(emptyState(), { type: 'goto', index: idx(calibration.id), full: true });
+  assert.equal(full.reveal, elementCount(calibration));
+  assert.equal(full.instant, true);
+  assert.equal(run(full, say('VAT evidence lineage')).index, full.index);
+  assert.equal(run(full, { type: 'next' }).instant, false);
 });

@@ -31,12 +31,12 @@ async function setup(t: TestContext, opts: { status?: number; key?: string; give
       conns.push(c);
     });
   });
-  const front = new WebSocketServer({ port: 0 });
-  await Promise.all([once(fakeHttp.listen(0), 'listening'), once(front, 'listening')]);
-  const url = deepgramUrl('en-GB', `ws://localhost:${(fakeHttp.address() as AddressInfo).port}/v1/listen`);
+  const front = new WebSocketServer({ port: 0, host: '127.0.0.1' });
+  await Promise.all([once(fakeHttp.listen(0, '127.0.0.1'), 'listening'), once(front, 'listening')]);
+  const url = deepgramUrl('en-GB', `ws://127.0.0.1:${(fakeHttp.address() as AddressInfo).port}/v1/listen`);
   front.on('connection', (ws) => relay(ws, { key: opts.key ?? 'test-key', url, giveUpMs: opts.giveUpMs, stallMs: opts.stallMs }));
   const got: any[] = [];
-  const browser = new WebSocket(`ws://localhost:${(front.address() as AddressInfo).port}`);
+  const browser = new WebSocket(`ws://127.0.0.1:${(front.address() as AddressInfo).port}`);
   browser.on('message', (d) => got.push(JSON.parse(String(d))));
   t.after(() => {
     browser.terminate();
@@ -62,13 +62,13 @@ test('the relay sends the key and settings, passes audio up and text back', asyn
   assert.equal(req.headers.authorization, 'Token test-key');
   const q = new URL(req.url!, 'http://x').searchParams;
   assert.deepEqual([q.get('model'), q.get('encoding'), q.get('sample_rate')], ['flux-general-en', 'linear16', '16000']);
-  assert.ok(q.getAll('keyterm').includes('CUDA'));
+  assert.deepEqual(q.getAll('keyterm'), KEYTERMS);
   await until(() => audio.length === 1, 'held audio');
   ws.send(results('', false)); // silence: nothing to pass on
-  ws.send(results('wall street', false));
-  ws.send(results('wall street hated it', true));
+  ws.send(results('vat evidence', false));
+  ws.send(results('vat evidence lineage', true));
   await until(() => got.filter((m) => m.type === 'transcript').length === 2, 'transcripts');
-  assert.deepEqual(got.filter((m) => m.type === 'transcript').map((m) => [m.text, m.final]), [['wall street', false], ['wall street hated it', true]]);
+  assert.deepEqual(got.filter((m) => m.type === 'transcript').map((m) => [m.text, m.final]), [['vat evidence', false], ['vat evidence lineage', true]]);
 });
 
 test('Flux is the default model; nova-3 stays available', () => {
@@ -78,7 +78,7 @@ test('Flux is the default model; nova-3 stays available', () => {
   assert.equal(flux.searchParams.get('language'), null); // Flux takes no language
   const nova = new URL(deepgramUrl('en-GB', undefined, 'nova-3'));
   assert.deepEqual([nova.pathname, nova.searchParams.get('model'), nova.searchParams.get('interim_results')], ['/v1/listen', 'nova-3', 'true']);
-  assert.deepEqual(parseDeepgram(JSON.parse(turn('Update', 'Microsoft chose NVIDIA for Xbox'))), { text: 'Microsoft chose NVIDIA for Xbox', final: false, endsAt: 1.5 });
+  assert.deepEqual(parseDeepgram(JSON.parse(turn('Update', 'CloseOS reconciled Larkhall VAT'))), { text: 'CloseOS reconciled Larkhall VAT', final: false, endsAt: 1.5 });
   assert.equal(parseDeepgram(JSON.parse(turn('EndOfTurn', 'x')))?.final, true);
   assert.equal(parseDeepgram({ type: 'Connected' }), null);
 });
@@ -87,11 +87,11 @@ test('Flux turns reach the browser as interims and a final, each change once', a
   const { conns, got, states } = await setup(t);
   await until(() => states().includes('listening'), 'listening');
   const ws = conns[0].ws;
-  for (const [e, text] of [['Update', ''], ['StartOfTurn', 'company'], ['Update', 'company of the year'], ['Update', 'company of the year'], ['EndOfTurn', 'company of the year.'], ['Update', '']])
+  for (const [e, text] of [['Update', ''], ['StartOfTurn', 'quarterly'], ['Update', 'quarterly vat return'], ['Update', 'quarterly vat return'], ['EndOfTurn', 'quarterly vat return.'], ['Update', '']])
     ws.send(turn(e, text));
   await until(() => got.some((m) => m.final), 'final');
   await new Promise((r) => setTimeout(r, 50));
-  assert.deepEqual(got.filter((m) => m.type === 'transcript').map((m) => [m.text, m.final]), [['company', false], ['company of the year', false], ['company of the year.', true]]);
+  assert.deepEqual(got.filter((m) => m.type === 'transcript').map((m) => [m.text, m.final]), [['quarterly', false], ['quarterly vat return', false], ['quarterly vat return.', true]]);
 });
 
 test('an empty final still closes an interim', async (t) => {

@@ -44,16 +44,19 @@ function locate(toks: Tok[], phrase: string, taken: boolean[]): [number, number]
   return null;
 }
 
-/** The first phrase of each list that the script contains wins: list a cue's main words first ("john deere" before "weeds"). */
+/** Mark each spoken alternative. Earlier phrases take precedence when two marks overlap. */
 export function cueMarks(text: string, slideCues: string[], elementCues: (string[] | null)[]): CueMark[] {
   const toks = tokens(text);
   const taken = toks.map(() => false);
   const marks: CueMark[] = [];
   const place = (phrases: string[], step: number) => {
-    const found = phrases.map((p) => locate(toks, p, taken)).find((r): r is [number, number] => !!r);
-    if (!found) return;
-    for (let k = found[0]; k <= found[1]; k++) taken[k] = true;
-    marks.push({ start: toks[found[0]].start, end: toks[found[1]].end, step });
+    for (const phrase of phrases) {
+      const found = locate(toks, phrase, taken);
+      if (!found) continue;
+      const [first, last] = found;
+      for (let k = first; k <= last; k++) taken[k] = true;
+      marks.push({ start: toks[first].start, end: toks[last].end, step });
+    }
   };
   place(slideCues, -1);
   elementCues.forEach((c, i) => c && place(c, i));

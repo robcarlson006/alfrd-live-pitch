@@ -1,5 +1,32 @@
 import { z } from 'zod';
 import { ICON_NAMES } from './icons.ts';
+import { JUDGE_TOPICS } from './judges.ts';
+
+// Locked pitch identifiers. Generic slides and datasets also support ad-hoc Q&A.
+export const CloseOsSlideId = z.enum([
+  'hook-pain', 'closeos-intro', 'q2-calibration', 'q3-reconciliation', 'this-week-chase',
+  'trust-shield', 'pqc-seal', 'pocket-fd', 'practice-triage', 'assure-ecosystem', 'close-mic-drop',
+]);
+export const CloseOsDatasetKey = z.enum([
+  'q2_calibration', 'q3_vat_breakdown', 'this_week_delta', 'trust_shield_threats',
+  'pqc_audit_metrics', 'pocket_fd_bridge', 'practice_queue', 'engineering_proof',
+]);
+
+export const CloseOsHealth = z.object({
+  status: z.literal('ok'),
+  client: z.literal('larkhall'),
+  this_week_ingested: z.boolean(),
+});
+
+export type CloseOsLiveStatus = {
+  connection: 'online' | 'offline';
+  tests: '582/582 tests';
+  seal: 'ML-DSA-65 Sealed';
+  client: 'Larkhall Q3';
+  thisWeekIngested?: boolean;
+};
+
+export const PITCH_TARGET_SECONDS = 120;
 
 // The one slide format used everywhere: script spine, Q&A bank and Claude output.
 // Charts carry only a dataset key + series names; the numbers are always looked up in code.
@@ -117,13 +144,21 @@ export const Dataset = z.object({
   seriesVerified: z.record(z.string(), z.boolean()).optional(), // per-series override of `verified` (e.g. one figure the team has confirmed)
   x: z.array(z.string()),
   series: z.record(z.string(), z.array(z.number().nullable())),
+}).superRefine(({ x, series }, ctx) => {
+  for (const [name, values] of Object.entries(series)) {
+    if (values.length !== x.length) {
+      ctx.addIssue({ code: 'custom', path: ['series', name], message: 'Expected one value per category' });
+    }
+  }
 });
 export type Dataset = z.infer<typeof Dataset>;
 
 const whole = (v: number) => Number.isInteger(v);
+const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
 
 /** "USD bn" → "$115.8bn"; anything else keeps its unit. Whole numbers drop the ".0". */
 export function formatValue(v: number, unit: string): string {
+  if (unit === 'GBP' || unit === '£') return gbp.format(v);
   if (unit === 'USD bn') return whole(v) ? `$${v}bn` : `$${v.toFixed(1)}bn`;
   if (unit === 'USD tn') return `$${Number(v.toFixed(2))}tn`;
   if (unit === 'bn') return `${v}bn`;
@@ -231,7 +266,12 @@ export type ShowState = {
   backup: boolean; // show static, locally bundled slide images on the stage
   instant?: boolean; // the live slide was called up in Q&A: it is fully built and the stage skips the long animations
   motion: boolean; // camera moves and slide morphs. false = the plain pre-v2 behaviour (kill-switch: operator toggle, key m, or ?motion=off on the stage)
+  liveStatus?: CloseOsLiveStatus;
+  demoMode?: boolean;
 };
+
+export const isDemoMode = (state: ShowState | null): boolean =>
+  Boolean(state?.demoMode || state?.live?.id === 'live-demo');
 
 /** What the operator panel shows about Claude. Not saved with the show. */
 export type AiInfo = { follow: { text: string; ms: number; error: string | null }; busy: 'answer' | 'riff' | 'research' | 'visual' | null; note: string | null; spent: number; cap: number; model: string; hasKey: boolean; bankError: string | null; activeDraftId?: string; activeQuestion?: string; stuck?: Stuck | null };
@@ -243,6 +283,7 @@ export const ClientMsg = z.discriminatedUnion('type', [
   z.object({ type: z.literal('clear') }),
   z.object({ type: z.literal('dismissStuck') }), // handled by the server before apply(): clears the operator's "couldn't answer" alert
   z.object({ type: z.literal('backup'), on: z.boolean() }),
+  z.object({ type: z.literal('demoMode'), on: z.boolean() }),
   z.object({ type: z.literal('next') }),
   z.object({ type: z.literal('back') }),
   z.object({ type: z.literal('goto'), index: z.number().int(), full: z.boolean().optional() }), // full: fully built at once (Q&A)
@@ -254,6 +295,7 @@ export const ClientMsg = z.discriminatedUnion('type', [
   z.object({ type: z.literal('ask'), text: z.string().min(1).max(1500), kind: z.enum(['answer', 'riff']).default('answer'), followup: z.string().max(100).optional() }),
   z.object({ type: z.literal('draft'), action: z.enum(['show', 'reject']), id: z.string() }),
   z.object({ type: z.literal('bank'), id: z.string() }),
+  z.object({ type: z.literal('judge'), topic: z.enum(JUDGE_TOPICS) }),
   z.object({ type: z.literal('resume') }),
   z.object({ type: z.literal('setting'), key: z.enum(['riff', 'autoShow', 'approveTangents', 'motion']), on: z.boolean() }),
   z.object({ type: z.literal('follow'), mode: z.enum(['script', 'live']) }),
@@ -267,7 +309,7 @@ export type ClientMsg = z.input<typeof ClientMsg>;
 export type MicInfo = { stage: boolean; on: boolean; listening: boolean; engine: 'deepgram' | 'chrome'; lang: 'en-GB' | 'en-US'; device: string; problem: string | null };
 
 export type ServerMsg =
-  | { type: 'state'; state: ShowState; spine: SpineSlide[]; spineError: string | null; clients: number; ai: AiInfo; bank: { id: string; question: string; ask?: string[] }[]; answers?: Draft[]; mic?: MicInfo; pending?: Draft | null }
+  | { type: 'state'; state: ShowState; spine: SpineSlide[]; spineError: string | null; clients: number; ai: AiInfo; bank: { id: string; question: string; ask?: string[] }[]; answers?: Draft[]; mic?: MicInfo; pending?: Draft | null; readOnly?: boolean }
   | { type: 'hearing'; text: string }
   | { type: 'micCmd'; action: 'start' | 'stop'; engine?: 'deepgram' | 'chrome'; lang?: 'en-GB' | 'en-US' }
   | { type: 'error'; message: string }

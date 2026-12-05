@@ -1,24 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { elementCount, isUnverified, resolveText, type ShowState, type SpineSlide } from '../shared/schema.ts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { judgeAnswers, JUDGE_TOPICS } from '../shared/judges.ts';
+import { elementCount, isDemoMode, isUnverified, resolveText, type ShowState, type SpineSlide } from '../shared/schema.ts';
 import { LivePanel } from './LivePanel.tsx';
 import { ChartLibrary } from './ChartLibrary.tsx';
-import { Teleprompter } from './Teleprompter.tsx';
+import { isQaPaused, Teleprompter, TeleprompterRoute } from './Teleprompter.tsx';
 import { useThumbs } from './thumbs.ts';
-import { demoSlides } from './demoSlides.ts';
 import { useSpeech, type Engine } from './useSpeech.ts';
 import { useDatasets, useNavKeys, useShow } from './useShow.ts';
-
-const TARGET_S = 240; // soft target for Rob's opening (beats 1–21)
-const clock = (ms: number) => {
-  const s = Math.max(0, Math.round(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
-
-/** Last slide of the opening section: the run of slides by the first speaker. Same rule as the server's log. */
-const sectionEnd = (spine: SpineSlide[]) => {
-  const i = spine.findIndex((s) => s.speaker !== spine[0]?.speaker);
-  return i < 0 ? spine.length - 1 : i - 1;
-};
+import './teleprompter.css';
 
 function useNow(ms = 500) {
   const [now, setNow] = useState(Date.now());
@@ -29,50 +18,106 @@ function useNow(ms = 500) {
   return now;
 }
 
-function Timer({ state, spine, send }: { state: ShowState | null; spine: SpineSlide[]; send: ReturnType<typeof useShow>['send'] }) {
-  const now = useNow();
-  const run = state?.rehearsal ?? null;
-  const end = sectionEnd(spine);
-  const onSlide = state?.live ? now - state.liveSince : 0;
-  const section = run
-    ? run.entries.reduce((t, e, i) => (e.index <= end ? t + ((run.entries[i + 1]?.at ?? now) - e.at) : t), 0)
-    : 0;
-  const over = section > TARGET_S * 1000;
+function MicMeter({ level }: { level: () => number }) {
+  useNow(100); // re-render ten times a second
+  return <meter className="op-meter" min={0} max={0.25} value={Math.min(0.25, level())} title="Microphone level" aria-label="Microphone level" />;
+}
+
+const editing = (target: EventTarget | null) => target instanceof Element
+  && Boolean(target.closest('input, textarea, select, [contenteditable]:not([contenteditable=false])'));
+
+function JudgeControls({ state, connected, listening, send }: {
+  state: ShowState | null;
+  connected: boolean;
+  listening: boolean;
+  send: ReturnType<typeof useShow>['send'];
+}) {
+  const [holding, setHolding] = useState(false);
+  const source = useRef<number | string | null>(null);
+  const ready = connected && Boolean(state) && !state?.backup;
+  const asking = state?.mode === 'question';
+  const canStart = ready && listening && !asking;
+  const start = useCallback((who: number | string) => {
+    if (!canStart || source.current !== null) return false;
+    source.current = who;
+    setHolding(true);
+    send({ type: 'question', action: 'start' });
+    return true;
+  }, [canStart, send]);
+  const release = useCallback((who: number | string | null, action: 'answer' | 'cancel') => {
+    if (source.current === null || (who !== null && who !== source.current)) return;
+    source.current = null;
+    setHolding(false);
+    if (connected) send({ type: 'question', action });
+  }, [connected, send]);
+
+  useEffect(() => {
+    if (!ready || !listening) release(null, 'cancel');
+  }, [ready, listening, release]);
+
+  useEffect(() => {
+    const down = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        release(null, 'cancel');
+        return;
+      }
+      if (event.key.toLowerCase() !== 'q' || event.repeat || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || editing(event.target)) return;
+      if (start('q')) event.preventDefault();
+    };
+    const up = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === 'q') release('q', 'answer');
+    };
+    const blur = () => release(null, 'cancel');
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
+    };
+  }, [start, release]);
 
   return (
-    <section className="op-timer">
-      <div>
-        <div className="label">This slide</div>
-        <div className="op-clock">{state?.live ? clock(onSlide) : '–'}</div>
+    <div className="op-judge">
+      <div className="op-judge-talk">
+        <button
+          type="button"
+          className="primary"
+          aria-pressed={holding}
+          aria-describedby="op-ptt-help"
+          disabled={!canStart && !holding}
+          onPointerDown={(event) => {
+            if (event.button === 0 && start(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerUp={(event) => release(event.pointerId, 'answer')}
+          onPointerCancel={(event) => release(event.pointerId, 'cancel')}
+          onLostPointerCapture={(event) => release(event.pointerId, 'cancel')}
+          onKeyDown={(event) => {
+            if (event.key !== ' ' && event.key !== 'Enter') return;
+            event.preventDefault();
+            if (!event.repeat) start(event.key);
+          }}
+          onKeyUp={(event) => {
+            if (event.key === ' ' || event.key === 'Enter') release(event.key, 'answer');
+          }}
+          onBlur={() => release(null, 'cancel')}
+        >{holding ? 'Release to queue answer' : 'Hold to ask (Q)'}</button>
+        <span id="op-ptt-help" className="op-meta">{listening ? 'Release when the judge finishes.' : 'Start the mic to capture questions.'}</span>
       </div>
-      <div>
-        <div className="label">Rob's opening (target {clock(TARGET_S * 1000)})</div>
-        <div className={`op-clock ${over ? 'over' : ''}`}>{run ? clock(section) : '–'}</div>
-      </div>
-      <div>
-        <div className="label">Whole run</div>
-        <div className="op-clock">{run ? clock(now - run.startedAt) : '–'}</div>
-      </div>
-      <div className="op-timer-actions">
-        {run ? (
-          <button className="primary" onClick={() => send({ type: 'rehearsal', action: 'stop' })}>
-            Stop &amp; save run
+      <div className="op-judge-label" id="op-judge-label">Judge Q&amp;A quick-fire</div>
+      <div className="op-judge-buttons" role="group" aria-labelledby="op-judge-label">
+        {JUDGE_TOPICS.map((topic) => (
+          <button key={topic} type="button" title={judgeAnswers[topic].question} disabled={!ready || asking} onClick={() => send({ type: 'judge', topic })}>
+            {judgeAnswers[topic].label}
           </button>
-        ) : (
-          <button onClick={() => send({ type: 'rehearsal', action: 'start' })}>Start rehearsal run</button>
-        )}
-        <div className="op-meta">{run ? `${run.entries.length} slides logged` : 'Logs each slide to rehearsal/'}</div>
+        ))}
       </div>
-    </section>
+    </div>
   );
 }
 
-function MicMeter({ level }: { level: () => number }) {
-  useNow(100); // re-render ten times a second
-  return <meter className="op-meter" min={0} max={0.25} value={level()} title="Microphone level" />;
-}
-
-export function Operator() {
+function ControlDesk() {
   const { state, spine, spineError, connected, clients, error, notice, send, ai, bank, answers } = useShow();
   const datasets = useDatasets();
   const [said, setSaid] = useState('');
@@ -83,16 +128,15 @@ export function Operator() {
   useNavKeys(send, state, true);
   useEffect(() => {
     const backupKey = (e: KeyboardEvent) => {
-      const target = e.target instanceof Element ? e.target : null;
       if (e.key.toLowerCase() === 'b' && !e.repeat && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.altKey
-        && !target?.closest('input, textarea, select, [contenteditable]:not([contenteditable=false])')) {
+        && !e.isComposing && !editing(e.target)) {
         e.preventDefault();
-        send({ type: 'backup', on: !state?.backup });
+        send({ type: 'backup', on: true });
       }
     };
     window.addEventListener('keydown', backupKey);
     return () => window.removeEventListener('keydown', backupKey);
-  }, [send, state?.backup]);
+  }, [send]);
 
   const cur = state && state.index >= 0 ? spine[state.index] : undefined;
   const total = state?.live ? elementCount(state.live) : 0;
@@ -102,26 +146,43 @@ export function Operator() {
   const upNext = state ? spine.slice(state.index + 1).find((s) => !skipped.includes(s.id)) : undefined;
   const text = useCallback((t: string) => resolveText(t, datasets), [datasets]);
   const unverified = (s: SpineSlide) => isUnverified(s, datasets);
-  const qaPaused = state?.mode === 'question' || Boolean(state?.live?.answer)
-    || Boolean(state?.live?.id.startsWith('qa-')) || Boolean(state?.drafts.some((d) => d.kind === 'answer'))
-    || ai?.busy === 'answer' || ai?.busy === 'research';
+  const qaPaused = isQaPaused(state, ai);
+  const demoMode = isDemoMode(state);
+  const ready = connected && Boolean(state);
 
   return (
     <div className="operator">
       <header className="op-top">
-        <h2>Operator</h2>
+        <h2>CloseOS Operator</h2>
         <span className={`pill ${connected ? 'ok' : 'bad'}`}>Server {connected ? 'connected' : 'offline'}</span>
         <span className="pill">{clients} screens</span>
         <span className={`pill ${mic.listening ? 'ok' : mic.problem || mic.on ? 'bad' : ''}`}>
           Mic {mic.listening ? `on: ${mic.engine === 'deepgram' ? 'Deepgram' : 'Chrome'} (${mic.lang})` : mic.on ? 'connecting…' : 'off'}
         </span>
-        <label className="pill toggle">
-          <input type="checkbox" checked={state?.autoCue ?? false} onChange={(e) => send({ type: 'autoCue', on: e.target.checked })} /> Follow speech
-        </label>
-        <a className="pill link" href="/stage" target="_blank">
-          Open stage
-        </a>
+        <button type="button" disabled={!ready} title="Controls automatic speech cues. The mic stays ready for Judge Q&A."
+          onClick={() => send({ type: 'autoCue', on: !state?.autoCue })}>
+          {state?.autoCue ? 'Pause listening' : 'Resume listening'}
+        </button>
+        <button type="button" disabled={!ready || state?.live?.id === 'live-demo'} aria-pressed={demoMode}
+          onClick={() => send({ type: 'demoMode', on: !state?.demoMode })}>
+          {demoMode ? 'End live demo' : 'Start live demo'}
+        </button>
+        <a className="pill link" href="/stage" target="_blank" rel="noreferrer">Open stage</a>
+        <a className="pill link" href="/teleprompter" target="_blank" rel="noreferrer">Open teleprompter</a>
       </header>
+
+      {state?.liveStatus && (
+        <section className="op-closeos-status" aria-label="CloseOS Live Status">
+          <strong>CloseOS Live Status</strong>
+          <span className={`pill ${connected && state.liveStatus.connection === 'online' ? 'ok' : ''}`}>
+            {connected && state.liveStatus.connection === 'online' ? 'Backend online' : 'Offline · Cached proof'}
+          </span>
+          <span>{state.liveStatus.client}</span>
+          <span>{state.liveStatus.tests}</span>
+          <span>{state.liveStatus.seal}</span>
+          {connected && state.liveStatus.thisWeekIngested !== undefined && <span>{state.liveStatus.thisWeekIngested ? 'This Week ingested' : 'This Week awaiting ingestion'}</span>}
+        </section>
+      )}
 
       {error && <div className="op-error">{error}</div>}
       {spineError && <div className="op-error">Script not reloaded: {spineError}</div>}
@@ -136,31 +197,28 @@ export function Operator() {
             {onScript && unverified(cur) && <span className="tag-unverified">unverified</span>}
             {onScript && cur.optional && <span className="tag-optional">✂ optional</span>}
           </div>
-          <div className="live-title">{state?.live ? text(state.live.title) : 'Stage shows the NVIDIA standby screen'}</div>
+          <div className="live-title">{state?.live ? text(state.live.title) : 'CloseOS stage on standby'}</div>
           {state?.live && (
             <div className="op-meta">
               Built {state.reveal} of {total} elements
-              {waitingFor && <> · waiting for “{waitingFor}”</>}
+              {waitingFor && !demoMode && <> · waiting for “{waitingFor}”</>}
             </div>
           )}
         </div>
         <div className="op-nav">
-          <button onClick={() => send({ type: 'back' })}>Back</button>
-          <button className="primary big" onClick={() => send({ type: 'next' })}>
+          <button disabled={!ready} onClick={() => send({ type: 'back' })}>Back</button>
+          <button className="primary big" disabled={!ready} onClick={() => send({ type: 'next' })}>
             Next
           </button>
-          <button onClick={() => send({ type: 'clear' })}>Standby</button>
-          <button className={state?.backup ? 'primary' : 'danger'} onClick={() => send({ type: 'backup', on: !state?.backup })}>{state?.backup ? 'Resume live deck (B)' : 'Backup deck (B)'}</button>
-          <a className="pill link" href="/fallback/spine.pdf" target="_blank" rel="noreferrer">Open deck PDF</a>
-          <a className="pill link" href="/fallback/qa-bank.pdf" target="_blank" rel="noreferrer">Open Q&amp;A PDF</a>
-          <div className="op-meta">Keys: → or Space next, ← back. Speech still moves the deck too.</div>
+          <button disabled={!ready} onClick={() => send({ type: 'clear' })}>Standby</button>
+          <button disabled={!ready} className={state?.backup ? 'primary' : 'danger'} onClick={() => send({ type: 'backup', on: !state?.backup })}>{state?.backup ? 'Resume live deck' : 'Panic fallback (B)'}</button>
+          <div className="op-meta">→ or Space for next. ← for back.</div>
         </div>
       </section>
 
-      <LivePanel state={state} ai={ai} connected={connected} bank={bank} answers={answers} datasets={datasets} send={send} spine={spine} thumb={thumb} />
+      <LivePanel state={state} ai={ai} connected={connected} bank={bank} answers={answers} datasets={datasets} send={send} spine={spine} thumb={thumb}
+        judgeControls={<JudgeControls state={state} connected={connected} listening={mic.listening} send={send} />} />
       <ChartLibrary spine={spine} datasets={datasets} connected={connected} send={send} />
-
-      <Timer state={state} spine={spine} send={send} />
 
       <section className="op-speech">
         <div className="op-mic">
@@ -203,7 +261,7 @@ export function Operator() {
             {state.lastCue.receivedAt !== undefined && <> · {state.lastCue.at - state.lastCue.receivedAt} ms from transcript receipt</>}
           </div>
         )}
-        {!qaPaused && upNext && <div className="op-meta">Next slide listens for: {upNext.cues.map((c) => `“${c}”`).join(', ')}</div>}
+        {!qaPaused && !demoMode && state?.autoCue && !state.backup && upNext && <div className="op-meta">Next slide listens for {upNext.cues.map((c) => `“${c}”`).join(', ')}</div>}
         <form
           className="op-sim"
           onSubmit={(e) => {
@@ -249,20 +307,15 @@ export function Operator() {
         </ol>
       </section>
 
-      <details>
-        <summary className="label">Extra slides (not in the script)</summary>
-        <div className="op-slides">
-          {demoSlides.map((s) => (
-            <div key={s.id} className="op-card">
-              <div className="op-card-title">{s.title}</div>
-              <button onClick={() => send({ type: 'push', slide: s })}>Show now</button>
-            </div>
-          ))}
-        </div>
-      </details>
       </div>
-      <Teleprompter spine={spine} index={state?.index ?? -1} reveal={state?.reveal ?? 0} onScript={Boolean(onScript)} skipped={skipped} paused={qaPaused} resolve={text} send={send} />
+      <Teleprompter spine={spine} index={state?.index ?? -1} reveal={state?.reveal ?? 0} onScript={Boolean(onScript)}
+        skipped={skipped} paused={qaPaused} cueActive={Boolean(state?.autoCue && !state.backup)} demoMode={demoMode}
+        startedAt={state?.rehearsal?.startedAt ?? null} connected={ready} resolve={text} send={send} />
       </div>
     </div>
   );
+}
+
+export function Operator() {
+  return /^\/teleprompter\/?$/.test(window.location.pathname) ? <TeleprompterRoute /> : <ControlDesk />;
 }

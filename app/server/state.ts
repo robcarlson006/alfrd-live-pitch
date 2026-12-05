@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
-import { ClientMsg, Dataset, elementCount, lookup, resolveText, slideTexts, SpineSlide, tokenRefs, type Draft, type Rehearsal, type RunEntry, type ShowState, type Slide, type Step } from '../shared/schema.ts';
+import { ClientMsg, CloseOsHealth, Dataset, PITCH_TARGET_SECONDS, elementCount, isDemoMode, lookup, resolveText, slideTexts, SpineSlide, tokenRefs, type CloseOsLiveStatus, type Draft, type Rehearsal, type RunEntry, type ShowState, type Slide, type Step } from '../shared/schema.ts';
+import { judgeAnswers } from '../shared/judges.ts';
 import { findCue, findInterimCue, words, type Candidate } from './cues.ts';
 
 export const DATA_DIR = path.resolve(import.meta.dirname, '../../data/clean');
@@ -12,13 +13,40 @@ const STATE_FILE = process.env.STATE_FILE || path.resolve(import.meta.dirname, '
 
 export type Ctx = { datasets: Map<string, Dataset>; spine: SpineSlide[]; pauseCues?: boolean };
 
+export const CACHED_CLOSEOS_STATUS: Readonly<CloseOsLiveStatus> = {
+  connection: 'offline',
+  tests: '582/582 tests',
+  seal: 'ML-DSA-65 Sealed',
+  client: 'Larkhall Q3',
+};
+
+export async function probeCloseOsStatus(request: typeof fetch = fetch): Promise<CloseOsLiveStatus> {
+  try {
+    const response = await request('http://localhost:8000/api/health', {
+      signal: AbortSignal.timeout(1500),
+      redirect: 'error',
+    });
+    if (response.ok) {
+      const health = CloseOsHealth.safeParse(await response.json());
+      if (health.success) return { ...CACHED_CLOSEOS_STATUS, connection: 'online', thisWeekIngested: health.data.this_week_ingested };
+    }
+  } catch {
+    // The pitch can run without the separately hosted CloseOS backend.
+  }
+  return { ...CACHED_CLOSEOS_STATUS };
+}
+
 export function loadDatasets(dir = DATA_DIR): Map<string, Dataset> {
   const out = new Map<string, Dataset>();
   if (!fs.existsSync(dir)) return out;
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
-    const parsed = Dataset.safeParse(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
-    if (parsed.success) out.set(parsed.data.key, parsed.data);
-    else console.warn(`[data] skipped ${f}: ${parsed.error.issues[0]?.message}`);
+    try {
+      const parsed = Dataset.safeParse(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+      if (parsed.success) out.set(parsed.data.key, parsed.data);
+      else console.warn(`[data] skipped ${f}: ${parsed.error.issues[0]?.message}`);
+    } catch (error) {
+      console.warn(`[data] skipped ${f}: ${(error as Error).message}`);
+    }
   }
   return out;
 }
@@ -28,10 +56,7 @@ export const stripAllowed = (t: string) =>
   t
     .replace(new RegExp(`\\b\\d{1,2} ${MONTH}\\b`, 'g'), '')
     .replace(/\b(19|20)\d\d\b/g, '')
-    .replace(/\bper \$1m\b/g, '') // the emissions-intensity unit
-    .replace(/\bFY\d\d\b|\bQ[1-4]\b|\bScopes? [123](?:(?:, | ?(?:\+|\/|&|and|or|to) ?(?:Scope )?)[123])*\b/g, '')
-    .replace(/\b(NV1|RIVA 128|GeForce 256|DGX-1|NVL72|3D|A100|H100|H200|H20|B200|MI355X)\b/g, '')
-    .replace(/\b(Fortune 100|Global 100|TIME100|AI21)\b/g, ''); // product names, then award and company names
+    .replace(/\b(FY\d\d|Q[1-4]|26A2|FIPS 204|ML-DSA-65|SHA3-256|VFOOD7720|VFOOD4220|VAT Notice 703|LCR-1238|BE-4289|BCI-5549|THREAT-INJ-001|THREAT-BEC-001)\b/gi, '');
 
 /** null if the slide can be shown; otherwise what is wrong with it. */
 export function checkSlide(slide: Slide, datasets: Map<string, Dataset>): string | null {
@@ -72,7 +97,7 @@ export function checkSlide(slide: Slide, datasets: Map<string, Dataset>): string
     }
   }
   // Figures in the text ({{key | series | x}}) must exist, and digits outside them are refused:
-  // every quantity on screen comes from data/. Dates and names are allowed: 1993, 12 November, FY18, Q3, Scope 3.
+  // every quantity on screen comes from data/. Dates and named standards are allowed.
   for (const text of slideTexts(slide)) {
     for (const r of tokenRefs(text)) if (lookup(datasets, r.key, r.series, r.x) === undefined) return `No value for {{${r.key} | ${r.series} | ${r.x}}}`;
     if (/\d/.test(stripAllowed(resolveText(text, new Map())))) return `Hand-typed number in "${text}". Put it in data/clean and write it as {{dataset | series | x}}`;
@@ -199,7 +224,7 @@ export function addDraft(state: ShowState, d: Draft): ShowState {
   };
 }
 
-const COMMON = new Set('that this with from have they them then than there their what when which would could should about because just like really very also been were will your some more into over know think going thing things here well actually right okay yeah people want make made much many only even every where nvidia company'.split(' '));
+const COMMON = new Set('that this with from have they them then than there their what when which would could should about because just like really very also been were will your some more into over know think going thing things here well actually right okay yeah people want make made much many only even every where closeos company'.split(' '));
 const contentWords = (t: string) => words(t).filter((w) => w.length >= 4 && !COMMON.has(w));
 
 /**
@@ -361,7 +386,16 @@ function reduce(state: ShowState, msg: z.output<typeof ClientMsg>, { datasets, s
     case 'dismissStuck': // the server's own alert, not show state
       return state;
     case 'backup':
-      return { ...state, backup: msg.on, heard: '', stray: '' };
+      return {
+        ...state, backup: msg.on, heard: '', stray: '',
+        ...(msg.on ? {
+          demoMode: false, mode: 'script', question: '', questionTail: '',
+          consumed: state.mode === 'question' && state.questionTail ? IGNORE_UTTERANCE : state.consumed,
+        } : {}),
+      };
+    case 'demoMode':
+      if (msg.on && state.backup) return 'Resume the live deck before starting a demo';
+      return { ...state, demoMode: msg.on, heard: '', stray: '' };
     case 'clear':
       return { ...state, seen: [], index: -1, live: null, reveal: 0, liveSince: Date.now(), heard: '' };
     case 'push': {
@@ -393,8 +427,9 @@ function reduce(state: ShowState, msg: z.output<typeof ClientMsg>, { datasets, s
     case 'rehearsal': {
       if (msg.action === 'stop') return { ...state, rehearsal: null };
       const now = Date.now();
-      const entries: RunEntry[] = state.index >= 0 ? [{ id: spine[state.index].id, index: state.index, at: now, via: 'goto' }] : [];
-      return { ...state, seen: state.index >= 0 ? [spine[state.index].id] : [], rehearsal: { startedAt: now, entries } };
+      const current = spine[state.index];
+      const entries: RunEntry[] = current ? [{ id: current.id, index: state.index, at: now, via: 'goto' }] : [];
+      return { ...state, seen: current ? [current.id] : [], rehearsal: { startedAt: now, entries } };
     }
     case 'question':
       if (msg.action === 'start') return { ...state, mode: 'question', question: '', questionTail: '', heard: '', consumed: 0, stray: '' };
@@ -406,6 +441,14 @@ function reduce(state: ShowState, msg: z.output<typeof ClientMsg>, { datasets, s
       const rest = { ...state, drafts: state.drafts.filter((x) => x !== d) };
       if (msg.action !== 'show') return rest;
       return d.goto !== undefined && spine[d.goto] ? showFull(rest, spine, d.goto) : cover(rest, d.slide);
+    }
+    case 'judge': {
+      const { question, slide } = judgeAnswers[msg.topic];
+      if (state.drafts.some((d) => d.slide.id === slide.id)) return state;
+      return addDraft(state, {
+        id: `${slide.id}-${crypto.randomUUID()}`, kind: 'answer', heard: question,
+        slide, from: 'prepared', at: Date.now(),
+      });
     }
     case 'resume':
       return resume(state, spine);
@@ -422,7 +465,7 @@ function reduce(state: ShowState, msg: z.output<typeof ClientMsg>, { datasets, s
     case 'transcript':
       if (state.mode === 'question')
         return msg.final ? { ...state, question: `${state.question} ${msg.text}`.trim().slice(-1500), questionTail: '' } : { ...state, questionTail: msg.text };
-      return hear(state, msg.text, msg.final, spine, pauseCues, msg.receivedAt);
+      return hear(state, msg.text, msg.final, spine, pauseCues || isDemoMode(state), msg.receivedAt);
   }
 }
 
@@ -445,7 +488,8 @@ export function runReport(run: Rehearsal, stoppedAt: number, spine: SpineSlide[]
     stoppedAt: new Date(stoppedAt).toISOString(),
     totalSeconds: Math.round((stoppedAt - run.startedAt) / 100) / 10,
     openingSectionSeconds: sum(slides.filter((s) => inSection(s.id))),
-    openingSectionTargetSeconds: 240,
+    openingSectionTargetSeconds: 20,
+    pitchTargetSeconds: PITCH_TARGET_SECONDS,
     cueFired: slides.filter((s) => s.via === 'cue').length,
     medianCueDispatchMs: cueTimes.length ? (cueTimes[middle] + cueTimes[Math.floor((cueTimes.length - 1) / 2)]) / 2 : null,
     followed: slides.filter((s) => s.via === 'live').length,
@@ -454,8 +498,10 @@ export function runReport(run: Rehearsal, stoppedAt: number, spine: SpineSlide[]
   };
 }
 
-/** Last slide of the opening section: the run of slides by the first speaker (Rob's "why", beats 1–21). */
+/** Last slide of the opening pain section, or the first speaker's final slide for a custom spine. */
 export function sectionLastIndex(spine: SpineSlide[]): number {
+  const product = spine.findIndex((s) => s.id === 'q2-calibration');
+  if (product > 0 && spine[0]?.id === 'hook-pain') return product - 1;
   const i = spine.findIndex((s) => s.speaker !== spine[0]?.speaker);
   return i < 0 ? spine.length - 1 : i - 1;
 }
