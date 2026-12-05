@@ -147,6 +147,7 @@ svg{width:100%;height:auto}polyline{fill:none;stroke-width:3}polyline.bad{stroke
 .src{margin-top:auto;padding-top:8px;font:11px/1.35 ui-monospace,Menlo,monospace;color:var(--mut);max-height:4.2em;overflow:hidden}
 .notes{display:none;position:fixed;left:0;right:0;bottom:0;background:#111827;color:#F9FAFB;padding:12px 4vw;font-size:18px}.notes p{margin:.2em 0}body.shownotes .notes.on{display:block}
 .pg{position:absolute;right:16px;top:14px;font:12px ui-monospace,Menlo,monospace;color:var(--mut)}nav{position:fixed;left:12px;bottom:10px;font:12px ui-monospace,Menlo,monospace;color:var(--mut)}body.shownotes nav{display:none}
+@media (max-width:820px),(orientation:portrait){main{display:block;height:auto;padding:8px}section{aspect-ratio:auto;max-height:none;min-height:calc(100vh - 16px);overflow:visible;padding:20px 16px 48px}.split{grid-template-columns:1fr}.row .big{min-width:140px}table{font-size:12px}}
 @media print{@page{size:landscape;margin:8mm}html,body{height:auto;background:#fff}main{display:block;padding:0}section{display:flex!important;page-break-after:always;break-after:page;max-height:none;border:none;width:100%}.notes,nav{display:none!important}}`;
 
 const js = `(()=>{const s=[...document.querySelectorAll('section')],n=[...document.querySelectorAll('.notes')];let i=Math.max(0,Math.min(s.length-1,(parseInt(location.hash.slice(1))||1)-1));
