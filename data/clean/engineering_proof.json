@@ -1,0 +1,122 @@
+{
+  "key": "engineering_proof",
+  "title": "Engineering proof: tests, waves, route coverage and side challenges",
+  "unit": "",
+  "units": {
+    "Tests passing at submission (W6)": "tests",
+    "Tests collected at submission (W6)": "tests",
+    "Tests failing at submission (W6)": "tests",
+    "Tests in current source snapshot": "tests",
+    "Test suites": "suites",
+    "Merge conflicts": "conflicts",
+    "Agents in the build waves": "agents",
+    "Build waves (W0–W6)": "waves",
+    "Build time W0 start to W6 end": "minutes",
+    "Close coverage level": "level",
+    "Chase coverage level (from)": "level",
+    "Chase coverage level (to)": "level",
+    "Advise coverage level": "level",
+    "Side challenges entered": "challenges",
+    "Side quests proven live (Trust Shield threats)": "threats",
+    "ElevenLabs + n8n client adapters": "modules",
+    "iOS companion Swift source files": "files",
+    "iOS companion screens": "screens",
+    "Interactive PDF guide pages": "pages",
+    "Interactive PDF guide internal links": "links"
+  },
+  "source": "sources/alfrd-hackathon/PROGRESS.md, sources/alfrd-hackathon/README.md, sources/alfrd-hackathon/SPEC.md, sources/alfrd-hackathon/tests/ (pytest collection) and the sources/alfrd-hackathon/ios/ / sources/alfrd-hackathon/backend/integrations/ source tree",
+  "seriesSources": {
+    "Tests passing at submission (W6)": "sources/alfrd-hackathon/PROGRESS.md W6 row (\"582 passed\"); confirmed by re-running robcarlson006/alfrd-hackathon@10698ff \"chore(submission): polish README, PROGRESS, iOS companion, ASSURE Voice, and demo pipeline (582 tests)\"",
+    "Tests collected at submission (W6)": "Re-run at robcarlson006/alfrd-hackathon@10698ff (2026-12-05): 582 passed, 0 failed of 582 [app/scripts/alfrd-test-verification.json]",
+    "Tests failing at submission (W6)": "Re-run at robcarlson006/alfrd-hackathon@10698ff (2026-12-05) [app/scripts/alfrd-test-verification.json]",
+    "Tests in current source snapshot": "python -m pytest --collect-only -q (temp copy of sources/alfrd-hackathon); sources/alfrd-hackathon/PROGRESS.md verification: \"409 passed, 0 failed across 10 test suites\" (after audit commit 57f6a84)",
+    "Test suites": "tests/test_api_contracts.py, tests/test_demo_pipeline.py, tests/test_dotenv_and_tts_cache.py, tests/test_engine_larkhall.py, tests/test_ingest_larkhall.py, tests/test_pqc_mldsa.py, tests/test_practice_triage.py, tests/test_stress_synthetic.py, tests/test_voice_assure.py, tests/test_working_papers_audit.py",
+    "Merge conflicts": "No source file in sources/alfrd-hackathon records a merge-conflict count; needs a primary source before it is spoken",
+    "Agents in the build waves": "sources/alfrd-hackathon/PROGRESS.md (\"All 4 Agents\": Antigravity, Claude Code, Codex CLI, Devin Max)",
+    "Build waves (W0–W6)": "sources/alfrd-hackathon/PROGRESS.md wave ledger rows W0–W6",
+    "Build time W0 start to W6 end": "sources/alfrd-hackathon/PROGRESS.md wave ledger 11:30–14:25",
+    "Close coverage level": "sources/alfrd-hackathon/README.md route line",
+    "Chase coverage level (from)": "sources/alfrd-hackathon/README.md route line",
+    "Chase coverage level (to)": "sources/alfrd-hackathon/README.md route line",
+    "Advise coverage level": "sources/alfrd-hackathon/README.md route line",
+    "Side challenges entered": "sources/alfrd-hackathon/SPEC.md §1: ElevenLabs Creator, n8n Cloud Pro",
+    "Side quests proven live (Trust Shield threats)": "sources/alfrd-hackathon/SPEC.md §2.3 \"Side Quests Proven Live\"; app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): trust_shield.all_alerts()",
+    "ElevenLabs + n8n client adapters": "sources/alfrd-hackathon/backend/integrations/: elevenlabs_client.py, n8n_client.py",
+    "iOS companion Swift source files": "sources/alfrd-hackathon/ios/CloseOSCompanion/Sources/",
+    "iOS companion screens": "sources/alfrd-hackathon/ios/CloseOSCompanion/Sources/*View.swift: ApproveView.swift, MondayView.swift, ShieldView.swift, SignOffView.swift, VoiceCallView.swift",
+    "Interactive PDF guide pages": "sources/alfrd-hackathon/README.md (docs/CloseOS-Interactive-Guide.pdf)",
+    "Interactive PDF guide internal links": "sources/alfrd-hackathon/README.md (docs/CloseOS-Interactive-Guide.pdf)"
+  },
+  "asOf": "2026-12-05",
+  "placeholder": false,
+  "curated": false,
+  "verified": true,
+  "seriesVerified": {
+    "Merge conflicts": false
+  },
+  "x": [
+    "value"
+  ],
+  "series": {
+    "Tests passing at submission (W6)": [
+      582
+    ],
+    "Tests collected at submission (W6)": [
+      582
+    ],
+    "Tests failing at submission (W6)": [
+      0
+    ],
+    "Tests in current source snapshot": [
+      409
+    ],
+    "Test suites": [
+      10
+    ],
+    "Merge conflicts": [
+      null
+    ],
+    "Agents in the build waves": [
+      4
+    ],
+    "Build waves (W0–W6)": [
+      7
+    ],
+    "Build time W0 start to W6 end": [
+      175
+    ],
+    "Close coverage level": [
+      3
+    ],
+    "Chase coverage level (from)": [
+      2
+    ],
+    "Chase coverage level (to)": [
+      3
+    ],
+    "Advise coverage level": [
+      2
+    ],
+    "Side challenges entered": [
+      2
+    ],
+    "Side quests proven live (Trust Shield threats)": [
+      5
+    ],
+    "ElevenLabs + n8n client adapters": [
+      2
+    ],
+    "iOS companion Swift source files": [
+      12
+    ],
+    "iOS companion screens": [
+      5
+    ],
+    "Interactive PDF guide pages": [
+      6
+    ],
+    "Interactive PDF guide internal links": [
+      33
+    ]
+  }
+}

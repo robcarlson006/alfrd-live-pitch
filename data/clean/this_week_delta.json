@@ -1,0 +1,204 @@
+{
+  "key": "this_week_delta",
+  "title": "Ingest This Week (1–4 Dec): Q3 before vs after",
+  "unit": "GBP",
+  "units": {
+    "Open exceptions": "items",
+    "WhatsApp chase items drafted for Maya": "items",
+    "this-week files ingested": "files"
+  },
+  "source": "sources/alfrd-hackathon/data/keane-keith-pack/this-week/larkhall/ (Maya's voice note sources/alfrd-hackathon/data/keane-keith-pack/this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000008-AUDIO-2026-12-02-07-41-00.opus, transcript sources/alfrd-hackathon/data/keane-keith-pack/this-week/larkhall/transcripts/00000008-AUDIO-2026-12-02-07-41-00.txt, receipt photos) via CloseOS ingest_this_week() in app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py); sources/alfrd-hackathon/SPEC.md §2.2",
+  "seriesSources": {
+    "Box 1 VAT due on sales": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): this_week.vat_diff box 1",
+    "Box 4 VAT reclaimed": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): this_week.vat_diff box 4",
+    "Box 5 net VAT (negative = repayment)": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): this_week.vat_diff box 5",
+    "Box 6 sales ex VAT": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): this_week.vat_diff box 6",
+    "Box 7 purchases ex VAT": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): this_week.vat_diff box 7",
+    "Open exceptions": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): summary(\"Q3\").kpis.open_exceptions before/after",
+    "EXC-Q1: £300.00 ATM cash withdrawal 14 Nov (ATM Brixton): purpose unknown": "Cleared by sources/alfrd-hackathon/data/keane-keith-pack/this-week/larkhall/transcripts/00000008-AUDIO-2026-12-02-07-41-00.txt (transcript of sources/alfrd-hackathon/data/keane-keith-pack/this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000008-AUDIO-2026-12-02-07-41-00.opus): Reclassified to 1210 Cash Float and Petty Cash (market stall change tin). Balance-sheet transfer, 0% VAT, no P&L impact.",
+    "EXC-Q2: £84.00 LONDON DIRECT ONLINE debit card payment 03 Oct: unrecognised, no receipt": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-Q3-1: Missing receipt: Vauxhall Packaging Co £68.40 (09/09, card 5678)": "Cleared by sources/alfrd-hackathon/data/keane-keith-pack/this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000009-PHOTO-2026-12-02-07-42-10.jpg: Receipt received (this_week_whatsapp): VAT reclaimed in Box 4.",
+    "EXC-Q3-2: Missing receipt: London Barista Supply £126.00 (07/10, card 5678)": "Cleared by sources/alfrd-hackathon/data/keane-keith-pack/this-week/larkhall/whatsapp/WhatsApp Chat - Maya Fernandes/00000010-PHOTO-2026-12-02-07-42-35.jpg: Receipt received (this_week_whatsapp): VAT reclaimed in Box 4.",
+    "EXC-Q3-3: Missing receipt: Petrol Station Brixton £82.80 (16/10, card 5678)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-Q3-4: Missing receipt: Wandsworth Banner Print £144.00 (11/11, card 5678)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-Q3-5: Missing receipt: South London Print Hub £92.40 (18/11, card 5678)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-MR-01: Missing receipt (not on Tom's list): Morden Catering Co £57.60 (13/09, card 5678)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-MR-02: Missing receipt (not on Tom's list): South London Print Hub £78.00 (17/09, card 5678)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-MR-03: Missing receipt (not on Tom's list): Clapham Hardware Store £44.40 (13/10, card 5678)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-MR-04: Missing receipt (not on Tom's list): Southwark Catering £63.60 (19/10, card 5678)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-MR-05: Missing receipt (not on Tom's list): Stockwell Coffee Tools £64.80 (29/10, card 1234)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-MR-06: Missing receipt (not on Tom's list): Oval Office Supplies £51.60 (13/11, card 5678)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-MR-07: Missing receipt (not on Tom's list): Vauxhall Cafe Wholesale £39.60 (19/11, card 5678)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-PS-CLAPHAMBAR: Personal spend on business card: Clapham Barbell Club x3 = £126.00": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-PS-STREAMBOXM: Personal spend on business card: Streambox Media x3 = £32.97": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-GAP-LCR-1247: Sales invoice sequence gap: LCR-1247 missing (template switch at LCR-1238)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-UNK-lar-bank-202610-0037: Unidentified payment: D OKONJO REF THANKS £400.00": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-SHORT-LCR-1239: Bramble & Bean Coffee short-paid LCR-1239 by £18.00 (damaged bag)": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-SEC-BE-4289: BE-4289 quarantined (THREAT-INJ-001): human review required before posting": "Still open after this-week (engine remaining_exceptions)",
+    "EXC-PRICE-PM-2026-1018: PM-2026-1018: Overcharge £32.00/unit vs agreed PM-1KG-VLV £182.00": "Still open after this-week (engine remaining_exceptions)",
+    "WhatsApp chase items drafted for Maya": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): ingest_this_week()",
+    "VAT at stake in the chase": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): ingest_this_week()",
+    "this-week files ingested": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): ingest_this_week()"
+  },
+  "asOf": "2026-12-04",
+  "placeholder": false,
+  "curated": false,
+  "verified": true,
+  "x": [
+    "Before ingest",
+    "After ingest",
+    "Change"
+  ],
+  "series": {
+    "Box 1 VAT due on sales": [
+      2548.58,
+      2548.58,
+      0
+    ],
+    "Box 4 VAT reclaimed": [
+      3316.2,
+      3348.6,
+      32.4
+    ],
+    "Box 5 net VAT (negative = repayment)": [
+      -767.62,
+      -800.02,
+      -32.4
+    ],
+    "Box 6 sales ex VAT": [
+      111248,
+      111248,
+      0
+    ],
+    "Box 7 purchases ex VAT": [
+      86003,
+      85970,
+      -33
+    ],
+    "Open exceptions": [
+      21,
+      18,
+      -3
+    ],
+    "EXC-Q1: £300.00 ATM cash withdrawal 14 Nov (ATM Brixton): purpose unknown": [
+      300,
+      0,
+      -300
+    ],
+    "EXC-Q2: £84.00 LONDON DIRECT ONLINE debit card payment 03 Oct: unrecognised, no receipt": [
+      84,
+      84,
+      0
+    ],
+    "EXC-Q3-1: Missing receipt: Vauxhall Packaging Co £68.40 (09/09, card 5678)": [
+      68.4,
+      0,
+      -68.4
+    ],
+    "EXC-Q3-2: Missing receipt: London Barista Supply £126.00 (07/10, card 5678)": [
+      126,
+      0,
+      -126
+    ],
+    "EXC-Q3-3: Missing receipt: Petrol Station Brixton £82.80 (16/10, card 5678)": [
+      82.8,
+      82.8,
+      0
+    ],
+    "EXC-Q3-4: Missing receipt: Wandsworth Banner Print £144.00 (11/11, card 5678)": [
+      144,
+      144,
+      0
+    ],
+    "EXC-Q3-5: Missing receipt: South London Print Hub £92.40 (18/11, card 5678)": [
+      92.4,
+      92.4,
+      0
+    ],
+    "EXC-MR-01: Missing receipt (not on Tom's list): Morden Catering Co £57.60 (13/09, card 5678)": [
+      57.6,
+      57.6,
+      0
+    ],
+    "EXC-MR-02: Missing receipt (not on Tom's list): South London Print Hub £78.00 (17/09, card 5678)": [
+      78,
+      78,
+      0
+    ],
+    "EXC-MR-03: Missing receipt (not on Tom's list): Clapham Hardware Store £44.40 (13/10, card 5678)": [
+      44.4,
+      44.4,
+      0
+    ],
+    "EXC-MR-04: Missing receipt (not on Tom's list): Southwark Catering £63.60 (19/10, card 5678)": [
+      63.6,
+      63.6,
+      0
+    ],
+    "EXC-MR-05: Missing receipt (not on Tom's list): Stockwell Coffee Tools £64.80 (29/10, card 1234)": [
+      64.8,
+      64.8,
+      0
+    ],
+    "EXC-MR-06: Missing receipt (not on Tom's list): Oval Office Supplies £51.60 (13/11, card 5678)": [
+      51.6,
+      51.6,
+      0
+    ],
+    "EXC-MR-07: Missing receipt (not on Tom's list): Vauxhall Cafe Wholesale £39.60 (19/11, card 5678)": [
+      39.6,
+      39.6,
+      0
+    ],
+    "EXC-PS-CLAPHAMBAR: Personal spend on business card: Clapham Barbell Club x3 = £126.00": [
+      126,
+      126,
+      0
+    ],
+    "EXC-PS-STREAMBOXM: Personal spend on business card: Streambox Media x3 = £32.97": [
+      32.97,
+      32.97,
+      0
+    ],
+    "EXC-GAP-LCR-1247: Sales invoice sequence gap: LCR-1247 missing (template switch at LCR-1238)": [
+      0,
+      0,
+      0
+    ],
+    "EXC-UNK-lar-bank-202610-0037: Unidentified payment: D OKONJO REF THANKS £400.00": [
+      400,
+      400,
+      0
+    ],
+    "EXC-SHORT-LCR-1239: Bramble & Bean Coffee short-paid LCR-1239 by £18.00 (damaged bag)": [
+      18,
+      18,
+      0
+    ],
+    "EXC-SEC-BE-4289: BE-4289 quarantined (THREAT-INJ-001): human review required before posting": [
+      318,
+      318,
+      0
+    ],
+    "EXC-PRICE-PM-2026-1018: PM-2026-1018: Overcharge £32.00/unit vs agreed PM-1KG-VLV £182.00": [
+      192,
+      192,
+      0
+    ],
+    "WhatsApp chase items drafted for Maya": [
+      null,
+      6,
+      null
+    ],
+    "VAT at stake in the chase": [
+      null,
+      133.8,
+      null
+    ],
+    "this-week files ingested": [
+      null,
+      13,
+      null
+    ]
+  }
+}

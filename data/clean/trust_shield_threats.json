@@ -1,0 +1,65 @@
+{
+  "key": "trust_shield_threats",
+  "title": "Trust Shield: threats caught before anything is paid or booked",
+  "unit": "GBP",
+  "units": {
+    "Severity (4 = critical)": "level",
+    "Held from auto-approval": "flag"
+  },
+  "source": "CloseOS trust_shield.all_alerts() in app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py); THREAT-INJ-001 sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/bills/brewline_equipment_BE-4289.pdf (prompt_injection, quarantined); THREAT-BEC-001 sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/email/2026-11-20_1018_bluebell_bank_update.eml claims 12-39-99 / 99887766 from bluebell-coffee.test vs Peppol UBL sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/bills/e-invoices/BCI-5549.xml 12-35-10 / 81002345 (bluebellcoffee.test), blocked; price lists sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/price-lists/",
+  "seriesSources": {
+    "Amount at risk": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): alert amount_gbp (BEC = BCI-5549 payment; price findings = gross overcharge; BCI-5512's two alerts are the same £720, so the invoice total is £912.00 as in sources/alfrd-hackathon/README.md)",
+    "Billed / claimed": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): price-variance comparison.claimed (sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/bills/pressmark_packaging_PM-2026-1018.pdf, sources/alfrd-hackathon/data/keane-keith-pack/clients/larkhall/bills/bluebell_coffee_imports_BCI-5512.pdf)",
+    "Agreed / verified": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): price-variance comparison.verified (supplier price list or Peppol e-invoice)",
+    "Severity (4 = critical)": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): alert severity",
+    "Held from auto-approval": "app/scripts/alfrd-engine-snapshot.json (CloseOS engine run by app/scripts/alfrd_engine_extract.py): alert status quarantined / blocked / review"
+  },
+  "asOf": "2026-11-30",
+  "placeholder": false,
+  "curated": false,
+  "verified": true,
+  "x": [
+    "THREAT-INJ-001",
+    "THREAT-BEC-001",
+    "THREAT-PRC-001",
+    "THREAT-PRC-002",
+    "THREAT-PRC-003"
+  ],
+  "series": {
+    "Amount at risk": [
+      null,
+      4324,
+      192,
+      720,
+      720
+    ],
+    "Billed / claimed": [
+      null,
+      null,
+      214,
+      720,
+      4320
+    ],
+    "Agreed / verified": [
+      null,
+      null,
+      182,
+      0,
+      3600
+    ],
+    "Severity (4 = critical)": [
+      4,
+      4,
+      3,
+      3,
+      3
+    ],
+    "Held from auto-approval": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}
