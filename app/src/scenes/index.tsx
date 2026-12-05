@@ -1,22 +1,18 @@
 import type { ComponentType } from 'react';
 import type { Dataset } from '../../shared/schema.ts';
-import { DcfDrivers } from './DcfDrivers.tsx';
-import { DcfSummary } from './DcfSummary.tsx';
-import { BridgeStack } from './BridgeStack.tsx';
-import { Workers } from './Workers.tsx';
-import { Connections } from './Connections.tsx';
-import { AiIndustries } from './AiIndustries.tsx';
-import { SpaceRace } from './SpaceRace.tsx';
-import { WallStreet } from './WallStreet.tsx';
-import { Napkin } from './Napkin.tsx';
-import { FirstGpu } from './FirstGpu.tsx';
-import { FourLayers, Handoff } from './FourLayers.tsx';
-import { Bubble } from './Bubble.tsx';
-import { Returns } from './Returns.tsx';
-import { Recommendation } from './Recommendation.tsx';
-import { Close } from './Close.tsx';
-import { Demand } from './Demand.tsx';
-import { OpenEcosystem } from './OpenEcosystem.tsx';
+import { HookPain } from './HookPain.tsx';
+import { CloseosIntro } from './CloseosIntro.tsx';
+import { Q2Calibration } from './Q2Calibration.tsx';
+import { Q3Reconciliation } from './Q3Reconciliation.tsx';
+import { ThisWeekChase } from './ThisWeekChase.tsx';
+import { TrustShield } from './TrustShield.tsx';
+import { PqcSeal } from './PqcSeal.tsx';
+import { PocketFd } from './PocketFd.tsx';
+import { PracticeTriage } from './PracticeTriage.tsx';
+import { AssureEcosystem } from './AssureEcosystem.tsx';
+import { CloseMicDrop } from './CloseMicDrop.tsx';
+import { LiveDemo } from './LiveDemo.tsx';
+import './closeos.css';
 import './scenes.css';
 
 /** `stage` = how many of the slide's points have been said so far, so each scene builds with the speaker. */
@@ -33,28 +29,24 @@ export type SceneProps = {
 };
 
 /**
- * Bespoke animated scenes, keyed by spine slide id. They sit on the right of the slide while its own title and
- * points stay on the left, so docs/script/spine.yaml needs no change. A slide id that isn't here simply has no scene.
+ * Bespoke animated scenes, keyed by the locked spine slide ids. They sit on the right of the slide while its own title
+ * and points stay on the left, so docs/script/spine.yaml needs no change. A slide id that isn't here has no scene.
+ * Each scene builds one beat per point said (`stage`, at most four: the schema's bullet limit); its file header lists
+ * what each beat shows, so the script lane can write points that land on them. /stage?gallery previews them all.
  */
 const scenes: Record<string, ComponentType<SceneProps>> = {
-  'space-race': SpaceRace,
-  'already-doing': AiIndustries,
-  'wall-street': WallStreet,
-  founding: Napkin,
-  'first-gpu': FirstGpu,
-  'four-layers': FourLayers,
-  handoff: Handoff,
-  'if-it-pops': Bubble,
-  returns: Returns,
-  recommendation: Recommendation,
-  close: Close,
-  'open-ai': OpenEcosystem,
-  'beyond-hyperscalers': Demand,
-  'dcf-drivers': DcfDrivers,
-  'dcf-summary': DcfSummary,
-  'dcf-bridge': BridgeStack,
-  cuda: Workers,
-  connections: Connections,
+  'hook-pain': HookPain,
+  'closeos-intro': CloseosIntro,
+  'q2-calibration': Q2Calibration,
+  'q3-reconciliation': Q3Reconciliation,
+  'this-week-chase': ThisWeekChase,
+  'trust-shield': TrustShield,
+  'pqc-seal': PqcSeal,
+  'pocket-fd': PocketFd,
+  'practice-triage': PracticeTriage,
+  'assure-ecosystem': AssureEcosystem,
+  'close-mic-drop': CloseMicDrop,
+  'live-demo': LiveDemo,
 };
 
 export function sceneFor(id: string): ComponentType<SceneProps> | undefined {

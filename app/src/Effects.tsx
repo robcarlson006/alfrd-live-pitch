@@ -7,15 +7,14 @@ import './effects.css';
  * section's first slide builds. Keyed by spine slide id (the section's first slide), so the script needs no change.
  * Only plays moving forward into the section, and never with motion off.
  */
-// One card per part of the pitch, keyed by that part's first slide. The spine keeps each part's slides together:
-// story (founding → handoff), numbers (last-quarter → ai-ended), future (space-race → beyond-hyperscalers),
-// responsibility (governance → emissions-peers), verdict (recommendation → close).
+// One card per part of the pitch, keyed by that part's first slide: the problem (hook-pain → closeos-intro), the proof
+// (q2-calibration → this-week-chase), trust (trust-shield → pqc-seal), and advice for the whole practice
+// (pocket-fd → assure-ecosystem). The finale (close-mic-drop) runs straight on, with no card in front of it.
 export const SECTIONS: Record<string, { kicker: string; word: string; line: string }> = {
-  founding: { kicker: 'Part one', word: 'Story.', line: 'Why NVIDIA is the gold standard' },
-  'last-quarter': { kicker: 'Part two', word: 'Numbers.', line: 'Do the numbers agree?' },
-  'space-race': { kicker: 'Part three', word: 'Future.', line: 'A race that keeps building, and what AI already does' },
-  governance: { kicker: 'Part four', word: 'Responsibility.', line: 'Governance, people and the planet' },
-  recommendation: { kicker: 'Part five', word: 'Verdict.', line: 'Our recommendation' },
+  'hook-pain': { kicker: 'Part one', word: 'Chaos.', line: 'Quarter-end at a small UK practice' },
+  'q2-calibration': { kicker: 'Part two', word: 'Proof.', line: 'Penny-exact, before we trust it with anything' },
+  'trust-shield': { kicker: 'Part three', word: 'Trust.', line: 'Threats caught, every figure sealed' },
+  'pocket-fd': { kicker: 'Part four', word: 'Advice.', line: 'From the close to the decisions that follow it' },
 };
 // Long enough to read the card: the letters land by about 1.2 s, then it holds before the slide builds.
 export const CARD_MS = 2800;
@@ -36,16 +35,16 @@ export function SectionCard({ kicker, word, line }: { kicker: string; word: stri
 }
 
 /**
- * Chapter trackers: a small row of steps that stays on screen across a run of slides (the four layers; the DCF walk),
+ * Chapter trackers: a small row of steps that stays on screen across a run of slides (the four CloseOS layers),
  * so it is carried over from slide to slide instead of fading out and back in, and the highlight glides to the step
  * now being talked about (a Magic Move). `null` for an active step = the overview slide, where every step is lit.
  */
-export const CHAPTERS: { key: string; ids: (string | null)[]; labels: string[] }[] = [
-  { key: 'layers', ids: ['chips', 'software', 'connections', 'supply'], labels: ['Chips', 'Software', 'Connections', 'Supply'] },
-  { key: 'dcf', ids: ['dcf-inputs', 'dcf-worksheet', 'three-rates', 'dcf-summary', 'reverse-dcf'], labels: ['Inputs', 'Cash flow', 'Three rates', 'Summary', 'Priced in'] },
+export const CHAPTERS: { key: string; ids: (string | string[])[]; labels: string[] }[] = [
+  // The four layers of CloseOS, carried from the calibration through to the seal. A step can span several slides.
+  { key: 'layers', ids: [['q2-calibration', 'q3-reconciliation'], 'this-week-chase', 'trust-shield', 'pqc-seal'], labels: ['Ledger', 'Chase', 'Shield', 'Seal'] },
 ];
 // Overview slides that show a chapter with every step lit, just before its first step.
-const OVERVIEW: Record<string, string> = { 'four-layers': 'layers' };
+const OVERVIEW: Record<string, string> = { 'closeos-intro': 'layers' };
 
 export function chapterFor(id: string | undefined): { key: string; labels: string[]; active: number } | null {
   if (!id) return null;
@@ -54,7 +53,7 @@ export function chapterFor(id: string | undefined): { key: string; labels: strin
     return { key: c.key, labels: c.labels, active: -1 };
   }
   for (const c of CHAPTERS) {
-    const i = c.ids.indexOf(id);
+    const i = c.ids.findIndex((x) => (Array.isArray(x) ? x.includes(id) : x === id));
     if (i >= 0) return { key: c.key, labels: c.labels, active: i };
   }
   return null;

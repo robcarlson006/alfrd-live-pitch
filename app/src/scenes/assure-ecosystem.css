@@ -1,0 +1,34 @@
+/* ---------- assure-ecosystem: the sealed ledger and its three spokes ---------- */
+.ae { gap: 0; }
+.ae-hub { align-self: flex-start; display: flex; align-items: center; gap: calc(1.2 * var(--u)); padding: calc(1.4 * var(--u)) calc(2 * var(--u)); border: 1px solid rgba(212, 168, 83, 0.6); border-radius: calc(0.8 * var(--u)); background: rgba(13, 19, 32, 0.96); }
+.ae-hub-dot { width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); border-radius: 50%; background: var(--gold); }
+.ae-hub-name { font-size: calc(2.4 * var(--u)); font-weight: 700; font-stretch: 110%; }
+.ae-spokes { position: relative; display: grid; gap: calc(1.6 * var(--u)); padding: calc(2 * var(--u)) 0 0 calc(5 * var(--u)); }
+.ae-bus { position: absolute; left: calc(2.4 * var(--u)); top: 0; bottom: calc(6 * var(--u)); width: 2px; background: var(--hairline-strong); transform-origin: top; }
+.ae-spoke { position: relative; transition: opacity 0.6s ease; }
+.ae-spoke:not(.now) { opacity: 0.6; }
+.ae-stub { position: absolute; left: calc(-2.6 * var(--u)); top: calc(4 * var(--u)); width: calc(2.6 * var(--u)); height: 2px; background: var(--emerald); }
+.ae-card { display: grid; gap: calc(1 * var(--u)); }
+.ae-title { display: flex; align-items: center; gap: calc(1.2 * var(--u)); }
+.ae-title b { font-size: calc(2.3 * var(--u)); font-weight: 700; }
+.ae-title .co-tag { margin-left: auto; }
+.ae-cap { margin: 0; font-size: calc(1.7 * var(--u)); color: var(--detail); }
+.ae-wave { display: flex; align-items: center; gap: 3px; height: calc(5 * var(--u)); }
+.ae-wave i { flex: 1; height: var(--h); border-radius: 2px; background: var(--emerald-2); transform-origin: center; }
+.now .ae-wave i { animation: ae-talk 0.8s ease-in-out calc(var(--i) * -0.06s) infinite alternate; }
+@keyframes ae-talk { from { transform: scaleY(0.3); } }
+.ae-ios { grid-template-columns: auto 1fr; align-items: center; }
+.ae-ios .ae-title { grid-column: 1 / -1; }
+.ae-phone { grid-column: 1 / -1; justify-self: start; position: relative; display: grid; gap: calc(0.7 * var(--u)); width: calc(34 * var(--u)); padding: calc(3 * var(--u)) calc(1.6 * var(--u)) calc(1.6 * var(--u)); border: 2px solid #2A3A52; border-radius: calc(2.4 * var(--u)); background: #0A101B; }
+.ae-notch { position: absolute; top: calc(0.9 * var(--u)); left: 50%; width: calc(8 * var(--u)); height: calc(1.2 * var(--u)); margin-left: calc(-4 * var(--u)); border-radius: 999px; background: #1E293B; }
+.ae-row { display: flex; justify-content: space-between; gap: 1em; padding: calc(0.8 * var(--u)) calc(1 * var(--u)); border-radius: calc(0.6 * var(--u)); background: #111A2B; font-size: calc(1.5 * var(--u)); }
+.ae-row i { font-style: normal; color: var(--detail); }
+.ae-row.ok b { color: var(--emerald-2); }
+.ae-row.bad b { color: #F87171; }
+.ae-flow { position: relative; display: flex; justify-content: space-between; align-items: center; padding: calc(0.6 * var(--u)) 0; }
+.ae-flow::before { content: ''; position: absolute; left: 6%; right: 6%; top: 50%; height: 2px; background: var(--hairline-strong); }
+.ae-node { position: relative; z-index: 1; padding: calc(0.8 * var(--u)) calc(1.6 * var(--u)); border: 1px solid var(--hairline-strong); border-radius: 999px; background: #101928; font-family: var(--mono); font-size: calc(1.5 * var(--u)); }
+.ae-node:first-child { border-color: var(--crimson); color: #F87171; }
+.ae-node:nth-child(3) { border-color: var(--gold); color: var(--gold); }
+.ae-packet { position: absolute; z-index: 2; top: 50%; left: 6%; width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); margin-top: calc(-0.6 * var(--u)); border-radius: 50%; background: var(--crimson); animation: ae-send 2.2s cubic-bezier(0.65, 0, 0.35, 1) 1.8s infinite; opacity: 0; }
+@keyframes ae-send { 0% { left: 6%; opacity: 1; background: var(--crimson); } 90% { left: 94%; opacity: 1; background: var(--gold); } 100% { left: 94%; opacity: 0; } }

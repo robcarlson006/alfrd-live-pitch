@@ -1,0 +1,44 @@
+/* ---------- live-demo: the real CloseOS app, framed on stage ---------- */
+/* The slide gives the whole stage to the frame: no title, no points, no drift (a scaling iframe blurs and misaims clicks). */
+main.slide.scene-live-demo { animation: none; }
+main.slide.scene-live-demo > :not(.scene) { display: none !important; }
+.scene-live-demo .scene { left: var(--margin); right: var(--margin); top: calc(7.6 * var(--u)); bottom: calc(3 * var(--u)); width: auto; pointer-events: auto; }
+
+.live-frame {
+  position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; cursor: auto;
+  border: 1px solid var(--hairline-strong); border-radius: calc(1.2 * var(--u)); overflow: hidden; background: var(--slate);
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.55);
+}
+.motion .live-frame { animation: lf-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+@keyframes lf-in { from { opacity: 0; transform: translateY(calc(2 * var(--u))) scale(0.985); } }
+.live-frame:fullscreen { border-radius: 0; border: 0; }
+
+.lf-bar {
+  flex: none; height: 44px; display: flex; align-items: center; gap: 14px; padding: 0 12px 0 14px;
+  background: #0A101B; border-bottom: 1px solid var(--hairline); font-family: var(--mono); font-size: 12px; color: var(--detail);
+}
+.lf-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--hairline-strong); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--faint); }
+.lf-badge.on { color: var(--emerald-2); border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+.lf-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.lf-badge.on .lf-dot { background: var(--emerald); }
+.lf-badge.on .lf-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--emerald); animation: sp-ping 1.8s ease-out infinite; }
+.lf-url { color: var(--faint); font-variant-numeric: tabular-nums; }
+.lf-actions { margin-left: auto; display: flex; gap: 8px; }
+.lf-actions button, .lf-actions a {
+  font: inherit; font-size: 12px; padding: 6px 11px; border-radius: 6px; border: 1px solid var(--hairline-strong);
+  background: #111A2B; color: var(--ice); text-decoration: none; cursor: pointer; letter-spacing: 0.02em;
+}
+.lf-actions button:hover, .lf-actions a:hover { border-color: var(--emerald); }
+.lf-actions .lf-close { border-color: rgba(239, 68, 68, 0.5); color: #FCA5A5; }
+
+.lf-view { position: relative; flex: 1; min-height: 0; background: #F8F9FA; }
+.lf-view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #F8F9FA; }
+.h-checking .lf-view, .h-down .lf-view, .h-self .lf-view, .h-bad-url .lf-view { background: var(--slate); }
+.lf-fallback { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 8%; text-align: center; }
+.lf-title { margin: 0; font-size: calc(3.4 * var(--u)); font-weight: 720; font-stretch: 108%; color: var(--ice); }
+.lf-msg { margin: 0; max-width: 60ch; font-size: calc(2 * var(--u)); line-height: 1.4; color: var(--detail); }
+.lf-fallback button { margin-top: 6px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--emerald); background: transparent; color: var(--emerald-2); font-family: var(--mono); cursor: pointer; }
+
+/* ---------- demoMode overlay (Stage.tsx): the operator pops the live app over any slide ---------- */
+.demo-overlay { position: absolute; inset: 0; z-index: 30; padding: calc(3 * var(--u)) calc(3 * var(--u)); background: rgba(7, 11, 18, 0.94); }
+.no-motion .live-frame, .no-motion .lf-dot::after { animation: none !important; }

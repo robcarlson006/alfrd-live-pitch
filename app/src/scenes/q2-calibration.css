@@ -1,0 +1,30 @@
+/* ---------- q2-calibration: the penny-exact VAT return card ---------- */
+.q2-card { padding: calc(2.4 * var(--u)) calc(2.6 * var(--u)) calc(2.6 * var(--u)); }
+.q2-grid { display: grid; grid-template-columns: auto 1fr auto auto auto; column-gap: calc(2 * var(--u)); align-items: baseline; }
+.q2-row { display: contents; }
+.q2-h { padding-bottom: calc(1 * var(--u)); border-bottom: 1px solid var(--hairline-strong); font-family: var(--mono); font-size: calc(1.3 * var(--u)); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+.r { text-align: right; justify-self: end; }
+.q2-row > span { padding: calc(1.6 * var(--u)) 0; border-bottom: 1px solid var(--hairline); animation: co-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) both; }
+.q2-row > span.r { justify-self: stretch; }
+.q2-box { display: inline-grid; place-items: center; font-size: calc(1.6 * var(--u)); color: var(--detail); }
+.q2-row > .q2-box { justify-self: stretch; }
+.q2-line { font-size: calc(2.1 * var(--u)); color: #CBD5E1; }
+.q2-num { font-size: calc(2.5 * var(--u)); color: var(--ice); white-space: nowrap; }
+.q2-num .fig { font-size: 1em; font-weight: 500; }
+.q2-num .fig::before { display: none; }
+.q2-computed { color: var(--emerald-2); }
+.q2-computed .fig { color: var(--emerald-2); }
+.q2-var { font-size: calc(2.2 * var(--u)); min-width: 7ch; }
+.q2-var-val { display: inline-flex; align-items: center; gap: 0.4em; }
+.q2-var-val.zero { color: var(--emerald-2); }
+.q2-var-val.off { color: #F87171; }
+/* The variance column waits: a slow shimmer until the lock-in. */
+.q2-pending { display: inline-block; width: 5ch; height: 0.7em; border-radius: 3px; background: linear-gradient(90deg, #142033 0%, #1E2C44 50%, #142033 100%); background-size: 200% 100%; animation: q2-shimmer 1.6s linear infinite; }
+@keyframes q2-shimmer { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.q2-foot { display: flex; justify-content: space-between; align-items: baseline; margin-top: calc(1.8 * var(--u)); }
+.q2-total { font-size: calc(3.2 * var(--u)); font-weight: 600; color: var(--emerald-2); }
+.q2-stamp { position: absolute; right: calc(2.6 * var(--u)); top: calc(-3.4 * var(--u)); font-size: calc(2.6 * var(--u)); }
+.q2-stamp .co-stamp { background: rgba(7, 11, 18, 0.92); }
+/* Locked: the whole card settles into an emerald frame. */
+.q2-card { transition: border-color 0.8s ease 2.2s; }
+.locked .q2-card { border-color: rgba(16, 185, 129, 0.65); }

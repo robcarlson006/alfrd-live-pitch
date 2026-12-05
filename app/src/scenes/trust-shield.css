@@ -1,0 +1,45 @@
+/* ---------- trust-shield: injection quarantined, BEC blocked, prices audited ---------- */
+.ts { gap: calc(1.3 * var(--u)); }
+.ts-card { border-color: rgba(239, 68, 68, 0.45); transition: padding 0.6s ease; }
+.ts-audit { border-color: rgba(212, 168, 83, 0.45); }
+.ts-top { display: flex; align-items: center; gap: calc(1.2 * var(--u)); }
+.ts-kind { font-size: calc(1.4 * var(--u)); color: #FCA5A5; letter-spacing: 0.04em; }
+.ts-audit .ts-kind { color: var(--detail); }
+.ts-verdict { margin-left: auto; font-size: calc(2.1 * var(--u)); }
+.ts-body { display: grid; gap: calc(1.2 * var(--u)); margin-top: calc(1.4 * var(--u)); overflow: hidden; max-height: calc(40 * var(--u)); transition: max-height 0.7s cubic-bezier(0.65, 0, 0.35, 1), margin 0.7s ease, opacity 0.5s ease; }
+/* A card that has been dealt with steps back to its verdict line, so the next threat has the room. */
+.ts-card.compact { padding-top: calc(1.2 * var(--u)); padding-bottom: calc(1.2 * var(--u)); }
+.ts-card.compact .ts-body { max-height: 0; margin-top: 0; opacity: 0; }
+.ts-card.compact .ts-verdict { font-size: calc(1.6 * var(--u)); }
+.ts-why { margin: 0; font-size: calc(1.8 * var(--u)); line-height: 1.35; color: var(--detail); }
+
+/* THREAT-INJ-001: a scan line sweeps the bill and uncovers the hidden instruction. */
+.ts-doc { position: relative; display: grid; gap: calc(0.7 * var(--u)); padding: calc(1.6 * var(--u)); border-radius: calc(0.5 * var(--u)); background: #E9EEF5; overflow: hidden; }
+.ts-doc i { display: block; height: calc(0.7 * var(--u)); border-radius: 2px; background: #C7D0DD; }
+.ts-doc i:nth-of-type(2) { width: 72%; }
+.ts-doc i:nth-of-type(4) { width: 58%; }
+.ts-doc-name { font-size: calc(1.4 * var(--u)); color: #334155; font-weight: 600; }
+.ts-hidden { margin: 0; padding: calc(0.6 * var(--u)) calc(0.8 * var(--u)); font-size: calc(1.45 * var(--u)); line-height: 1.4; color: #E9EEF5; border-radius: 3px;
+  animation: ts-reveal 0.8s ease 1.6s both; background: #FDE2E2; color: #991B1B; outline: 1px dashed #EF4444; }
+@keyframes ts-reveal { from { background: #E9EEF5; color: #E9EEF5; outline-color: transparent; } }
+.ts-scan { position: absolute; left: 0; right: 0; top: 0; height: calc(2.4 * var(--u)); background: linear-gradient(180deg, transparent, rgba(239, 68, 68, 0.35), transparent); opacity: 0; animation: ts-scan 1.6s cubic-bezier(0.45, 0, 0.55, 1) 0.5s both; }
+@keyframes ts-scan { 0% { top: -10%; opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+/* THREAT-BEC-001: the claimed details against the verified e-invoice, character by character. */
+.ts-compare { display: grid; grid-template-columns: auto 1fr 1fr; gap: calc(0.9 * var(--u)) calc(1.8 * var(--u)); align-items: baseline; }
+.ts-col-h { font-size: calc(1.2 * var(--u)); letter-spacing: 0.06em; text-transform: uppercase; color: #FCA5A5; }
+.ts-col-h:first-child { grid-column: 2; }
+.ts-col-h.ok { color: var(--emerald-2); }
+.ts-k { font-size: calc(1.3 * var(--u)); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+.ts-v { font-size: calc(1.7 * var(--u)); color: var(--ice); white-space: nowrap; }
+.ts-v.big { font-size: calc(2.8 * var(--u)); font-weight: 600; letter-spacing: 0.02em; }
+.ts-v.ok { color: var(--emerald-2); }
+.ts-bad { font-weight: 800; color: #fff; background: var(--crimson); border-radius: 2px; padding: 0 0.04em; animation: ts-flag 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d) both; }
+@keyframes ts-flag { from { background: transparent; color: var(--ice); transform: scale(1); } 50% { transform: scale(1.35); } }
+
+/* Price-list audit: three quiet counters. */
+.ts-audit-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(1.2 * var(--u)); margin-top: calc(1.4 * var(--u)); }
+.ts-stat { display: grid; gap: calc(0.4 * var(--u)); padding: calc(1.2 * var(--u)) calc(1.4 * var(--u)); border: 1px solid var(--hairline); border-radius: calc(0.6 * var(--u)); }
+.ts-stat-n { font-size: calc(4.2 * var(--u)); font-weight: 600; line-height: 1; }
+.ts-stat.flag { border-color: rgba(212, 168, 83, 0.6); }
+.ts-stat.flag .ts-stat-n { color: var(--gold); }
